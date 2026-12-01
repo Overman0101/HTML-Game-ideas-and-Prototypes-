@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>言葉クエスト · JLPT N3→N2 game</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#eceefb; --dot:#d4d8f2; --surface:#ffffff; --surface2:#f1f2fc; --ink:#231f3f; --muted:#6a6791;
+  --line:#d3d6f0; --edge:#231f3f;
+  --pink:#e0316f; --teal:#14897c; --violet:#6445d6; --gold:#f2b632; --good:#1f9461; --bad:#d1344a;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12102b; --dot:#1e1b45; --surface:#1d1a40; --surface2:#27235a; --ink:#f1eeff; --muted:#a8a4d4;
+    --line:#37337a; --edge:#07061a;
+    --pink:#ff5d93; --teal:#3fd0bd; --violet:#9b82ff; --gold:#ffd25e; --good:#3fcf8e; --bad:#ff6a7d;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12102b; --dot:#1e1b45; --surface:#1d1a40; --surface2:#27235a; --ink:#f1eeff; --muted:#a8a4d4;
+  --line:#37337a; --edge:#07061a;
+  --pink:#ff5d93; --teal:#3fd0bd; --violet:#9b82ff; --gold:#ffd25e; --good:#3fcf8e; --bad:#ff6a7d;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100vh;background:var(--bg);
+  background-image:radial-gradient(var(--dot) 1.4px,transparent 1.5px);background-size:26px 26px;
+  color:var(--ink);
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",system-ui,sans-serif;
+  line-height:1.5;
+}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+.wrap{max-width:760px;margin:0 auto;padding:14px 16px 56px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.logo{background:none;border:0;cursor:pointer;font-family:"DotGothic16","Zen Maru Gothic",sans-serif;font-size:1.3rem;letter-spacing:.04em;padding:4px 0}
+.logo span{color:var(--pink)}
+.lvl{display:flex;align-items:center;gap:8px;font-size:.82rem;font-weight:700}
+.xpbar{width:84px;height:12px;border-radius:99px;background:var(--surface2);border:2px solid var(--line);overflow:hidden}
+.xpbar i{display:block;height:100%;background:var(--gold)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 4px 0 var(--line)}
+.btn{font-weight:900;border:2px solid var(--edge);background:var(--surface);border-radius:14px;padding:11px 18px;cursor:pointer;box-shadow:0 3px 0 var(--edge);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+.btn.primary{background:var(--pink);color:#fff}
+.btn.teal{background:var(--teal);color:#fff}
+.btn.violet{background:var(--violet);color:#fff}
+.btn.ghost{box-shadow:none;border-color:var(--line);background:transparent}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--surface);padding:7px 14px;border-radius:99px;cursor:pointer;font-weight:700}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stack{display:grid;gap:14px}
+.h2{font-size:1.5rem;font-weight:900}
+
+/* home */
+.hero{padding:10px 0 4px}
+.hero h1{font-family:"DotGothic16","Zen Maru Gothic",sans-serif;font-weight:400;font-size:clamp(2.6rem,11vw,4.2rem);line-height:1.05;letter-spacing:.02em}
+.hero h1 span{display:block;color:var(--pink)}
+.hero p{margin-top:10px;max-width:34em;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:"DotGothic16",sans-serif;font-weight:400;font-size:1.6rem;line-height:1.2}
+.stat small{color:var(--muted);font-size:.74rem}
+.modes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(218px,1fr))}
+.mode{display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;border-color:var(--c);box-shadow:0 4px 0 var(--c);transition:transform .1s}
+.mode:hover{transform:translateY(-2px)}
+.mode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--c)}
+.mode .ico{font-size:2.1rem;line-height:1}
+.mode .jp{font-size:1.45rem;font-weight:900}
+.mode .en{font-weight:700;color:var(--c)}
+.mode .ds{font-size:.88rem;color:var(--muted)}
+.mode.t{--c:var(--teal)} .mode.q{--c:var(--pink)} .mode.o{--c:var(--violet)}
+.tip{margin-top:18px;display:flex;gap:12px;align-items:flex-start;background:var(--surface2);border-style:dashed;box-shadow:none}
+
+/* typing */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.hud b{display:block;font-family:"DotGothic16",sans-serif;font-weight:400;font-size:1.7rem;line-height:1.1}
+.hud small{font-size:.72rem;color:var(--muted)}
+.timebar{height:12px;border-radius:99px;background:var(--surface2);border:2px solid var(--line);overflow:hidden;margin:10px 0}
+.timebar i{display:block;height:100%;width:100%;background:var(--teal);transition:width .1s linear}
+.target{position:relative;text-align:center;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;padding:14px;background:var(--surface2)}
+.target.shake{animation:shake .18s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.t-jp{font-size:clamp(2.1rem,10vw,3.8rem);font-weight:900;line-height:1.2}
+.t-kana{font-size:clamp(1.1rem,4.6vw,1.7rem);letter-spacing:.08em;color:var(--muted)}
+.t-kana .d{color:var(--teal);font-weight:700}
+.t-roma{font-family:"DotGothic16",monospace;font-size:clamp(1.25rem,5.4vw,1.9rem);letter-spacing:.1em;word-break:break-all}
+.t-roma .ty{color:var(--teal)} .t-roma .cur{border-bottom:3px solid var(--pink)} .t-roma .rest{color:var(--muted)}
+.t-en{color:var(--muted);font-size:.95rem}
+.target.long .t-jp{font-size:clamp(1.35rem,5.6vw,2.1rem)}
+.target.long .t-roma{font-size:clamp(.95rem,3.7vw,1.25rem);letter-spacing:.05em}
+.start-pill{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--pink);color:#fff;font-weight:900;font-size:.8rem;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.tin{width:100%;margin-top:12px;font:inherit;font-size:1rem;padding:12px 14px;border-radius:14px;border:2px dashed var(--line);background:var(--surface);color:var(--ink);text-align:center}
+.tin:focus{border-style:solid;border-color:var(--violet);outline:none}
+.warn{margin-top:8px;color:var(--bad);font-weight:700;font-size:.9rem}
+.big{font-family:"DotGothic16",sans-serif;font-size:clamp(3rem,15vw,5rem);line-height:1}
+.pillrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:16px 0}
+.pillrow div{background:var(--surface2);border-radius:14px;padding:10px 4px}
+.pillrow b{display:block;font-family:"DotGothic16",sans-serif;font-weight:400;font-size:1.5rem}
+.pillrow small{color:var(--muted);font-size:.74rem}
+.list{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.list li{background:var(--surface2);border-radius:12px;padding:10px 12px}
+.list .k{font-weight:900}
+
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900}
+.lives{font-size:1.3rem;letter-spacing:.1em;color:var(--pink)}
+.lives .off{opacity:.25}
+.tag{display:inline-block;font-size:.78rem;font-weight:900;padding:2px 10px;border-radius:99px;background:var(--surface2);border:2px solid var(--line);margin-right:6px}
+.qtext{margin-top:14px;font-size:clamp(1.25rem,5vw,1.75rem);font-weight:700;line-height:1.75}
+mark{background:linear-gradient(transparent 55%,var(--gold) 55%);color:inherit;padding:0 2px}
+.blank{display:inline-block;min-width:3.4em;border-bottom:3px solid var(--pink);margin:0 .15em}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;font-weight:700;font-size:1.12rem;padding:13px 14px;border-radius:14px;border:2px solid var(--edge);background:var(--surface);cursor:pointer;box-shadow:0 3px 0 var(--edge)}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt kbd{font-family:"DotGothic16",sans-serif;background:var(--surface2);border-radius:8px;min-width:1.9em;text-align:center;padding:1px 4px;font-size:.95rem}
+.opt.correct{background:var(--good);color:#fff}
+.opt.wrong{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.opt[disabled]{cursor:default}
+.explain{margin-top:14px;padding:14px;border-radius:14px;background:var(--surface2);border-left:6px solid var(--teal)}
+.explain.bad{border-left-color:var(--bad)}
+.explain b.res{display:block;font-size:1.1rem;margin-bottom:4px}
+
+/* otome */
+.scene{position:relative;height:clamp(270px,47vh,410px);border-radius:20px;overflow:hidden;border:2px solid var(--edge);background:linear-gradient(180deg,#2a2c68,#6a4f9e 62%,#d98ba8)}
+.scene.library{background:linear-gradient(180deg,#e2c597,#c0925f 70%,#8d6039)}
+.scene.library::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(70,35,15,.3) 0 12px,transparent 12px 30px,rgba(190,70,60,.25) 30px 40px,transparent 40px 64px);opacity:.5}
+.scene.vending{background:linear-gradient(180deg,#27406b,#4a7bb5 60%,#a5cde3)}
+.rain{position:absolute;inset:0;pointer-events:none;opacity:.5;background-image:repeating-linear-gradient(100deg,transparent 0 22px,rgba(255,255,255,.3) 22px 23px);background-size:64px 64px;animation:rain .55s linear infinite}
+.scene.library .rain{opacity:.18}
+@keyframes rain{to{background-position:-14px 64px}}
+.neon{position:absolute;top:14px;right:14px;font-family:"DotGothic16",sans-serif;color:#ffd9ea;text-shadow:0 0 8px #ff7fb5,0 0 18px #ff4f9a;border:2px solid #ffd9ea;border-radius:10px;padding:2px 10px;letter-spacing:.2em}
+.place{position:absolute;left:12px;top:12px;font-size:.74rem;font-weight:700;background:rgba(0,0,0,.5);color:#fff;border-radius:99px;padding:3px 10px}
+.portrait{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:97%;aspect-ratio:200/280;transition:opacity .3s}
+.portrait svg{width:100%;height:100%;display:block}
+.portrait.dim{opacity:.18}
+.portrait.gone{opacity:0}
+.hearts{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.5);padding:3px 10px;border-radius:99px;color:#ff8fb1;letter-spacing:.08em;font-size:.95rem}
+.hearts .half{opacity:.5}
+.hearts .e{opacity:.4}
+.dbox{position:relative;margin-top:18px;background:var(--surface);border:2px solid var(--edge);border-radius:18px;padding:22px 18px 16px;box-shadow:0 4px 0 var(--edge)}
+.nametag{position:absolute;top:-15px;left:16px;background:var(--violet);color:#fff;font-weight:900;padding:2px 14px;border-radius:99px;border:2px solid var(--edge)}
+.dbox .jp{font-size:clamp(1.12rem,4.3vw,1.4rem);line-height:2.1;font-weight:500}
+.dbox .en{color:var(--muted);font-size:.92rem;margin-top:4px}
+.dbox .jp.narr{font-style:normal;color:var(--ink)}
+ruby rt{font-size:.5em;color:var(--muted);font-weight:500}
+.nofuri rt{display:none}
+.notrans .en{display:none}
+.choices{display:grid;gap:10px;margin-top:14px}
+.ch{text-align:left;cursor:pointer;border:2px solid var(--edge);background:var(--surface2);border-radius:14px;padding:12px 14px;box-shadow:0 3px 0 var(--edge)}
+.ch:active{transform:translateY(3px);box-shadow:none}
+.ch .jp{font-size:1.1rem;line-height:2;font-weight:700}
+.ch .en{font-size:.85rem;color:var(--muted)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--surface2);border-left:6px solid var(--gold)}
+.fb.s2{border-left-color:var(--good)} .fb.s1{border-left-color:var(--teal)} .fb.sm{border-left-color:var(--bad)}
+.fb .hd{font-weight:900}
+.fb .pts{float:right;color:var(--pink)}
+.fb .you{margin-top:2px}
+.fb p{margin-top:4px;font-size:.92rem}
+.ctl{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-top:12px;flex-wrap:wrap}
+.field{width:100%;font:inherit;font-size:1.1rem;padding:11px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+.field:focus{border-color:var(--violet);outline:none}
+.ending{font-size:1.6rem;font-weight:900;text-align:center;margin:8px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);opacity:0;background:var(--ink);color:var(--bg);font-weight:900;padding:10px 18px;border-radius:99px;transition:all .25s;z-index:20;pointer-events:none;max-width:90vw;text-align:center}
+#toast.show{transform:translate(-50%,0);opacity:1}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+
+/* ============ helpers & save ============ */
+const app = document.getElementById("app");
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+const SAVE_KEY = "kotoba-quest-v1";
+const DEF = { xp:0, streak:0, lastDay:"", bestCpm:0, bestQuiz:0, weak:[], endings:{}, name:"ユウ", furi:true, trans:true, hint:true };
+let save = loadSave();
+function loadSave(){
+  try { const r = localStorage.getItem(SAVE_KEY); if (r) return Object.assign(JSON.parse(JSON.stringify(DEF)), JSON.parse(r)); } catch (e) {}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function persist(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} }
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+function curStreak(){
+  const t = ymd(new Date()), y = new Date(); y.setDate(y.getDate() - 1);
+  return (save.lastDay === t || save.lastDay === ymd(y)) ? save.streak : 0;
+}
+function touchStreak(){
+  const t = ymd(new Date()); if (save.lastDay === t) return;
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  save.streak = (save.lastDay === ymd(y)) ? save.streak + 1 : 1; save.lastDay = t;
+}
+const TITLES = ["見習い","初級者","努力家","勉強の鬼","N3マスター","N2挑戦者","N2の達人","日本語の神"];
+const titleOf = L => TITLES[Math.min(TITLES.length - 1, L - 1)];
+function lvOf(xp){ let L = 1; while (xp >= 50 * (L + 1) * L) L++; return L; }
+function addXp(n){
+  const before = lvOf(save.xp); save.xp += n; touchStreak(); persist();
+  const after = lvOf(save.xp);
+  if (after > before) toast("Level up! Lv " + after + " · " + titleOf(after) + " 🎉");
+}
+let toastT;
+function toast(msg){
+  let t = document.getElementById("toast");
+  if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add("show"); clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.remove("show"), 2800);
+}
+let teardown = null;
+function nav(fn){
+  if (teardown) { try { teardown(); } catch (e) {} teardown = null; }
+  fn(); window.scrollTo(0, 0);
+}
+function applyPrefs(){ app.classList.toggle("nofuri", !save.furi); app.classList.toggle("notrans", !save.trans); }
+function topbar(){
+  const L = lvOf(save.xp), base = 50 * L * (L - 1), span = 100 * L, pct = Math.round((save.xp - base) / span * 100);
+  return `<header class="top"><button class="logo" onclick="home()" aria-label="Back to home">言葉<span>クエスト</span></button>
+  <div class="lvl"><span>Lv ${L} ${titleOf(L)}</span><div class="xpbar" title="${save.xp - base} / ${span} XP"><i style="width:${pct}%"></i></div></div></header>`;
+}
+
+/* ============ home ============ */
+function home(){
+  nav(() => {
+    applyPrefs();
+    const ends = Object.keys(save.endings).length;
+    app.innerHTML = `<div class="wrap">${topbar()}
+    <section class="hero"><h1>言葉<span>クエスト</span></h1>
+    <p>Three tiny games for N3 → N2. Pick one, play for a minute, and call it a win if that’s all you’ve got today.</p></section>
+    <section class="stats">
+      <div class="card stat"><b>🔥 ${curStreak()}</b><small>day streak</small></div>
+      <div class="card stat"><b>${save.bestCpm}</b><small>best keys/min</small></div>
+      <div class="card stat"><b>${save.bestQuiz}</b><small>best quiz score</small></div>
+    </section>
+    <section class="modes">
+      <button class="card mode t" onclick="tyIntro()"><span class="ico">⌨️</span><span class="jp">タイプラッシュ</span><span class="en">Type Rush</span><span class="ds">60-second romaji sprints with real N3/N2 words and sentences. Chase combos.</span></button>
+      <button class="card mode q" onclick="qzIntro()"><span class="ico">🎯</span><span class="jp">クイズバトル</span><span class="en">Quiz Battle</span><span class="ds">Readings, vocab and grammar in JLPT style. Three lives, ticking clock.</span></button>
+      <button class="card mode o" onclick="otIntro()"><span class="ico">💌</span><span class="jp">雨の日カフェ</span><span class="en">Rainy Day Café</span><span class="ds">A visual novel with a cute senpai. Your Japanese decides the ending. (${ends}/3 endings)</span></button>
+    </section>
+    <div class="card tip"><span style="font-size:1.6rem">🌱</span><p><b>Low-energy rule:</b> one 60-second Type Rush is enough to count as studying today. Starting is the hard part.</p></div>
+    </div>`;
+  });
+}
+
+/* ============ TYPE RUSH ============ */
+const K = {
+ "あ":["a"],"い":["i"],"う":["u","wu"],"え":["e"],"お":["o"],
+ "か":["ka"],"き":["ki"],"く":["ku"],"け":["ke"],"こ":["ko"],
+ "さ":["sa"],"し":["shi","si"],"す":["su"],"せ":["se"],"そ":["so"],
+ "た":["ta"],"ち":["chi","ti"],"つ":["tsu","tu"],"て":["te"],"と":["to"],
+ "な":["na"],"に":["ni"],"ぬ":["nu"],"ね":["ne"],"の":["no"],
+ "は":["ha"],"ひ":["hi"],"ふ":["fu","hu"],"へ":["he"],"ほ":["ho"],
+ "ま":["ma"],"み":["mi"],"む":["mu"],"め":["me"],"も":["mo"],
+ "や":["ya"],"ゆ":["yu"],"よ":["yo"],
+ "ら":["ra"],"り":["ri"],"る":["ru"],"れ":["re"],"ろ":["ro"],
+ "わ":["wa"],"を":["wo"],
+ "が":["ga"],"ぎ":["gi"],"ぐ":["gu"],"げ":["ge"],"ご":["go"],
+ "ざ":["za"],"じ":["ji","zi"],"ず":["zu"],"ぜ":["ze"],"ぞ":["zo"],
+ "だ":["da"],"ぢ":["di"],"づ":["du"],"で":["de"],"ど":["do"],
+ "ば":["ba"],"び":["bi"],"ぶ":["bu"],"べ":["be"],"ぼ":["bo"],
+ "ぱ":["pa"],"ぴ":["pi"],"ぷ":["pu"],"ぺ":["pe"],"ぽ":["po"],
+ "ー":["-"]
+};
+const DG = {
+ "きゃ":["kya"],"きゅ":["kyu"],"きょ":["kyo"],"しゃ":["sha","sya"],"しゅ":["shu","syu"],"しょ":["sho","syo"],
+ "ちゃ":["cha","tya"],"ちゅ":["chu","tyu"],"ちょ":["cho","tyo"],"にゃ":["nya"],"にゅ":["nyu"],"にょ":["nyo"],
+ "ひゃ":["hya"],"ひゅ":["hyu"],"ひょ":["hyo"],"みゃ":["mya"],"みゅ":["myu"],"みょ":["myo"],
+ "りゃ":["rya"],"りゅ":["ryu"],"りょ":["ryo"],"ぎゃ":["gya"],"ぎゅ":["gyu"],"ぎょ":["gyo"],
+ "じゃ":["ja","jya","zya"],"じゅ":["ju","jyu","zyu"],"じょ":["jo","jyo","zyo"],
+ "びゃ":["bya"],"びゅ":["byu"],"びょ":["byo"],"ぴゃ":["pya"],"ぴゅ":["pyu"],"ぴょ":["pyo"]
+};
+const NOT_N = "あいうえおなにぬねのやゆよ";
+function tokenize(kana){
+  const toks = [];
+  for (let i = 0; i < kana.length; i++) {
+    const c = kana[i], two = kana.substr(i, 2);
+    if (DG[two]) { toks.push({ k: two, o: DG[two] }); i++; }
+    else if (c === "っ") toks.push({ k: c, sp: "tsu" });
+    else if (c === "ん") toks.push({ k: c, sp: "n" });
+    else if (K[c]) toks.push({ k: c, o: K[c] });
+  }
+  return toks;
+}
+function optsAt(toks, i){
+  const t = toks[i];
+  if (t.sp === "tsu") {
+    const nx = toks[i + 1], tail = ["xtu", "ltu", "xtsu"];
+    if (!nx || nx.sp) return tail;
+    const firsts = [...new Set(nx.o.map(o => o[0]))].filter(ch => !"aiueon-".includes(ch));
+    return firsts.concat(tail);
+  }
+  if (t.sp === "n") {
+    const nx = toks[i + 1], o = ["nn", "n'", "xn"];
+    if (nx && !nx.sp && !NOT_N.includes(nx.k[0])) o.push("n");
+    return o;
+  }
+  return t.o;
+}
+
+const W3 = [
+ {w:"経験",k:"けいけん",m:"experience"},{w:"準備",k:"じゅんび",m:"preparation"},{w:"約束",k:"やくそく",m:"promise"},
+ {w:"習慣",k:"しゅうかん",m:"habit"},{w:"相談",k:"そうだん",m:"consultation"},{w:"季節",k:"きせつ",m:"season"},
+ {w:"都合",k:"つごう",m:"circumstances, convenience"},{w:"郵便局",k:"ゆうびんきょく",m:"post office"},
+ {w:"引っ越し",k:"ひっこし",m:"moving house"},{w:"残業",k:"ざんぎょう",m:"overtime"},{w:"無理",k:"むり",m:"impossible, unreasonable"},
+ {w:"現在",k:"げんざい",m:"the present"},{w:"競争",k:"きょうそう",m:"competition"},{w:"景色",k:"けしき",m:"scenery"},
+ {w:"片付ける",k:"かたづける",m:"to tidy up"},{w:"遅刻",k:"ちこく",m:"being late"},{w:"興味",k:"きょうみ",m:"interest"},
+ {w:"努力",k:"どりょく",m:"effort"},{w:"特別",k:"とくべつ",m:"special"},{w:"状況",k:"じょうきょう",m:"situation"},
+ {w:"挨拶",k:"あいさつ",m:"greeting"},{w:"将来",k:"しょうらい",m:"the future"}
+];
+const W2 = [
+ {w:"影響",k:"えいきょう",m:"influence"},{w:"傾向",k:"けいこう",m:"tendency"},{w:"維持",k:"いじ",m:"to maintain"},
+ {w:"把握",k:"はあく",m:"to grasp, understand"},{w:"貢献",k:"こうけん",m:"contribution"},{w:"的確",k:"てきかく",m:"accurate, precise"},
+ {w:"慎重",k:"しんちょう",m:"cautious"},{w:"提案",k:"ていあん",m:"proposal"},{w:"抽象的",k:"ちゅうしょうてき",m:"abstract"},
+ {w:"対策",k:"たいさく",m:"countermeasure"},{w:"解決",k:"かいけつ",m:"solution, to solve"},{w:"責任",k:"せきにん",m:"responsibility"},
+ {w:"反映",k:"はんえい",m:"reflection, to reflect"},{w:"見直す",k:"みなおす",m:"to review, reconsider"},
+ {w:"取り組む",k:"とりくむ",m:"to tackle"},{w:"受け入れる",k:"うけいれる",m:"to accept"},{w:"一方",k:"いっぽう",m:"on the other hand"},
+ {w:"次第に",k:"しだいに",m:"gradually"},{w:"著しい",k:"いちじるしい",m:"remarkable, striking"},{w:"妥協",k:"だきょう",m:"compromise"},
+ {w:"実績",k:"じっせき",m:"track record"},{w:"懸念",k:"けねん",m:"concern"},{w:"欠かせない",k:"かかせない",m:"indispensable"},
+ {w:"徹底",k:"てってい",m:"thoroughness"},{w:"取り扱う",k:"とりあつかう",m:"to handle"},{w:"頻繁",k:"ひんぱん",m:"frequent"}
+];
+const PH = [
+ {w:"努力は必ず報われる。",k:"どりょくはかならずむくわれる",m:"Effort is always rewarded."},
+ {w:"締め切りに間に合わせるのは大変だ。",k:"しめきりにまにあわせるのはたいへんだ",m:"Making the deadline is tough."},
+ {w:"彼の意見を参考にしてみよう。",k:"かれのいけんをさんこうにしてみよう",m:"Let’s try using his opinion as a reference."},
+ {w:"時間があれば、旅行に行きたい。",k:"じかんがあればりょこうにいきたい",m:"If I have time, I want to travel."},
+ {w:"雨が降ったとしても、試合は行われる。",k:"あめがふったとしてもしあいはおこなわれる",m:"Even if it rains, the match will be held."},
+ {w:"失敗を恐れずに挑戦しよう。",k:"しっぱいをおそれずにちょうせんしよう",m:"Let’s take on the challenge without fearing failure."},
+ {w:"日本語の勉強は思ったより楽しい。",k:"にほんごのべんきょうはおもったよりたのしい",m:"Studying Japanese is more fun than I expected."},
+ {w:"予定を変更せざるを得ない。",k:"よていをへんこうせざるをえない",m:"We have no choice but to change the plan."},
+ {w:"彼女は笑いながら話してくれた。",k:"かのじょはわらいながらはなしてくれた",m:"She told me while laughing."},
+ {w:"本当のことを言うと、少し不安だ。",k:"ほんとうのことをいうとすこしふあんだ",m:"To tell the truth, I’m a little anxious."},
+ {w:"この問題は思ったほど難しくない。",k:"このもんだいはおもったほどむずかしくない",m:"This problem isn’t as hard as I thought."},
+ {w:"資料を確認した上で連絡します。",k:"しりょうをかくにんしたうえでれんらくします",m:"I’ll contact you after checking the materials."},
+ {w:"合格するまで諦めない。",k:"ごうかくするまであきらめない",m:"I won’t give up until I pass."},
+ {w:"彼は医者になるために留学した。",k:"かれはいしゃになるためにりゅうがくした",m:"He studied abroad in order to become a doctor."},
+ {w:"約束した以上は守るべきだ。",k:"やくそくしたいじょうはまもるべきだ",m:"Having promised, you should keep it."},
+ {w:"結果に関わらず最後まで頑張る。",k:"けっかにかかわらずさいごまでがんばる",m:"I’ll do my best to the end, whatever the result."}
+];
+const TY_SETS = {
+  n3:{label:"N3 words", list:() => W3},
+  n2:{label:"N2 words", list:() => W2},
+  sent:{label:"Sentences", list:() => PH},
+  mix:{label:"N3 + N2 mix", list:() => W3.concat(W2)}
+};
+let tySel = "n3", ty = null;
+
+function tyIntro(){
+  nav(() => {
+    applyPrefs();
+    const chips = Object.keys(TY_SETS).map(k => `<button class="chip" aria-pressed="${k === tySel}" onclick="tySelect('${k}')">${TY_SETS[k].label}</button>`).join("");
+    app.innerHTML = `<div class="wrap">${topbar()}
+    <div class="card stack">
+      <div><h2 class="h2">⌨️ タイプラッシュ</h2><p class="muted">Type the reading in romaji, 60 seconds on the clock. The timer starts on your first key.</p></div>
+      <div><p><b>Word set</b></p><div class="chips" style="margin-top:8px">${chips}</div></div>
+      <div><p><b>Training wheels</b></p><div class="chips" style="margin-top:8px"><button class="chip" aria-pressed="${save.hint}" onclick="tyHint()">Romaji hints: ${save.hint ? "on" : "off"}</button></div>
+      <p class="muted" style="margin-top:6px;font-size:.88rem">Turn hints off to test whether you really know the kana. Variants like si / shi and ti / chi both work.</p></div>
+      <div class="row"><button class="btn teal" onclick="tyGo()">Start run</button><span class="muted">Best: ${save.bestCpm} keys/min</span></div>
+    </div></div>`;
+  });
+}
+function tySelect(k){ tySel = k; tyIntro(); }
+function tyHint(){ save.hint = !save.hint; persist(); tyIntro(); }
+
+function tyGo(){
+  nav(() => {
+    applyPrefs();
+    ty = { set:tySel, pool:shuffle(TY_SETS[tySel].list()), p:0, time:60, started:false, over:false, correct:0, miss:0, combo:0, bestCombo:0,
+           score:0, words:0, missed:new Map(), cur:null, toks:[], idx:0, buf:"", wt:"", pendingN:false, t0:0, iv:null };
+    app.innerHTML = `<div class="wrap">${topbar()}
+    <div class="card" id="stage">
+      <div class="hud"><div><b id="hTime">60</b><small>sec</small></div><div><b id="hCpm">–</b><small>keys/min</small></div><div><b id="hCombo">0</b><small id="hMul">combo</small></div><div><b id="hScore">0</b><small>score</small></div></div>
+      <div class="timebar"><i id="tbar"></i></div>
+      <div class="target" id="target"></div>
+      <input class="tin" id="tin" type="text" inputmode="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Tap here, then type in romaji" aria-label="Type the romaji here">
+      <p class="warn" id="warn" hidden>Your IME looks like it’s in Japanese mode. Switch to English input so letters arrive as romaji.</p>
+    </div></div>`;
+    tyNext();
+    const tin = $("#tin");
+    tin.addEventListener("compositionstart", () => { $("#warn").hidden = false; });
+    tin.addEventListener("input", e => {
+      if (e.isComposing) return;
+      const v = tin.value; tin.value = "";
+      for (const ch of v.toLowerCase()) { if (/[a-z\-']/.test(ch)) tyKey(ch); else $("#warn").hidden = false; }
+    });
+    $("#stage").addEventListener("click", () => tin.focus());
+    teardown = () => clearInterval(ty && ty.iv);
+    tin.focus();
+  });
+}
+function tyNext(){
+  const T = ty;
+  if (T.p >= T.pool.length) { T.pool = shuffle(T.pool); T.p = 0; }
+  T.cur = T.pool[T.p++]; T.toks = tokenize(T.cur.k); T.idx = 0; T.buf = ""; T.wt = ""; T.pendingN = false;
+  renderTarget();
+}
+function tyRemain(){
+  const T = ty; let s = "";
+  for (let i = T.idx; i < T.toks.length; i++) {
+    const o = optsAt(T.toks, i);
+    if (i === T.idx && T.buf) { const p = o.find(x => x.startsWith(T.buf)) || o[0]; s += p.slice(T.buf.length); }
+    else s += (T.toks[i].sp === "n") ? (o.includes("n") ? "n" : "nn") : o[0];
+  }
+  return s;
+}
+function renderTarget(){
+  const T = ty, c = T.cur, el = $("#target"); if (!el) return;
+  const kana = T.toks.map((t, j) => `<span class="${j < T.idx ? "d" : ""}">${t.k}</span>`).join("");
+  let roma = "";
+  if (save.hint) { const r = tyRemain(); roma = `<div class="t-roma"><span class="ty">${esc(T.wt)}</span><span class="cur">${esc(r.slice(0,1))}</span><span class="rest">${esc(r.slice(1))}</span></div>`; }
+  el.classList.toggle("long", T.set === "sent");
+  el.innerHTML = (T.started ? "" : `<span class="start-pill">Type to start ⏱</span>`) + `<div class="t-jp">${esc(c.w)}</div><div class="t-kana">${kana}</div>${roma}<div class="t-en">${esc(c.m)}</div>`;
+}
+function tyHud(){
+  const T = ty; if (!$("#hTime")) return;
+  const el = 60 - T.time, mul = 1 + Math.min(4, Math.floor(T.combo / 20));
+  $("#hTime").textContent = Math.ceil(T.time);
+  $("#hCpm").textContent = el > 3 ? Math.round(T.correct / (el / 60)) : "–";
+  $("#hCombo").textContent = T.combo; $("#hMul").textContent = mul > 1 ? "combo ×" + mul : "combo";
+  $("#hScore").textContent = T.score; $("#tbar").style.width = (T.time / 60 * 100) + "%";
+}
+function tyHit(){
+  const T = ty; T.correct++; T.combo++; T.bestCombo = Math.max(T.bestCombo, T.combo);
+  T.score += 10 * (1 + Math.min(4, Math.floor(T.combo / 20)));
+}
+function tyMiss(){
+  const T = ty; T.miss++; T.combo = 0; T.missed.set(T.cur.w, T.cur);
+  const el = $("#target"); el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+}
+function tyKey(ch){
+  const T = ty; if (!T || T.over) return;
+  if (!T.started) {
+    T.started = true; T.t0 = performance.now();
+    T.iv = setInterval(() => { T.time = Math.max(0, 60 - (performance.now() - T.t0) / 1000); tyHud(); if (T.time <= 0) tyFinish(); }, 100);
+  }
+  if (T.pendingN && ch === "n") { T.pendingN = false; T.wt += "n"; tyHit(); tyHud(); renderTarget(); return; }
+  T.pendingN = false;
+  const o = optsAt(T.toks, T.idx), cand = T.buf + ch;
+  if (o.includes(cand)) {
+    T.wt += ch; tyHit();
+    const wasN = T.toks[T.idx].sp === "n" && cand === "n";
+    T.idx++; T.buf = ""; T.pendingN = wasN;
+    if (T.idx >= T.toks.length) { T.words++; T.score += 20; tyNext(); tyHud(); return; }
+  } else if (o.some(x => x.startsWith(cand))) { T.buf = cand; T.wt += ch; tyHit(); }
+  else tyMiss();
+  tyHud(); renderTarget();
+}
+function rankOf(c){
+  return c >= 340 ? ["神","God-tier fingers"] : c >= 260 ? ["名人","Master typist"] : c >= 180 ? ["達人","Adept"] : c >= 100 ? ["一人前","Solid"] : ["見習い","Apprentice"];
+}
+function tyFinish(){
+  const T = ty; if (!T || T.over) return; T.over = true; clearInterval(T.iv);
+  const cpm = T.correct, tot = T.correct + T.miss, acc = tot ? Math.round(T.correct / tot * 100) : 0;
+  const best = cpm > save.bestCpm; if (best) save.bestCpm = cpm;
+  const xp = Math.round(T.correct / 8) + T.words * 3; addXp(xp);
+  const r = rankOf(cpm);
+  const missed = [...T.missed.values()].map(e => `<li><span class="k">${esc(e.w)}</span> <span class="muted">${esc(e.k)} · ${esc(e.m)}</span></li>`).join("");
+  nav(() => {
+    applyPrefs();
+    app.innerHTML = `<div class="wrap">${topbar()}<div class="card stack" style="text-align:center">
+      <div><p class="muted">${TY_SETS[T.set].label} · time’s up</p><div class="big">${cpm}</div><p class="muted">keys per minute</p></div>
+      <div><p class="h2">${r[0]}</p><p class="muted">${r[1]}${best ? " · new personal best! 🏆" : ""}</p></div>
+      <div class="pillrow"><div><b>${acc}%</b><small>accuracy</small></div><div><b>${T.words}</b><small>words done</small></div><div><b>×${T.bestCombo}</b><small>best combo</small></div></div>
+      <p>+${xp} XP · score ${T.score}</p>
+      ${missed ? `<div style="text-align:left"><p><b>Worth a second look</b></p><ul class="list">${missed}</ul></div>` : `<p>Flawless on every word you touched. 🎉</p>`}
+      <div class="row" style="justify-content:center"><button class="btn teal" onclick="tyGo()">Go again</button><button class="btn" onclick="tyIntro()">Change set</button><button class="btn ghost" onclick="home()">Home</button></div>
+    </div></div>`;
+  });
+}
+
+/* ============ QUIZ BATTLE ============ */
+const QS_RAW = [
+ /* readings */
+ {t:"read",lv:"N3",q:"早く寝る【習慣】をつけたい。",a:"しゅうかん",d:["しゅうがん","しゅかん","しゅうけん"],why:"習慣（しゅうかん）= habit. Drop the long “shuu” and you get しゅかん (主観, “subjectivity”)."},
+ {t:"read",lv:"N3",q:"山の上から見る【景色】は最高だった。",a:"けしき",d:["けいしき","げしき","けいしょく"],why:"景色（けしき）= scenery. Don’t mix it up with 景気（けいき）, the state of the economy."},
+ {t:"read",lv:"N3",q:"来週は【都合】が悪くて行けません。",a:"つごう",d:["つあい","とごう","つがう"],why:"都合（つごう）= circumstances. 「都合が悪い」is a polite way to decline."},
+ {t:"read",lv:"N3",q:"一年でいちばん好きな【季節】は秋だ。",a:"きせつ",d:["きしつ","ぎせつ","きせい"],why:"季節（きせつ）= season."},
+ {t:"read",lv:"N3",q:"友達の結婚式に【招待】された。",a:"しょうたい",d:["しょたい","じょうたい","しょうだい"],why:"招待（しょうたい）= invitation. 状態（じょうたい）= condition is the classic mix-up."},
+ {t:"read",lv:"N2",q:"天気は人の気分に大きな【影響】を与える。",a:"えいきょう",d:["えいけい","えんきょう","えいぎょう"],why:"影響（えいきょう）= influence. Common frame: 影響を与える / 影響を受ける."},
+ {t:"read",lv:"N2",q:"若い人は新聞を読まない【傾向】がある。",a:"けいこう",d:["けいごう","けこう","けっこう"],why:"傾向（けいこう）= tendency. Pattern: ～傾向がある."},
+ {t:"read",lv:"N2",q:"状況を正しく【把握】することが大切だ。",a:"はあく",d:["はわく","ははく","はおく"],why:"把握（はあく）= grasping something fully. 状況を把握する is extremely common."},
+ {t:"read",lv:"N2",q:"その研究は医療の発展に【貢献】した。",a:"こうけん",d:["こうげん","こけん","こうけい"],why:"貢献（こうけん）= contribution. Not 高原（こうげん）, a plateau!"},
+ {t:"read",lv:"N2",q:"最近、彼から【頻繁】に連絡が来る。",a:"ひんぱん",d:["ひんはん","びんぱん","ひんばん"],why:"頻繁（ひんぱん）= frequent. The second sound is the voiced-ish ぱ."},
+ {t:"read",lv:"N2",q:"品質については絶対に【妥協】しない。",a:"だきょう",d:["たきょう","だこう","だけい"],why:"妥協（だきょう）= compromise (giving ground). Start with the voiced だ."},
+ {t:"read",lv:"N2",q:"最後まで【責任】を持って仕事をしなさい。",a:"せきにん",d:["せきじん","しゃくにん","せっにん"],why:"責任（せきにん）= responsibility."},
+ /* vocab */
+ {t:"vocab",lv:"N3",q:"電車が遅れて、会議に（　）してしまった。",a:"遅刻",d:["欠席","早退","延期"],why:"遅刻（ちこく）= being late. 欠席 = absence, 早退 = leaving early, 延期 = postponement."},
+ {t:"vocab",lv:"N3",q:"引っ越しの前に、部屋を（　）。",a:"片付けた",d:["取り扱った","受け入れた","見直した"],why:"片付ける = to tidy up. 取り扱う = handle, 受け入れる = accept, 見直す = review."},
+ {t:"vocab",lv:"N3",q:"母は私の将来をとても（　）している。",a:"心配",d:["競争","準備","残業"],why:"心配（しんぱい）する = to worry about."},
+ {t:"vocab",lv:"N2",q:"彼の意見は私の考えと（　）している。",a:"対立",d:["反映","維持","把握"],why:"対立 = be in opposition. It pairs with と. The others take を."},
+ {t:"vocab",lv:"N2",q:"地球温暖化への（　）を急がなければならない。",a:"対策",d:["傾向","実績","懸念"],why:"対策（たいさく）= countermeasures. 傾向 = tendency, 実績 = track record, 懸念 = concern."},
+ {t:"vocab",lv:"N2",q:"彼は会社の発展に大きく（　）した。",a:"貢献",d:["妥協","維持","提案"],why:"貢献する = to contribute. Pattern: ～に貢献する."},
+ {t:"vocab",lv:"N2",q:"テストの結果を見て、勉強方法を（　）ことにした。",a:"見直す",d:["取り扱う","受け入れる","取り組む"],why:"見直す = to review and rethink. 取り組む takes に (勉強に取り組む), not を."},
+ {t:"vocab",lv:"N2",q:"彼は（　）な性格で、大きな決断の前によく考える。",a:"慎重",d:["派手","強引","乱暴"],why:"慎重（しんちょう）= cautious. 派手 = flashy, 強引 = pushy, 乱暴 = rough."},
+ {t:"vocab",lv:"N2",q:"気温が（　）下がってきて、冬らしくなった。",a:"次第に",d:["一方","全く","少なくとも"],why:"次第に = gradually. 一方 = on the other hand, 全く = completely, 少なくとも = at least."},
+ {t:"vocab",lv:"N2",q:"問題が複雑で、全体を（　）するのが難しい。",a:"把握",d:["競争","習慣","遅刻"],why:"把握する = to grasp the whole picture."},
+ {t:"vocab",lv:"N2",q:"「欠かせない」の意味に一番近いのはどれ？",a:"なくてはならない",d:["なくしてもいい","買えない","数えられない"],why:"欠かせない = indispensable, can’t be left out. Same idea as なくてはならない."},
+ {t:"vocab",lv:"N2",q:"「懸念」に一番近い意味はどれ？",a:"心配",d:["期待","後悔","満足"],why:"懸念（けねん）= concern, worry. Often seen in news: 懸念が高まる."},
+ {t:"vocab",lv:"N2",q:"「徹底的に」の意味に一番近いのはどれ？",a:"最後まで十分に",d:["少しだけ","急いで","たまたま"],why:"徹底的（てっていてき）に = thoroughly, all the way."},
+ /* grammar */
+ {t:"gram",lv:"N2",q:"彼は医者（　）、病気のことをとてもよく知っている。",a:"だけあって",d:["のくせに","ばかりに","ものの"],why:"～だけあって = “as you’d expect from…”. It praises a result that fits someone’s status."},
+ {t:"gram",lv:"N2",q:"彼女は忙しい（　）、毎日ジムに通っている。",a:"にもかかわらず",d:["ばかりか","次第","ついでに"],why:"～にもかかわらず = despite. 忙しいにもかかわらず = despite being busy."},
+ {t:"gram",lv:"N3",q:"窓を開けた（　）寝てしまい、風邪をひいた。",a:"まま",d:["ばかり","うちに","ところ"],why:"～たまま = leaving something in that state. 開けたまま = left open."},
+ {t:"gram",lv:"N3",q:"家族と相談した（　）、留学を決めた。",a:"上で",d:["上に","くせに","ばかりに"],why:"～た上で = after doing X, then Y. 上に means “on top of that”."},
+ {t:"gram",lv:"N3",q:"彼の話を聞いて、思わず泣き（　）になった。",a:"そう",d:["よう","らしい","みたい"],why:"Verb stem + そうになる = nearly/about to. 泣きそうになる = about to cry."},
+ {t:"gram",lv:"N2",q:"田中さんが着き（　）、会議を始めます。",a:"次第",d:["ながら","っぱなし","がち"],why:"～次第 = as soon as. It attaches to the verb stem: 着き次第."},
+ {t:"gram",lv:"N2",q:"約束した（　）、守らなければならない。",a:"以上は",d:["末に","くせに","わりに"],why:"～以上(は) = since / now that. It leads to an obligation or decision."},
+ {t:"gram",lv:"N2",q:"何度も悩んだ（　）、ついに留学を決めた。",a:"末に",d:["上に","くせに","反面"],why:"～末に = after a long process of…, a result follows. 悩んだ末に = after much agonizing."},
+ {t:"gram",lv:"N2",q:"彼は有名な歌手（　）、少しも偉そうにしない。",a:"でありながら",d:["であるばかりに","であるうちに","であるあげく"],why:"～でありながら = although (he) is… A formal “yet”."},
+ {t:"gram",lv:"N2",q:"試験まであと一週間しかない。（　）、まだ全然勉強していない。",a:"それなのに",d:["したがって","ところで","つまり"],why:"それなのに = and yet. したがって = therefore, ところで = by the way, つまり = in other words."},
+ {t:"gram",lv:"N2",q:"冷蔵庫が壊れた。（　）、新しいのを買うことにした。",a:"そこで",d:["ところが","しかも","それとも"],why:"そこで = so / in response. It introduces an action taken because of the situation."},
+ {t:"gram",lv:"N3",q:"先生に（　）、私は本が好きになりました。",a:"勧められて",d:["勧めて","勧めさせて","勧めてあげて"],why:"勧められる is the passive: “was recommended (by the teacher)”. The に marks who did it."}
+];
+const QS = QS_RAW.map((q, i) => Object.assign({ id: q.t + i }, q));
+const QCATS = [["all","Mix"],["read","Readings 読み"],["vocab","Vocab 語彙"],["gram","Grammar 文法"]];
+const QLAB = { read:"読み方", vocab:"語彙", gram:"文法" };
+let qzCat = "all", Z = null;
+
+function qzIntro(){
+  nav(() => {
+    applyPrefs();
+    const weak = save.weak.filter(id => QS.some(q => q.id === id)).length;
+    const chips = QCATS.map(c => `<button class="chip" aria-pressed="${c[0] === qzCat}" onclick="qzPick('${c[0]}')">${c[1]}</button>`).join("");
+    app.innerHTML = `<div class="wrap">${topbar()}<div class="card stack">
+      <div><h2 class="h2">🎯 クイズバトル</h2><p class="muted">10 questions, 3 hearts, 15 seconds each. Fast answers and streaks earn bonus XP. Missed questions come back in later runs.</p></div>
+      <div><p><b>What to drill</b></p><div class="chips" style="margin-top:8px">${chips}</div></div>
+      <div class="row"><button class="btn primary" onclick="qzStart(qzCat)">Start battle</button>
+      ${weak ? `<button class="btn" onclick="qzStart('weak')">Review weak spots (${weak})</button>` : ""}
+      <span class="muted">Best: ${save.bestQuiz}</span></div></div></div>`;
+  });
+}
+function qzPick(c){ qzCat = c; qzIntro(); }
+function qzStart(cat){
+  let pool;
+  if (cat === "weak") pool = QS.filter(q => save.weak.includes(q.id));
+  else {
+    const base = QS.filter(q => cat === "all" || q.t === cat);
+    const weak = shuffle(base.filter(q => save.weak.includes(q.id))), rest = shuffle(base.filter(q => !save.weak.includes(q.id)));
+    pool = weak.slice(0, 5).concat(rest, weak.slice(5));
+  }
+  const list = shuffle(pool.slice(0, 10));
+  Z = { list, i:0, lives:3, streak:0, bestStreak:0, xp:0, right:0, missed:[], locked:false, t:15, iv:null, opts:[], cur:null };
+  qzShow();
+}
+function qzShow(){
+  nav(() => {
+    applyPrefs(); const q = Z.list[Z.i]; Z.cur = q; Z.locked = false; Z.t = 15;
+    Z.opts = shuffle([q.a].concat(q.d));
+    const text = esc(q.q).replace(/【(.+?)】/g, "<mark>$1</mark>").replace(/（　）/g, '<span class="blank"></span>');
+    app.innerHTML = `<div class="wrap">${topbar()}<div class="card">
+      <div class="qhead"><span class="lives">${[0,1,2].map(i => `<span class="${i < Z.lives ? "" : "off"}">♥</span>`).join("")}</span>
+        <span>${Z.i + 1} / ${Z.list.length}</span><span>🔥 ${Z.streak}</span></div>
+      <div class="timebar"><i id="qbar" style="background:var(--pink)"></i></div>
+      <span class="tag">${q.lv}</span><span class="tag">${QLAB[q.t]}</span>
+      <p class="qtext">${text}</p>
+      <div class="opts">${Z.opts.map((o, i) => `<button class="opt" onclick="qzAnswer(${i})"><kbd>${i + 1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+      <div id="qfb"></div></div></div>`;
+    Z.iv = setInterval(() => {
+      Z.t -= 0.1; const b = $("#qbar"); if (b) b.style.width = Math.max(0, Z.t / 15 * 100) + "%";
+      if (Z.t <= 0) qzAnswer(-1);
+    }, 100);
+    document.addEventListener("keydown", qzKey);
+    teardown = () => { clearInterval(Z.iv); document.removeEventListener("keydown", qzKey); };
+  });
+}
+function qzKey(e){
+  if (!Z) return;
+  if (!Z.locked && e.key >= "1" && e.key <= "4") qzAnswer(+e.key - 1);
+  else if (Z.locked && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); qzNext(); }
+}
+function qzAnswer(i){
+  if (Z.locked) return; Z.locked = true; clearInterval(Z.iv);
+  const q = Z.cur, ok = i >= 0 && Z.opts[i] === q.a;
+  document.querySelectorAll(".opt").forEach((b, j) => {
+    b.disabled = true;
+    if (Z.opts[j] === q.a) b.classList.add("correct"); else if (j === i) b.classList.add("wrong"); else b.classList.add("dim");
+  });
+  let gain = 0;
+  if (ok) {
+    gain = 10 + Math.min(Z.streak, 5) + Math.floor(Z.t / 5);
+    Z.streak++; Z.bestStreak = Math.max(Z.bestStreak, Z.streak); Z.right++; Z.xp += gain;
+    save.weak = save.weak.filter(id => id !== q.id);
+  } else {
+    Z.lives--; Z.streak = 0; Z.missed.push(q);
+    if (!save.weak.includes(q.id)) save.weak.push(q.id);
+  }
+  persist();
+  const over = Z.lives <= 0 || Z.i >= Z.list.length - 1;
+  $("#qfb").innerHTML = `<div class="explain ${ok ? "" : "bad"}"><b class="res">${ok ? "✔ Correct! +" + gain + " XP" : (i < 0 ? "⏰ Time’s up" : "✘ Not quite")}</b>
+    ${ok ? "" : `<p>Answer: <b>${esc(q.a)}</b></p>`}<p>${esc(q.why)}</p>
+    <div class="row" style="margin-top:10px"><button class="btn primary" onclick="qzNext()">${over ? "See results" : "Next question"}</button></div></div>`;
+}
+function qzNext(){
+  if (Z.lives <= 0 || Z.i >= Z.list.length - 1) return qzEnd();
+  Z.i++; qzShow();
+}
+function qzEnd(){
+  const n = Z.i + 1, xp = Z.xp; addXp(xp);
+  const score = Z.right * 100 + Z.bestStreak * 20, best = score > save.bestQuiz; if (best) save.bestQuiz = score; persist();
+  const missed = Z.missed.map(q => `<li><span class="k">${esc(q.q.replace(/【|】/g, ""))}</span><br><span class="muted">Answer: ${esc(q.a)} — ${esc(q.why)}</span></li>`).join("");
+  const dead = Z.lives <= 0;
+  nav(() => {
+    applyPrefs();
+    app.innerHTML = `<div class="wrap">${topbar()}<div class="card stack" style="text-align:center">
+      <div><p class="muted">${dead ? "Out of hearts" : "Run complete"}</p><div class="big">${Z.right}/${n}</div><p class="muted">correct</p></div>
+      <div class="pillrow"><div><b>${score}</b><small>score${best ? " 🏆" : ""}</small></div><div><b>🔥${Z.bestStreak}</b><small>best streak</small></div><div><b>+${xp}</b><small>XP</small></div></div>
+      ${missed ? `<div style="text-align:left"><p><b>Review these</b></p><ul class="list">${missed}</ul><p class="muted" style="margin-top:8px;font-size:.88rem">They’ll show up again in your next runs until you get them right.</p></div>` : `<p>Perfect run! 🎉</p>`}
+      <div class="row" style="justify-content:center"><button class="btn primary" onclick="qzStart(qzCat)">Play again</button><button class="btn" onclick="qzIntro()">Change topic</button><button class="btn ghost" onclick="home()">Home</button></div>
+    </div></div>`;
+  });
+}
+
+/* ============ RAINY DAY CAFÉ (visual novel) ============ */
+const RB = /([\u4E00-\u9FFF々]+)\[([^\]]+)\]/g;
+const rb = s => s.replace(RB, "<ruby>$1<rt>$2</rt></ruby>");
+const nameSub = s => s.replace(/\{name\}/g, esc(save.name));
+const J = s => rb(nameSub(s));
+const E = s => nameSub(s);
+
+function portrait(face){
+  const skin = "#f8dccb", hair = "#2d2850", hair2 = "#453e7a", eye = "#271f3f", coat = "#2c3a6b", shirt = "#f6f1ea", mouth = "#b5655f";
+  const eyes = {
+    neutral:`<ellipse cx="80" cy="113" rx="6.5" ry="9" fill="${eye}"/><ellipse cx="120" cy="113" rx="6.5" ry="9" fill="${eye}"/><circle cx="82" cy="110" r="2.6" fill="#fff"/><circle cx="122" cy="110" r="2.6" fill="#fff"/>`,
+    smile:`<path d="M72 116 Q80 104 88 116" stroke="${eye}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M112 116 Q120 104 128 116" stroke="${eye}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
+    surprised:`<circle cx="80" cy="112" r="9" fill="#fff" stroke="${eye}" stroke-width="2"/><circle cx="120" cy="112" r="9" fill="#fff" stroke="${eye}" stroke-width="2"/><circle cx="80" cy="113" r="4.5" fill="${eye}"/><circle cx="120" cy="113" r="4.5" fill="${eye}"/>`,
+    blush:`<path d="M72 114 Q80 106 88 114" stroke="${eye}" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M112 114 Q120 106 128 114" stroke="${eye}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`,
+    shy:`<ellipse cx="77" cy="115" rx="6.5" ry="8" fill="${eye}"/><ellipse cx="117" cy="115" rx="6.5" ry="8" fill="${eye}"/><circle cx="79" cy="113" r="2.4" fill="#fff"/><circle cx="119" cy="113" r="2.4" fill="#fff"/><path d="M70 105 Q78 101 87 105" stroke="${hair}" stroke-width="2.4" fill="none"/>`
+  };
+  const mouths = {
+    neutral:`<path d="M92 143 Q100 147 108 143" stroke="${mouth}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`,
+    smile:`<path d="M88 141 Q100 155 112 141" stroke="${mouth}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    surprised:`<ellipse cx="100" cy="146" rx="5" ry="6.5" fill="${mouth}"/>`,
+    blush:`<path d="M91 142 Q100 150 109 142" stroke="${mouth}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`,
+    shy:`<path d="M93 145 Q100 143 107 146" stroke="${mouth}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+  };
+  const cheeks = (face === "blush" || face === "shy") ? `<ellipse cx="68" cy="132" rx="11" ry="6" fill="#ff7f9f" opacity=".6"/><ellipse cx="132" cy="132" rx="11" ry="6" fill="#ff7f9f" opacity=".6"/>` : "";
+  const brow = face === "surprised" ? "M68 94 Q80 86 91 93" : "M69 98 Q80 94 91 98";
+  const brow2 = face === "surprised" ? "M109 93 Q120 86 132 94" : "M109 98 Q120 94 131 98";
+  return `<svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ren, ${face}">
+  <path d="M46 112 C36 36 164 36 154 112 C154 142 152 152 146 164 L54 164 C48 152 46 142 46 112Z" fill="${hair}"/>
+  <path d="M10 280 C10 222 50 198 100 198 C150 198 190 222 190 280Z" fill="${coat}"/>
+  <path d="M82 198 L100 226 L118 198Z" fill="${shirt}"/>
+  <rect x="86" y="158" width="28" height="42" rx="9" fill="#efcdb8"/>
+  <circle cx="54" cy="120" r="7.5" fill="${skin}"/><circle cx="146" cy="120" r="7.5" fill="${skin}"/>
+  <ellipse cx="100" cy="114" rx="46" ry="53" fill="${skin}"/>
+  ${cheeks}${eyes[face] || eyes.neutral}
+  <path d="${brow}" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="${brow2}" stroke="${hair}" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  ${mouths[face] || mouths.neutral}
+  <path d="M52 104 C50 54 150 54 148 104 C138 86 126 80 112 88 C104 74 92 76 86 90 C76 82 62 86 52 104Z" fill="${hair}"/>
+  <path d="M96 62 C92 74 90 80 90 88 M116 66 C116 76 118 82 120 88 M72 70 C68 80 66 88 66 96" stroke="${hair2}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>
+  </svg>`;
+}
+
+/* Choice nodes: score 2 = natural, 1 = good, 0 = understandable, -1 = off */
+const STORY = [
+ {k:"narr", place:"cafe", hide:true, jp:"雨[あめ]の夜[よる]。{name}は傘[かさ]を持[も]たずに、カフェの前[まえ]で立[た]ち止[ど]まっていた。", en:"A rainy night. Without an umbrella, {name} stood frozen in front of the café."},
+ {k:"ren", face:"surprised", jp:"あれ、{name}さん？こんなに雨[あめ]が降[ふ]っているのに、傘[かさ]を持[も]って来[こ]なかったの？", en:"Oh, {name}? It’s pouring like this and you didn’t bring an umbrella?"},
+ {k:"choice", prompt:{jp:"どう答[こた]える？", en:"How do you reply?"}, opts:[
+   {jp:"はい、天気予報[てんきよほう]を見[み]るのを忘[わす]れてしまって…。", en:"Yes, I forgot to check the weather forecast…", score:2,
+    why:"〜てしまう can express regret about a slip-up, and the です/ます register suits a senpai.",
+    react:{face:"smile", jp:"そっか。{name}さん、しっかりしてそうなのに、ちょっと意外[いがい]だな。", en:"I see. You seem so put-together, so that’s a bit surprising."}},
+   {jp:"うん、忘[わす]れた。", en:"Yeah, I forgot.", score:0,
+    why:"Not wrong, but plain speech (タメ口) to a senpai you don’t know well can sound blunt.",
+    react:{face:"smile", jp:"ははっ、正直[しょうじき]だね。", en:"Haha, you’re honest, aren’t you?"}},
+   {jp:"傘[かさ]を持[も]って来[く]るはずがありませんでした。", en:"There was no way I would bring an umbrella.", score:-1,
+    why:"〜はずがない means “there’s no way that…”, a strong denial of possibility. It doesn’t mean “I didn’t bring it”.",
+    react:{face:"surprised", jp:"え？…ええと、どういう意味[いみ]？", en:"Huh? …Um, what do you mean?"}}
+ ]},
+ {k:"ren", face:"smile", jp:"とにかく、この傘[かさ]、貸[か]してあげるよ。僕[ぼく]はバイトがあるから、まだ帰[かえ]らないし。", en:"Anyway, I’ll lend you this umbrella. I’ve got my shift, so I’m not going home yet."},
+ {k:"choice", prompt:{jp:"傘[かさ]を受[う]け取[と]る。", en:"You take the umbrella."}, opts:[
+   {jp:"ありがとうございます。でも、先輩[せんぱい]が濡[ぬ]れてしまいませんか？", en:"Thank you. But won’t you get wet, senpai?", score:2,
+    why:"Thanks plus consideration. 〜てしまう voices worry about an unwanted outcome and 〜ませんか softens it.",
+    react:{face:"blush", jp:"優[やさ]しいね。でも、大丈夫[だいじょうぶ]。バイト先[さき]に置[お]き傘[がさ]があるから。", en:"That’s kind of you. But it’s fine, there’s a spare umbrella at my workplace."}},
+   {jp:"ありがとうございます。助[たす]かります。", en:"Thank you. That really helps.", score:1,
+    why:"Polite and natural. 助かります is a handy “you’ve saved me” phrase.",
+    react:{face:"smile", jp:"どういたしまして。気[き]をつけて帰[かえ]ってね。", en:"You’re welcome. Get home safe."}},
+   {jp:"ありがとう。では、遠慮[えんりょ]なく貸[か]してあげます。", en:"Thanks. Then I’ll lend it (to you) without holding back.", score:-1,
+    why:"〜てあげる means you do a favor for someone. To receive a favor use 貸してもらう / 貸していただく, or simply 借りる.",
+    react:{face:"smile", jp:"ふふっ、貸[か]すのは僕[ぼく]で、借[か]りるのは{name}さんだよ。", en:"Heh, I’m the one lending, and you’re the one borrowing."}}
+ ]},
+ {k:"narr", jp:"傘[かさ]を受[う]け取[と]ると、蓮[れん]さんが思[おも]い出[だ]したように言[い]った。", en:"As you took the umbrella, Ren spoke as if he’d just remembered something."},
+ {k:"ren", face:"neutral", jp:"そういえば、{name}さんは来年[らいねん]、日本語能力試験[にほんごのうりょくしけん]を受[う]けるんだよね？", en:"By the way, you’re taking the JLPT next year, right?"},
+ {k:"choice", prompt:{jp:"どう答[こた]える？", en:"How do you reply?"}, opts:[
+   {jp:"はい。来年[らいねん]N2に合格[ごうかく]できるように、毎日[まいにち]勉強[べんきょう]しています。", en:"Yes. I study every day so that I can pass N2 next year.", score:2,
+    why:"〜ように (with a potential or ない form) names a goal you’re working toward. A very common N3 pattern.",
+    react:{face:"smile", jp:"えらいな。僕[ぼく]も去年[きょねん]受[う]けたから、わからないことがあれば何[なん]でも聞[き]いてね。", en:"That’s impressive. I took it last year too, so ask me anything you don’t get."}},
+   {jp:"はい。まだ自信[じしん]はありませんが、頑張[がんば]ります。", en:"Yes. I’m not confident yet, but I’ll do my best.", score:1,
+    why:"Humble and natural, though it shares less about your effort.",
+    react:{face:"smile", jp:"大丈夫[だいじょうぶ]、{name}さんならきっと合格[ごうかく]できるよ。", en:"You’ll be fine. I’m sure you can pass."}},
+   {jp:"はい。来年[らいねん]N2に合格[ごうかく]しても、毎日[まいにち]勉強[べんきょう]しています。", en:"Yes. Even if I pass N2 next year, I study every day.", score:-1,
+    why:"〜ても means “even if”, so this says “even if I pass, I still study daily”. You wanted 〜ように for a goal.",
+    react:{face:"surprised", jp:"ん？合格[ごうかく]しても…？ふふ、まあいいや。", en:"Hm? Even if you pass…? Heh, never mind."}}
+ ]},
+ {k:"ren", face:"smile", jp:"そうだ。今度[こんど]の土曜日[どようび]、図書館[としょかん]で一緒[いっしょ]に勉強[べんきょう]しない？N2の問題集[もんだいしゅう]、貸[か]してあげるよ。", en:"Oh, right. Want to study together at the library this Saturday? I’ll lend you my N2 workbook."},
+ {k:"choice", prompt:{jp:"どう返事[へんじ]する？", en:"How do you answer?"}, opts:[
+   {jp:"ぜひお願[ねが]いします！楽[たの]しみにしています。", en:"Yes, please! I’m looking forward to it.", score:2,
+    why:"ぜひ shows real enthusiasm and 楽しみにしています is the standard way to say you’re looking forward to something.",
+    react:{face:"smile", jp:"よかった。じゃあ、土曜日[どようび]の二時[にじ]に、図書館[としょかん]の入口[いりぐち]でね。", en:"Great. Then Saturday at two, at the library entrance."}},
+   {jp:"土曜日[どようび]は…ちょっと…。", en:"Saturday is… a bit…", score:0,
+    why:"Trailing off with ちょっと… is a soft Japanese “no”. Handy for declining, but it will read as a refusal.",
+    react:{face:"neutral", jp:"そっか、都合[つごう]が悪[わる]いならしかたないね。…でも、気[き]が変[か]わったら来[き]てよ。", en:"I see. If it’s not convenient, it can’t be helped. …But come if you change your mind."}},
+   {jp:"行[い]かざるを得[え]ません。", en:"I have no choice but to go.", score:-1,
+    why:"〜ざるを得ない = “have no choice but to…”. It sounds like you’re being forced.",
+    react:{face:"surprised", jp:"えっ、無理[むり]に来[こ]なくてもいいんだよ？", en:"Huh? You don’t have to force yourself to come, you know?"}}
+ ]},
+ {k:"narr", place:"library", jp:"土曜日[どようび]。結局[けっきょく]、{name}は図書館[としょかん]へ向[む]かった。窓[まど]の外[そと]では、まだ小雨[こさめ]が降[ふ]っている。", en:"Saturday. In the end, {name} headed to the library. Outside the window, a light rain was still falling."},
+ {k:"ren", face:"neutral", jp:"じゃあ、問題[もんだい]を出[だ]すよ。「約束[やくそく]した（　）、守[まも]らなければならない。」（　）に入[はい]るのは？", en:"Okay, quiz time. “Having made a promise, you must keep it.” What goes in the blank?"},
+ {k:"choice", prompt:{jp:"どれを選[えら]ぶ？", en:"Which do you choose?"}, opts:[
+   {jp:"以上[いじょう]は", en:"since / now that", score:2,
+    why:"〜以上(は) = “since / now that…”, leading to an obligation or decision. 約束した以上は = now that I’ve promised.",
+    react:{face:"smile", jp:"正解[せいかい]！{name}さん、さすがだね。", en:"Correct! As expected of you."}},
+   {jp:"末[すえ]に", en:"after a long process of", score:0,
+    why:"〜末に = “after a long process of…”, followed by a result. It doesn’t pair with an obligation.",
+    react:{face:"neutral", jp:"惜[お]しい！でも、「末[すえ]に」は長[なが]い努力[どりょく]のあとの結果[けっか]に使[つか]うんだ。", en:"So close! But “末に” is for a result after long effort."}},
+   {jp:"くせに", en:"even though (resentfully)", score:-1,
+    why:"〜くせに = “even though…” with a blaming, critical tone. It’s for complaining.",
+    react:{face:"surprised", jp:"それは、文句[もんく]を言[い]いたいときに使[つか]う言葉[ことば]だよ。", en:"That’s what you say when you want to complain!"}}
+ ]},
+ {k:"narr", place:"vending", jp:"休憩[きゅうけい]。自動販売機[じどうはんばいき]の前[まえ]で、蓮[れん]さんは少[すこ]し照[て]れたように笑[わら]った。", en:"Break time. In front of the vending machine, Ren smiled a little shyly."},
+ {k:"ren", face:"shy", jp:"{name}さんと勉強[べんきょう]していると、時間[じかん]が経[た]つのを忘[わす]れるよ。", en:"When I study with you, I lose track of time."},
+ {k:"choice", prompt:{jp:"どう答[こた]える？", en:"How do you reply?"}, opts:[
+   {jp:"私[わたし]も、先輩[せんぱい]といると、時間[じかん]があっという間[ま]に過[す]ぎてしまいます。", en:"Me too. With you, senpai, time passes in the blink of an eye.", score:2,
+    why:"あっという間に = “in the blink of an eye”. You mirror his feeling, which is exactly what he hopes for.",
+    react:{face:"blush", jp:"…そっか。{name}さんも、そう思[おも]ってくれてるんだ。うれしいな。", en:"I see… so you feel the same. That makes me happy."}},
+   {jp:"そうですか。ありがとうございます。", en:"Is that so? Thank you.", score:1,
+    why:"Polite and fine, but a little flat. It doesn’t return the feeling.",
+    react:{face:"smile", jp:"ははっ、どういたしまして。", en:"Haha, you’re welcome."}},
+   {jp:"先輩[せんぱい]のせいで、勉強[べんきょう]が全然[ぜんぜん]できません！", en:"Because of you, senpai, I can’t study at all!", score:-1,
+    why:"〜せい blames someone for a bad result. For good outcomes use 〜おかげで. The joke backfires here.",
+    react:{face:"surprised", jp:"えっ、ごめん！邪魔[じゃま]しちゃったかな…。", en:"Oh, sorry! Was I distracting you…?"}}
+ ]},
+ {k:"ren", face:"blush", jp:"あのさ…来年[らいねん]、N2に合格[ごうかく]したら、お祝[いわ]いに一緒[いっしょ]に出[で]かけませんか？", en:"Um… if you pass N2 next year, would you go out with me to celebrate?"},
+ {k:"choice", prompt:{jp:"最後[さいご]の返事[へんじ]は…？", en:"Your final answer…?"}, opts:[
+   {jp:"はい、ぜひ。合格[ごうかく]できるように頑張[がんば]ります。", en:"Yes, definitely. I’ll work hard so I can pass.", score:2,
+    why:"A clear yes (はい、ぜひ) plus 〜ように again, tying the promise back to your goal.",
+    react:{face:"blush", jp:"ほんと？やった…！", en:"Really? Yes…!"}},
+   {jp:"考[かんが]えておきます。", en:"I’ll think about it.", score:0,
+    why:"考えておきます is a polite “maybe”, often a soft no. Safe at work, chilly in romance.",
+    react:{face:"neutral", jp:"そっか。…うん、待[ま]ってる。", en:"I see. …Okay, I’ll wait."}},
+   {jp:"合格[ごうかく]するどころか、試験[しけん]も受[う]けないかもしれません。", en:"Far from passing, I may not even take the exam.", score:-1,
+    why:"〜どころか = “far from X, (it’s even Y)”. It dodges the invitation and sounds hopeless.",
+    react:{face:"surprised", jp:"えっ、そんなこと言[い]わないでよ。", en:"Hey, don’t say that."}}
+ ]},
+ {k:"end"}
+];
+const ENDINGS = {
+  sun:{name:"Sunny Day ☀️", jp:"ありがとう。約束[やくそく]だよ。…{name}さんの笑顔[えがお]は、雨[あめ]の日[ひ]でも明[あか]るいね。", en:"Thank you. It’s a promise. …Your smile is bright even on rainy days.", face:"blush"},
+  study:{name:"Study Buddies 📚", jp:"うん、楽[たの]しみにしてるね。まずは一緒[いっしょ]に、N2合格[ごうかく]を目指[めざ]そう。", en:"Yeah, I’m looking forward to it. First, let’s aim for passing N2 together.", face:"smile"},
+  rain:{name:"Rainy Day ☔", jp:"そっか…。でも、勉強[べんきょう]は応援[おうえん]してるよ。また図書館[としょかん]で会[あ]おう。", en:"I see… Still, I’m cheering you on. Let’s meet at the library again.", face:"neutral"}
+};
+const PLACES = { cafe:"カフェの前 · Café entrance", library:"図書館 · Library", vending:"自販機の前 · By the vending machine" };
+let OT = null;
+
+function otIntro(){
+  nav(() => {
+    applyPrefs();
+    const ends = Object.keys(ENDINGS).map(k => `<li>${save.endings[k] ? "✔ " + ENDINGS[k].name : "？？？ locked"}</li>`).join("");
+    app.innerHTML = `<div class="wrap">${topbar()}<div class="card stack">
+      <div><h2 class="h2">💌 雨の日カフェ</h2><p class="muted">A rainy night, a forgotten umbrella, and your senpai <b>柊 蓮</b> (Hiiragi Ren): third-year, café part-timer, quietly kind. Pick the reply that sounds natural. Better Japanese means more hearts.</p></div>
+      <div><p><b>Your name</b></p><input class="field" id="nm" maxlength="8" value="${esc(save.name)}" aria-label="Your name" style="margin-top:8px"></div>
+      <div><p><b>Reading aids</b></p><div class="chips" style="margin-top:8px">
+        <button class="chip" aria-pressed="${save.furi}" onclick="otPref('furi')">Furigana: ${save.furi ? "on" : "off"}</button>
+        <button class="chip" aria-pressed="${save.trans}" onclick="otPref('trans')">English: ${save.trans ? "on" : "off"}</button></div></div>
+      <div><p><b>Endings</b></p><ul class="list">${ends}</ul></div>
+      <div class="row"><button class="btn violet" onclick="otBegin()">Start story</button></div></div></div>`;
+  });
+}
+function otPref(k){
+  const v = $("#nm") ? $("#nm").value : null; if (v !== null) save.name = cleanName(v);
+  save[k] = !save[k]; persist(); otIntro();
+}
+const cleanName = v => (v.replace(/[\[\]{}<>]/g, "").trim().slice(0, 8)) || "ユウ";
+function otBegin(){
+  const nm = $("#nm"); if (nm) save.name = cleanName(nm.value); persist();
+  OT = { i:0, aff:0, log:[], mode:"line", place:"cafe", face:"neutral", fb:null };
+  nav(() => {
+    document.addEventListener("keydown", otKey);
+    teardown = () => document.removeEventListener("keydown", otKey);
+    otRender();
+  });
+}
+function otKey(e){
+  if (!OT) return;
+  if (e.key === "Enter" || e.key === " ") {
+    const n = STORY[OT.i];
+    if (OT.mode === "feedback" || (n && n.k !== "choice")) { e.preventDefault(); otNext(); }
+  }
+}
+function heartsHtml(a){
+  let s = "";
+  for (let i = 0; i < 7; i++) { const v = a - i * 2; s += v >= 2 ? "♥" : v === 1 ? '<span class="half">♥</span>' : '<span class="e">♡</span>'; }
+  return s;
+}
+function otRender(){
+  applyPrefs();
+  const n = STORY[OT.i]; if (n.place) OT.place = n.place;
+  if (n.k === "end") return otEnd();
+  let face = OT.face, speaker = false, jp = "", en = "", cls = "", body = "";
+  if (OT.mode === "feedback") {
+    const o = OT.fb; face = o.react.face; OT.face = face; speaker = true; jp = o.react.jp; en = o.react.en;
+    const lab = o.score === 2 ? "◎ Natural!" : o.score === 1 ? "○ Good" : o.score === 0 ? "△ Understandable" : "✕ Not quite";
+    body = `<div class="fb s${o.score < 0 ? "m" : o.score}"><div class="hd">${lab}<span class="pts">${o.score > 0 ? "+" : ""}${o.score} ♥</span></div>
+      <div class="you">You said: <span class="jp">${J(o.jp)}</span></div><p>${o.why}</p></div>
+      <div class="ctl"><span></span><button class="btn violet" onclick="otNext()">Next ▶</button></div>`;
+  } else if (n.k === "narr") {
+    cls = "narr"; jp = n.jp; en = n.en;
+    body = `<div class="ctl"><span></span><button class="btn violet" onclick="otNext()">Next ▶</button></div>`;
+  } else if (n.k === "ren") {
+    face = n.face; OT.face = face; speaker = true; jp = n.jp; en = n.en;
+    body = `<div class="ctl"><span></span><button class="btn violet" onclick="otNext()">Next ▶</button></div>`;
+  } else {
+    cls = "narr"; jp = n.prompt.jp; en = n.prompt.en;
+    body = `<div class="choices">${n.opts.map((o, i) => `<button class="ch" onclick="otPick(${i})"><div class="jp">${J(o.jp)}</div><div class="en">${E(o.en)}</div></button>`).join("")}</div>`;
+  }
+  const first = STORY[0] === n;
+  const pcls = (n.hide && OT.mode !== "feedback") ? "gone" : (n.k === "narr" && OT.mode !== "feedback" ? "dim" : "");
+  app.innerHTML = `<div class="wrap">${topbar()}
+    <div class="scene ${OT.place}"><div class="rain"></div>${OT.place === "cafe" ? '<div class="neon">cafe</div>' : ""}
+      <div class="place">${PLACES[OT.place]}</div>
+      <div class="portrait ${pcls}">${portrait(face)}</div>
+      <div class="hearts" title="Affection">${heartsHtml(OT.aff)}</div></div>
+    <div class="dbox">${speaker ? `<span class="nametag">${rb("蓮[れん]")}</span>` : ""}
+      <p class="jp ${cls}">${J(jp)}</p><p class="en">${E(en)}</p>${body}
+      <div class="ctl"><span class="muted" style="font-size:.8rem">Pace: Enter / Space</span><span class="chips">
+        <button class="chip" aria-pressed="${save.furi}" onclick="otToggle('furi')">ふりがな</button>
+        <button class="chip" aria-pressed="${save.trans}" onclick="otToggle('trans')">English</button></span></div>
+    </div></div>`;
+}
+function otToggle(k){ save[k] = !save[k]; persist(); otRender(); }
+function otPick(i){
+  const n = STORY[OT.i], o = n.opts[i];
+  OT.aff += o.score; OT.log.push({ n, o });
+  addXp(o.score === 2 ? 20 : o.score >= 0 ? 8 : 3);
+  OT.fb = o; OT.mode = "feedback"; otRender();
+}
+function otNext(){
+  if (OT.mode === "feedback") OT.mode = "line";
+  OT.i++; otRender(); window.scrollTo(0, 0);
+}
+function otEnd(){
+  const key = OT.aff >= 11 ? "sun" : OT.aff >= 6 ? "study" : "rain", en = ENDINGS[key];
+  save.endings[key] = true; addXp(40); persist();
+  const review = OT.log.filter(x => x.o.score < 2).map(x => {
+    const best = x.n.opts.find(o => o.score === 2);
+    return `<li><span class="muted">You:</span> <span class="jp">${J(x.o.jp)}</span><br><span class="muted">Better:</span> <span class="jp">${J(best.jp)}</span><p class="muted" style="font-size:.88rem">${x.o.why}</p></li>`;
+  }).join("");
+  if (teardown) { teardown(); teardown = null; }
+  app.innerHTML = `<div class="wrap">${topbar()}
+    <div class="scene ${OT.place}"><div class="rain"></div><div class="portrait">${portrait(en.face)}</div><div class="hearts">${heartsHtml(OT.aff)}</div></div>
+    <div class="dbox"><span class="nametag">${rb("蓮[れん]")}</span><p class="jp">${J(en.jp)}</p><p class="en">${E(en.en)}</p>
+      <p class="ending">${en.name}</p>
+      <p class="muted" style="text-align:center">${OT.aff} affection points · +40 XP</p>
+      ${review ? `<p style="margin-top:14px"><b>Replies to polish</b></p><ul class="list">${review}</ul>` : `<p style="margin-top:14px;text-align:center">Every reply was natural. Ren would approve. 🎉</p>`}
+      <div class="ctl"><button class="btn violet" onclick="otBegin()">Play again</button><button class="btn ghost" onclick="home()">Home</button></div></div></div>`;
+  applyPrefs();
+}
+
+home();
+</script>
+</body>
+</html>
