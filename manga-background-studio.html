@@ -57,6 +57,7 @@ header{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 10px;
 #work{grid-row:2;grid-column:2;position:relative;overflow:hidden;background:var(--bg)}
 #stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 #stage[data-tool="select"],#stage[data-tool="transform"]{cursor:default}
+#stage[data-tool="bucket"],#stage[data-tool="ebucket"]{cursor:crosshair}
 #stage[data-tool="pan"]{cursor:grab}
 #stage[data-tool="place"]{cursor:copy}
 #stage[data-tool="pen"],#stage[data-tool="line"],#stage[data-tool="poly"],#stage[data-tool="rect"],#stage[data-tool="ellipse"],#stage[data-tool="erase"]{cursor:crosshair}
@@ -130,6 +131,7 @@ footer{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 10px;
 input[type=number]{height:28px;border:1px solid var(--line);background:var(--panel2);border-radius:6px;padding:0 6px;min-width:0;flex:1;width:60px}
 .row label.sm{flex:none}
 #dims{color:var(--text);font-variant-numeric:tabular-nums}
+.seg.two{grid-template-columns:1fr 1fr}
 .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .presets button{height:30px;border:1px solid var(--line);background:var(--panel2);border-radius:8px;font-size:12px;padding:0 2px}
 .presets button:hover{border-color:var(--accent)}
@@ -217,6 +219,27 @@ input[type=number]{height:28px;border:1px solid var(--line);background:var(--pan
     </div>
     <div class="panes">
       <section class="pane on" data-pane="draw">
+        <div class="blk" id="optErase" style="display:none">
+          <h3>Eraser</h3>
+          <div class="seg two" id="erMode"><button data-m="brush">Brush</button><button data-m="object">Whole object</button></div>
+          <div id="erBrush" class="blk">
+            <div class="row"><label for="erSize">Size</label><input type="range" id="erSize" min="2" max="200" step="1" value="24"><output id="erSizeo">24</output></div>
+            <div class="acts" id="erPresets"><button class="btn" data-s="6">Fine</button><button class="btn" data-s="24">Medium</button><button class="btn" data-s="80">Large</button></div>
+            <div class="row"><label><input type="checkbox" id="erAll"> Erase on all layers</label></div>
+            <p class="note">Rubs out strokes, fills, tones and images without deleting them. Fine cleans stray lines, Large clears big areas. Press [ or ] to change size.</p>
+          </div>
+          <p class="note" id="erObj">Click or drag across objects to delete them completely.</p>
+        </div>
+        <div class="blk" id="optBucket" style="display:none">
+          <h3>Fill bucket</h3>
+          <div class="row"><label for="bkTol">Tolerance</label><input type="range" id="bkTol" min="0" max="100" step="1" value="40"><output id="bkTolo">40</output></div>
+          <div class="row"><label for="bkGap">Close gaps</label><input type="range" id="bkGap" min="0" max="8" step="1" value="2"><output id="bkGapo">2</output></div>
+          <p class="note">Click inside a closed outline to fill it with the fill chosen below: solid black, a tone, or hatching. Fills sit under the lines of the active layer. Hide layers you do not want as boundaries, such as Construction.</p>
+        </div>
+        <div class="blk" id="optEb" style="display:none">
+          <h3>Fill eraser</h3>
+          <p class="note">Click a filled area to remove its fill. Outlines stay. Bucket fills are removed completely.</p>
+        </div>
         <div class="blk">
           <h3>Ink</h3>
           <div class="row"><input type="color" id="stroke" value="#000000" aria-label="Line color"><div class="chips" id="chips"></div></div>
@@ -394,7 +417,7 @@ const ART={
 let doc, images={};
 const ui={tool:"pen",layer:null,sel:null,assetKey:null,
   style:{stroke:"#000000",sw:3,fill:"paper",dash:false},
-  snap:{point:true,persp:true,grid:false},stab:0.45,draft:null,snapInd:null,hover:null};
+  snap:{point:true,persp:true,grid:false},stab:0.45,draft:null,snapInd:null,hover:null,er:{mode:"brush",size:24,all:false},bk:{tol:40,gap:2}};
 const view={cx:600,cy:850,scale:.5};
 let drag=null, spaceDown=false, hist=[], hi=-1, dl=null, importMode="reference";
 
@@ -448,21 +471,27 @@ function simplify(pts,tol){
 function moveItem(it,dx,dy){
   if(it.pts)it.pts=it.pts.map(p=>[r1(p[0]+dx),r1(p[1]+dy)]);
   else if(it.type==="ellipse"){it.cx=r1(it.cx+dx);it.cy=r1(it.cy+dy);}
+  else if(it.type==="region")it.loops=it.loops.map(l=>l.map(q=>[r1(q[0]+dx),r1(q[1]+dy)]));
   else {it.x=r1(it.x+dx);it.y=r1(it.y+dy);}
+  if(it.erase)it.erase.forEach(e=>{e.pts=e.pts.map(q=>[r1(q[0]+dx),r1(q[1]+dy)]);});
 }
 function scaleItem(it,ox,oy,fx,fy){
   const X=x=>r1(ox+(x-ox)*fx),Y=y=>r1(oy+(y-oy)*fy);
   if(it.pts)it.pts=it.pts.map(p=>[X(p[0]),Y(p[1])]);
   else if(it.type==="ellipse"){it.cx=X(it.cx);it.cy=Y(it.cy);it.rx=r1(it.rx*fx);it.ry=r1(it.ry*fy);}
   else if(it.type==="asset"){it.x=X(it.x);it.y=Y(it.y);it.s=Math.round(it.s*fx*1000)/1000;}
+  else if(it.type==="region")it.loops=it.loops.map(l=>l.map(q=>[X(q[0]),Y(q[1])]));
   else {it.x=X(it.x);it.y=Y(it.y);it.w=r1(it.w*fx);it.h=r1(it.h*fy);}
+  if(it.erase)it.erase.forEach(e=>{e.pts=e.pts.map(q=>[X(q[0]),Y(q[1])]);e.w=r1(Math.max(1,e.w*(fx+fy)/2));});
 }
 function flipItem(it,cx){
   if(it.pts)it.pts=it.pts.map(p=>[r1(2*cx-p[0]),p[1]]);
   else if(it.type==="ellipse")it.cx=r1(2*cx-it.cx);
+  else if(it.type==="region")it.loops=it.loops.map(l=>l.map(q=>[r1(2*cx-q[0]),q[1]]));
   else if(it.type==="rect")it.x=r1(2*cx-it.x-it.w);
   else if(it.type==="image"){it.x=r1(2*cx-it.x-it.w);it.flip=!it.flip;if(it.rot)it.rot=-it.rot;}
   else if(it.type==="asset"){it.x=r1(2*cx-it.x-ART[it.key].w*it.s);it.flip=!it.flip;}
+  if(it.erase)it.erase.forEach(e=>{e.pts=e.pts.map(q=>[r1(2*cx-q[0]),q[1]]);});
 }
 function bboxOf(id){
   const el=$(`#content [data-id="${id}"]`);if(!el)return null;
@@ -478,6 +507,7 @@ function itemSVG(it,exp,locked){
     case "poly":{const d="M"+it.pts.map(p=>p[0]+" "+p[1]).join("L")+(it.closed?"Z":"");inner=`<path d="${d}" ${stAttr(s,it.closed)}/>`;hit=`<path class="hit" d="${d}"/>`;break;}
     case "rect":inner=`<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" ${stAttr(s,true)}/>`;hit=`<rect class="hit" x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}"/>`;break;
     case "ellipse":inner=`<ellipse cx="${it.cx}" cy="${it.cy}" rx="${it.rx}" ry="${it.ry}" ${stAttr(s,true)}/>`;hit=`<ellipse class="hit" cx="${it.cx}" cy="${it.cy}" rx="${it.rx}" ry="${it.ry}"/>`;break;
+    case "region":{const dd=it.loops.map(l=>"M"+l.map(q=>q[0]+" "+q[1]).join("L")+"Z").join("");inner=`<path d="${dd}" fill-rule="evenodd" fill="${fillAttr(s.fill)}" stroke="none"/>`;break;}
     case "image":{const im=images[it.img];if(!im)break;
       const pi=procFor(it),iw=pi?pi.w:im.w,ih=pi?pi.h:im.h,rid=pi?"pm-"+it.id:"im-"+it.img;
       const sx=it.w/iw,sy=it.h/ih;
@@ -489,7 +519,13 @@ function itemSVG(it,exp,locked){
       const tr=it.flip?`translate(${r1(it.x+a.w*it.s)} ${it.y}) scale(${-it.s} ${it.s})`:`translate(${it.x} ${it.y}) scale(${it.s})`;
       inner=`<g transform="${tr}">${a.art(S,fillAttr(s.fill))}</g>`;break;}
   }
-  return `<g data-id="${it.id}"${(it.opacity!=null&&it.opacity<1)?` opacity="${it.opacity}"`:""}>${inner}${(exp||locked)?"":hit}</g>`;
+  const hasMask=it.erase&&it.erase.length;
+  return `${hasMask?maskSVG(it):""}<g data-id="${it.id}"${hasMask?` mask="url(#em-${it.id})"`:""}${(it.opacity!=null&&it.opacity<1)?` opacity="${it.opacity}"`:""}>${inner}${(exp||locked)?"":hit}</g>`;
+}
+function maskSVG(it){
+  const P=doc.page,x=-200,y=-200,w=P.w+400,h=P.h+400;
+  const strokes=it.erase.map(e=>{const pts=e.pts.length===1?[e.pts[0],e.pts[0]]:e.pts;return `<path d="M${pts.map(q=>q[0]+" "+q[1]).join("L")}" fill="none" stroke="#000" stroke-width="${e.w}" stroke-linecap="round" stroke-linejoin="round"/>`;}).join("");
+  return `<mask id="em-${it.id}" maskUnits="userSpaceOnUse" x="${x}" y="${y}" width="${w}" height="${h}"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>${strokes}</mask>`;
 }
 function layerSVG(l,exp){
   if(exp&&!l.visible)return "";
@@ -559,6 +595,7 @@ function renderOverlay(){
         hl.forEach(([k,x,y])=>{h+=`<rect class="handle" data-h="${k}" pointer-events="all" style="cursor:${cur[k]}-resize" x="${x-hs/2}" y="${y-hs/2}" width="${hs}" height="${hs}"/>`;});
       }}
   }
+  if(ui.tool==="erase"&&ui.er.mode==="brush"&&ui.hover)h+=`<circle class="snapind" cx="${ui.hover[0]}" cy="${ui.hover[1]}" r="${ui.er.size/2}"/>`;
   if(doc.guides.show)vps().forEach((v,i)=>{const r=px(10);h+=`<g class="vp" data-vp="${i}" pointer-events="all" transform="translate(${v[0]} ${v[1]})"><circle r="${r}"/><path d="M${-r*.5} 0H${r*.5}M0 ${-r*.5}V${r*.5}"/></g>`;});
   $("#overlay").innerHTML=h;
   updateDims();syncDims();
@@ -678,7 +715,16 @@ function onDown(e){
     return;
   }
   if(tool==="trace"){ui.draft={type:"trace",a:p,b:p};drag={kind:"trace"};renderOverlay();return;}
-  if(tool==="erase"){drag={kind:"erase",n:0};eraseAt(e);return;}
+  if(tool==="bucket"){doBucket(p);return;}
+  if(tool==="ebucket"){fillEraseAt(e);return;}
+  if(tool==="erase"){
+    if(ui.er.mode==="object"){drag={kind:"erase",n:0};eraseAt(e);return;}
+    const layers=ui.er.all?doc.layers.filter(l=>l.visible&&!l.locked):[activeLayer()];
+    if(!ui.er.all&&(activeLayer().locked||!activeLayer().visible)){toast("The active layer is locked or hidden.");return;}
+    const cand=[];layers.forEach(l=>l.items.forEach(it=>{const bb=bboxOf(it.id);if(bb)cand.push({it,bb});}));
+    drag={kind:"ebrush",S:{pts:[p],w:ui.er.size},cand,hit:new Set()};
+    ebrushStep(p);renderContent();renderOverlay();return;
+  }
   if(tool==="pen"){ui.draft={type:"path",pts:[p],f:p};drag={kind:"pen"};renderOverlay();return;}
   if(tool==="line"){const sp=snapPt(p,null,false);ui.draft={type:"line",a:sp.p,b:sp.p};drag={kind:"line"};renderOverlay();return;}
   if(tool==="rect"||tool==="ellipse"){const sp=snapPt(p,null,false);ui.draft={type:tool,a:sp.p,b:sp.p};drag={kind:"box"};renderOverlay();return;}
@@ -698,7 +744,7 @@ function eraseAt(e){
   if(g&&deleteItem(g.dataset.id)){drag.n++;renderContent();renderOverlay();}
 }
 function onMove(e){
-  const p=toDoc(e);
+  const p=toDoc(e);ui.hover=p;
   $("#coords").textContent=`${Math.round(p[0])}, ${Math.round(p[1])}`;
   if(!drag){
     const tool=ui.tool;
@@ -708,6 +754,7 @@ function onMove(e){
       if(tool==="poly"&&ui.draft)ui.draft.cur=sp.p;
       renderOverlay();
     }
+    if(tool==="erase"&&ui.er.mode==="brush")renderOverlay();
     return;
   }
   switch(drag.kind){
@@ -744,6 +791,7 @@ function onMove(e){
       renderContent();renderOverlay();break;}
     case "trace":ui.draft.b=p;renderOverlay();break;
     case "erase":eraseAt(e);break;
+    case "ebrush":ebrushStep(p);renderContent();renderOverlay();break;
     case "pen":{
       const d=ui.draft,k=1-ui.stab*.92;
       d.f=[d.f[0]+(p[0]-d.f[0])*k,d.f[1]+(p[1]-d.f[1])*k];
@@ -767,6 +815,11 @@ function onUp(e){
   if(k==="vertex"){ui.snapEx=null;ui.snapInd=null;commit();return;}
   if(k==="resize"){commit();return;}
   if(k==="erase"){if(dg.n>0)commit();return;}
+  if(k==="ebrush"){
+    for(const it of dg.hit){const i=it.erase.indexOf(dg.S);if(i>=0)it.erase[i]=clone(dg.S);}
+    if(dg.hit.size>0)commit();else renderOverlay();
+    return;
+  }
   if(k==="pen"&&d){
     const pts=simplify(d.pts,.6/Math.max(view.scale,.3));
     ui.draft=null;ui.snapInd=null;
@@ -796,9 +849,11 @@ const ICONS={
   poly:'<path d="M5 17l3-11 10 3 1 9z"/>',
   rect:'<rect x="4" y="6" width="16" height="12"/>',
   ellipse:'<ellipse cx="12" cy="12" rx="8" ry="6"/>',
+  bucket:'<path d="M5 12l7-7 7 7-7 7z"/><path d="M12 5L9.5 2.5"/><path d="M20 15c1 1.4 1.8 2.5 1.8 3.5a1.8 1.8 0 01-3.6 0c0-1 .8-2.1 1.8-3.5z"/>',
+  ebucket:'<path d="M5 12l7-7 7 7-7 7z"/><path d="M12 5L9.5 2.5"/><path d="M3 21L21 3"/>',
   erase:'<path d="M4 16l8-9 8 7-5 5H9z"/><path d="M9 21h11"/>'
 };
-const TOOLS=[["select","Select (V)"],["transform","Transform (T)"],["pan","Pan (H or hold Space)"],["pen","Pen (P)"],["line","Line (L)"],["poly","Polygon (G)"],["rect","Rectangle (R)"],["ellipse","Ellipse (E)"],["erase","Eraser (X)"]];
+const TOOLS=[["select","Select (V)"],["transform","Transform (T)"],["pan","Pan (H or hold Space)"],["pen","Pen (P)"],["line","Line (L)"],["poly","Polygon (G)"],["rect","Rectangle (R)"],["ellipse","Ellipse (E)"],["bucket","Fill bucket (B)"],["ebucket","Fill eraser (Shift+B)"],["erase","Eraser (X)"]];
 const HINTS={
   select:"Click an object to select it. Drag to move, drag a corner to resize.",
   transform:"Click a line, circle or shape, then drag its handles. Shift keeps proportions, Alt resizes from the center.",
@@ -808,7 +863,9 @@ const HINTS={
   poly:"Click corners one by one. Click the first corner, press Enter or double-click to finish.",
   rect:"Drag to draw a rectangle. Hold Shift for a square.",
   ellipse:"Drag to draw an ellipse. Hold Shift for a circle.",
-  erase:"Click or drag across objects to remove them.",
+  erase:"Drag to rub out. Pick brush size in the Draw tab: Fine for stray lines, Large for big areas.",
+  bucket:"Click inside a closed outline to fill it. Raise Close gaps if the outline has small breaks.",
+  ebucket:"Click a filled area to remove its fill.",
   place:"Click the canvas to set the base point of the asset.",
   trace:"Drag along edges in the photo that run to the same vanishing point. Two or more lines, then Apply."
 };
@@ -822,9 +879,10 @@ function setTool(t){
   if(t!=="place"){ui.assetKey=null;$$(".asset").forEach(b=>b.classList.remove("on"));}
   $("#stage").dataset.tool=t;
   $$(".tool").forEach(b=>b.classList.toggle("on",b.dataset.tool===t));
-  updateHint();renderOverlay();
+  if(t==="erase"||t==="bucket"||t==="ebucket")showTab("draw");
+  syncToolOpts();updateHint();renderOverlay();
 }
-function updateHint(){$("#hint").textContent=HINTS[ui.tool]||"";}
+function updateHint(){$("#hint").textContent=(ui.tool==="erase"&&ui.er.mode==="object")?"Click or drag across objects to delete them completely.":(HINTS[ui.tool]||"");}
 
 /* ---------- panels ---------- */
 function buildFills(){
@@ -859,7 +917,7 @@ function syncStyleUI(){
 function syncStyleFromSel(){const f=ui.sel&&findItem(ui.sel);if(f&&f.item.style){ui.style={...ui.style,...f.item.style};syncStyleUI();}}
 function syncSelUI(){
   const f=ui.sel&&findItem(ui.sel);
-  const names={path:"Freehand stroke",poly:"Polygon or line",rect:"Rectangle",ellipse:"Ellipse",image:"Image",asset:f&&f.item.type==="asset"&&ART[f.item.key]?ART[f.item.key].name:"Asset"};
+  const names={path:"Freehand stroke",poly:"Polygon or line",rect:"Rectangle",ellipse:"Ellipse",image:"Image",region:"Filled area",asset:f&&f.item.type==="asset"&&ART[f.item.key]?ART[f.item.key].name:"Asset"};
   $("#selTitle").textContent=f?"Selected: "+names[f.item.type]:"Selection";
   ["aDup","aUp","aDown","aFlip","aDel"].forEach(id=>$("#"+id).disabled=!f);
   syncImageUI();
@@ -884,6 +942,148 @@ function renderLayers(){
 function syncLayerRows(){
   $$(".lrow").forEach(r=>r.classList.toggle("on",r.dataset.l===ui.layer));
   const l=activeLayer();$("#lOp").value=l.opacity;$("#lOpo").textContent=Math.round(l.opacity*100)+"%";
+}
+
+/* ---------- fill bucket and erasers ---------- */
+function setErSize(v){ui.er.size=Math.max(2,Math.min(200,Math.round(v)));syncToolOpts();renderOverlay();}
+function syncToolOpts(){
+  $("#optErase").style.display=ui.tool==="erase"?"":"none";
+  $("#optBucket").style.display=ui.tool==="bucket"?"":"none";
+  $("#optEb").style.display=ui.tool==="ebucket"?"":"none";
+  $$("#erMode button").forEach(b=>b.classList.toggle("on",b.dataset.m===ui.er.mode));
+  $("#erBrush").style.display=ui.er.mode==="brush"?"":"none";
+  $("#erObj").style.display=ui.er.mode==="object"?"":"none";
+  $("#erSize").value=ui.er.size;$("#erSizeo").textContent=ui.er.size;
+  $("#erAll").checked=ui.er.all;
+  $("#bkTol").value=ui.bk.tol;$("#bkTolo").textContent=ui.bk.tol;
+  $("#bkGap").value=ui.bk.gap;$("#bkGapo").textContent=ui.bk.gap;
+}
+function bindToolOpts(){
+  $("#erMode").onclick=e=>{const b=e.target.closest("button");if(!b)return;ui.er.mode=b.dataset.m;syncToolOpts();updateHint();renderOverlay();};
+  $("#erSize").oninput=e=>setErSize(+e.target.value);
+  $("#erPresets").onclick=e=>{const b=e.target.closest("button");if(b)setErSize(+b.dataset.s);};
+  $("#erAll").onchange=e=>{ui.er.all=e.target.checked;};
+  $("#bkTol").oninput=e=>{ui.bk.tol=+e.target.value;$("#bkTolo").textContent=ui.bk.tol;};
+  $("#bkGap").oninput=e=>{ui.bk.gap=+e.target.value;$("#bkGapo").textContent=ui.bk.gap;};
+}
+function ebrushStep(p){
+  const d=drag,S=d.S,last=S.pts[S.pts.length-1],r=S.w/2;
+  const x1=Math.min(last[0],p[0])-r,x2=Math.max(last[0],p[0])+r,y1=Math.min(last[1],p[1])-r,y2=Math.max(last[1],p[1])+r;
+  for(const c of d.cand){
+    if(d.hit.has(c.it))continue;
+    const m=(c.it.style?c.it.style.sw:0)/2+1;
+    if(c.bb.x-m<=x2&&c.bb.x+c.bb.w+m>=x1&&c.bb.y-m<=y2&&c.bb.y+c.bb.h+m>=y1){d.hit.add(c.it);(c.it.erase=c.it.erase||[]).push(S);}
+  }
+  if(Math.hypot(p[0]-last[0],p[1]-last[1])>=Math.max(1,S.w*.1))S.pts.push([r1(p[0]),r1(p[1])]);
+}
+function fillEraseAt(e){
+  const els=document.elementsFromPoint(e.clientX,e.clientY);
+  for(const el of els){
+    const g=el.closest&&el.closest("#content [data-id]");if(!g)continue;
+    const f=findItem(g.dataset.id);if(!f||f.layer.locked||!f.layer.visible)continue;
+    const it=f.item;
+    if(it.type==="region"){f.layer.items.splice(f.index,1);if(ui.sel===it.id)ui.sel=null;commit();return;}
+    if(it.style&&it.style.fill&&it.style.fill!=="none"&&(it.type==="rect"||it.type==="ellipse"||it.type==="asset"||(it.type==="poly"&&it.closed))){it.style.fill="none";commit();return;}
+  }
+  toast("There is no fill under the cursor.");
+}
+function renderSample(){
+  return new Promise((res,rej)=>{
+    const P=doc.page;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${P.w} ${P.h}" width="${P.w}" height="${P.h}"><defs>${PATDEFS}</defs><rect width="${P.w}" height="${P.h}" fill="#fff"/>${doc.layers.map(l=>layerSVG(l,true)).join("")}</svg>`;
+    const url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+    const im=new Image();
+    im.onload=()=>{
+      const c=document.createElement("canvas");c.width=P.w;c.height=P.h;
+      const x=c.getContext("2d",{willReadFrequently:true});x.fillStyle="#fff";x.fillRect(0,0,P.w,P.h);x.drawImage(im,0,0,P.w,P.h);
+      URL.revokeObjectURL(url);
+      res({d:x.getImageData(0,0,P.w,P.h).data,w:P.w,h:P.h});
+    };
+    im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("render"));};
+    im.src=url;
+  });
+}
+function erodeMask(m,w,h){
+  const o=new Uint8Array(m.length);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    o[i]=(m[i]&&(x===0||m[i-1])&&(x===w-1||m[i+1])&&(y===0||m[i-w])&&(y===h-1||m[i+w]))?1:0;
+  }
+  return o;
+}
+function dilateMask(m,w,h,limit){
+  const o=m.slice();
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const i=y*w+x;
+    if(m[i])continue;
+    if((x>0&&m[i-1])||(x<w-1&&m[i+1])||(y>0&&m[i-w])||(y<h-1&&m[i+w])){if(!limit||limit[i])o[i]=1;}
+  }
+  return o;
+}
+function floodRegion(d,w,h,sx,sy,tol,gap){
+  const n=w*h,si=(sy*w+sx)*4,sr=d[si],sg=d[si+1],sb=d[si+2],th=tol*3+6;
+  const sim=new Uint8Array(n);let nonSim=0;
+  for(let i=0;i<n;i++){const j=i*4;sim[i]=(Math.abs(d[j]-sr)+Math.abs(d[j+1]-sg)+Math.abs(d[j+2]-sb))<=th?1:0;if(!sim[i])nonSim++;}
+  let allow=sim;
+  for(let k=0;k<gap;k++)allow=erodeMask(allow,w,h);
+  if(!allow[sy*w+sx])allow=sim;
+  let reg=new Uint8Array(n);const st=new Int32Array(n);let sp=0,area=0;
+  const s0=sy*w+sx;reg[s0]=1;st[sp++]=s0;
+  while(sp){
+    const i=st[--sp];area++;const x=i%w;
+    if(x>0&&allow[i-1]&&!reg[i-1]){reg[i-1]=1;st[sp++]=i-1;}
+    if(x<w-1&&allow[i+1]&&!reg[i+1]){reg[i+1]=1;st[sp++]=i+1;}
+    if(i>=w&&allow[i-w]&&!reg[i-w]){reg[i-w]=1;st[sp++]=i-w;}
+    if(i<n-w&&allow[i+w]&&!reg[i+w]){reg[i+w]=1;st[sp++]=i+w;}
+  }
+  if(area<12)return {error:"That spot is too small to fill. Click on open paper, not on a line."};
+  if(area>.92*n&&nonSim>0)return {error:"That area is not closed, so the fill would flood the page. Raise Close gaps or finish the outline."};
+  if(allow!==sim){for(let k=0;k<gap;k++)reg=dilateMask(reg,w,h,sim);}
+  reg=dilateMask(reg,w,h,null);
+  return {mask:reg};
+}
+function maskToLoops(m,w,h){
+  const W1=w+1,out=new Map();
+  const add=(x1,y1,x2,y2)=>{const k=y1*W1+x1;let a=out.get(k);if(!a){a=[];out.set(k,a);}a.push(y2*W1+x2);};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    if(!m[y*w+x])continue;
+    if(y===0||!m[(y-1)*w+x])add(x,y,x+1,y);
+    if(x===w-1||!m[y*w+x+1])add(x+1,y,x+1,y+1);
+    if(y===h-1||!m[(y+1)*w+x])add(x+1,y+1,x,y+1);
+    if(x===0||!m[y*w+x-1])add(x,y+1,x,y);
+  }
+  const loops=[];
+  for(const [startKey] of out){
+    while(out.get(startKey)&&out.get(startKey).length){
+      const pts=[];let cur=startKey,guard=0;
+      do{
+        const arr=out.get(cur);
+        if(!arr||!arr.length)break;
+        const nx=arr.pop();
+        pts.push([cur%W1,Math.floor(cur/W1)]);
+        cur=nx;
+        if(++guard>4000000)break;
+      }while(cur!==startKey);
+      if(pts.length>=4)loops.push(pts);
+    }
+  }
+  return loops;
+}
+async function doBucket(p){
+  const l=activeLayer();
+  if(l.locked){toast("The active layer is locked. Unlock it or pick another layer.");return;}
+  const fill=ui.style.fill==="none"?"black":ui.style.fill;
+  let S;
+  try{S=await renderSample();}catch(e){toast("Could not read the page for filling.");return;}
+  const sx=Math.round(p[0]),sy=Math.round(p[1]);
+  if(sx<0||sy<0||sx>=S.w||sy>=S.h){toast("Click inside the page.");return;}
+  const res=floodRegion(S.d,S.w,S.h,sx,sy,ui.bk.tol,ui.bk.gap);
+  if(res.error){toast(res.error);return;}
+  const loops=maskToLoops(res.mask,S.w,S.h).map(lp=>simplify(lp,.8).map(q=>[q[0],q[1]])).filter(lp=>lp.length>=3);
+  if(!loops.length){toast("Nothing to fill there.");return;}
+  l.visible=true;
+  l.items.unshift({id:nid(),type:"region",loops,style:{...ui.style,fill}});
+  commit();
 }
 
 /* ---------- size readout and numeric entry ---------- */
@@ -1194,7 +1394,7 @@ function bind(){
   stage.addEventListener("pointercancel",onUp);
   stage.addEventListener("wheel",onWheel,{passive:false});
   stage.addEventListener("contextmenu",e=>e.preventDefault());
-  stage.addEventListener("pointerleave",()=>{if(!drag&&ui.snapInd){ui.snapInd=null;renderOverlay();}});
+  stage.addEventListener("pointerleave",()=>{ui.hover=null;if(!drag&&(ui.snapInd||ui.tool==="erase")){ui.snapInd=null;renderOverlay();}});
   new ResizeObserver(()=>updateViewBox()).observe($("#work"));
 
   $("#undo").onclick=undo;$("#redo").onclick=redo;
@@ -1257,7 +1457,7 @@ function bind(){
   work.addEventListener("drop",e=>{e.preventDefault();$("#drop").classList.remove("on");if(e.dataTransfer.files&&e.dataTransfer.files.length)importFiles(e.dataTransfer.files,"reference");});
   window.addEventListener("paste",e=>{const items=(e.clipboardData&&e.clipboardData.items)||[];for(const it of items){if(it.kind==="file"&&it.type.startsWith("image/")){importFile(it.getAsFile(),"reference");e.preventDefault();break;}}});
 
-  bindImagePanel();bindTrace();
+  bindImagePanel();bindTrace();bindToolOpts();
   $("#dim1").onchange=applyDims;$("#dim2").onchange=applyDims;
   window.addEventListener("keydown",onKey);
   window.addEventListener("keyup",e=>{if(e.code==="Space")spaceDown=false;});
@@ -1276,6 +1476,9 @@ function onKey(e){
   if(k.startsWith("arrow")&&ui.sel){const f=findItem(ui.sel);if(f){e.preventDefault();const s=e.shiftKey?10:1;moveItem(f.item,k==="arrowleft"?-s:k==="arrowright"?s:0,k==="arrowup"?-s:k==="arrowdown"?s:0);renderContent();renderOverlay();commitStyleSoon();}return;}
   const map={v:"select",t:"transform",h:"pan",p:"pen",l:"line",g:"poly",r:"rect",e:"ellipse",x:"erase"};
   if(map[k]){setTool(map[k]);return;}
+  if(k==="b"){setTool(e.shiftKey?"ebucket":"bucket");return;}
+  if(k==="["&&ui.tool==="erase"){setErSize(ui.er.size*.85);return;}
+  if(k==="]"&&ui.tool==="erase"){setErSize(ui.er.size*1.18+1);return;}
   if(k==="["){setStyle({sw:Math.max(.5,ui.style.sw-(ui.style.sw>4?1:.5))});return;}
   if(k==="]"){setStyle({sw:Math.min(24,ui.style.sw+(ui.style.sw>=4?1:.5))});return;}
   if(k==="+"||k==="="){zoomAt(1.25);return;}
@@ -1285,6 +1488,7 @@ function onKey(e){
 
 /* ---------- init ---------- */
 function init(){
+  $("#patdefs").innerHTML=PATDEFS;
   buildTools();buildFills();buildAssets();bind();
   let loaded=false;
   try{const raw=localStorage.getItem("mbs:autosave");if(raw){const o=JSON.parse(raw);if(o&&o.doc&&Array.isArray(o.doc.layers)){doc=o.doc;images=o.images||{};loaded=true;}}}catch(e){}
