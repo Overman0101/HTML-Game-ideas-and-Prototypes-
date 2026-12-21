@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D Marble Racing Game – Daily Slalom | Redshift</title>
+<meta name="description" content="Play a 3D marble racing game over banked curves and a lava rift, race through 30 gates and beat your best time on a new course every day.">
+<link rel="canonical" href="https://www.gptgames.dev/games/redshift.html">
+<meta property="og:url" content="https://www.gptgames.dev/games/redshift.html">
+<meta property="og:title" content="3D Marble Racing Game – Daily Slalom | Redshift">
+<meta property="og:description" content="Race a chrome marble from red mesas across a lava rift into a neon vault. Race a new canyon slalom every day.">
+<meta property="og:image" content="https://www.gptgames.dev/screenshots/screenshot_364.webp">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#110d19;color:#fff8e6;font-family:Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none}
+canvas,main{position:absolute;inset:0;width:100%;height:100%}
+main{text-align:center;background:linear-gradient(#130c2210,transparent 42%,transparent 68%,#080712cc)}
+header{position:absolute;top:6%;width:100%;text-shadow:0 3px 19px #330d18ab}
+h1{font:bold min(14vw,15vh)/.94 Arial;margin:1.6vh 0;letter-spacing:-.039em;transform:skew(-13deg) scaleX(1.07);-webkit-text-stroke:.023em}
+b{font: bold 13px monospace;letter-spacing:.22em;text-transform:uppercase}
+i{color:#ffb342}
+footer{position:absolute;bottom:6%;width:100%;display:grid;justify-items:center;gap:15px}
+button{color:#21121b;background:#ffbc45;border:none;padding:0 44px;height:60px;font:italic 1000 19px Arial;letter-spacing:.05em;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%);cursor:pointer}
+small{font-size:15px;text-shadow:0 1px 5px black}
+@media(max-width:600px){header{top:10%}header b:first-child{display:none}small span{font-size:0}small span:after{content:"Drag";font-size:15px}b{font-size:11px}}
+[hidden]{display:none!important}
+button:active{transform:scale(.96)}
+button:hover{filter:brightness(1.12)}
+button:focus-visible{outline:3px solid white;outline-offset:-6px}
+#dash,#panel{position:absolute;inset:0;text-align:center;background:linear-gradient(#070818aa,transparent 23%,transparent 73%,#080817ba)}
+#top{display:flex;align-items:center;gap:clamp(10px,3vw,34px);padding:max(15px,env(safe-area-inset-top)) 4vw;text-align:left;font:bold italic clamp(20px,4vw,36px) Arial;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #100719}
+#top b,#rail b{font:700 11px monospace;letter-spacing:.13em;display:block;color:#ffce76}
+#top button,#sound{margin-left:auto;background:#0e1020b3;color:white;padding:0;width:46px;height:46px;font:900 19px Arial;clip-path:none;border-radius:50%}
+#rail{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));width:min(72%,360px);left:50%;transform:translateX(-50%);text-shadow:0 2px 4px #0e0b17}
+#rail b{color:white;font-size:13px;min-height:16px}
+#pause:before{content:"";display:inline-block;width:6px;height:17px;border-inline:4px solid white;vertical-align:middle}
+#pen{display:block;position:absolute;margin-top:3px;background:#a52324;color:white;border-radius:5px;font:bold 16px Arial;transition:opacity .1s}
+#pen:not(:empty){padding:4px 10px}
+#call{position:absolute;top:18%;width:100%;font:bold italic clamp(21px,4vw,36px) Arial;letter-spacing:-.04em;text-shadow:0 2px 9px #1c0c14ad}
+#panel{background:#09081ac2;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(12px,3vh,28px)}
+h2{font:bold italic min(14vw,12vh)/1 Arial;letter-spacing:-.06em;margin:0}
+#stats{line-height:1.75;font-size:clamp(15px,2.4vh,23px)}
+#alt{background:transparent;color:white;font-size:15px;height:44px;text-decoration:underline;text-underline-offset:6px}
+#sound{position:absolute;right:4%;top:5%;font-size:13px;width:70px;border-radius:8px}
+@media(pointer:coarse){small span{font-size:0}small span:after{content:"Drag";font-size:15px}}
+@media(max-height:540px){footer{bottom:2%;gap:3px}button{height:42px;font-size:16px}header b:first-child{display:none}header{top:2%}h1{font-size:12vh}small{font-size:12px}#panel{gap:7px}#top{padding:6px 3vw}#call{top:21%}#rail{bottom:6%}}
+
+#call.miss{background:#841a25e8;width:fit-content;left:50%;transform:translateX(-50%) skew(-9deg);padding:5px 16px;color:#fff4df!important}
+#gesture{position:absolute;top:80%;width:100%;font:bold 14px Arial;letter-spacing:.08em;text-shadow:0 2px 6px black}
+#gesture:before{content:"";display:inline-block;width:14px;height:14px;border:2px solid white;background:#9beaff77;border-radius:50%;margin-right:16px;vertical-align:middle;animation:drag 1.4s ease-in-out infinite alternate}
+@keyframes drag{from{transform:translateX(-22px)}to{transform:translateX(10px)}}
+@media(prefers-reduced-motion:reduce){#gesture:before{animation:none}}
+@media(max-height:500px){#gesture{top:72%}#rail b{font-size:10px}}
+</style></head>
+<body><canvas></canvas>
+<main><header><b><i>///</i> Orbital slalom</b><h1 aria-label="3D Marble Racing Game – Daily Slalom | Redshift">REDSHIFT</h1>
+<b>3 sectors &nbsp;•&nbsp; 30 gates</b></header>
+<footer><button>LAUNCH &nbsp;❯❯</button><small><span>Arrow keys</span> to steer · Pass through gates to boost</small></footer></main>
+<section id="dash" hidden>
+ <div id="top">
+  <div><b>TIME</b><span id="timer"></span><em id="pen"></em></div>
+  <div><b>HITS</b><span id="count"></span></div>
+  <div><b>KM/H</b><span id="speed"></span></div>
+  <button id="pause" aria-label="Pause"></button>
+ </div>
+ <div id="call"></div>
+ <div id="gesture">DRAG ANYWHERE</div>
+ <div id="rail"><b id="cue"></b></div>
+</section>
+<section id="panel" hidden>
+ <b id="label"></b><h2></h2><div id="stats"></div>
+ <button id="go"></button><button id="alt"></button><button id="sound"></button>
+</section>
+<script>
+// BEGIN RACE CORE
+const LIMIT=5.1, COUNT=30, STEP=1/120;
+const clamp=x=>Math.max(-LIMIT,Math.min(LIMIT,x));
+function course(key){
+ let state=2166136261;
+ for(const ch of key) state=Math.imul(state^ch.codePointAt(0),16777619);
+ const random=()=> (state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296;
+ const gates=[[-1.12,13],[3.8,43],[-3.6,68]];
+ while(gates.length<COUNT){
+  const [last,z]=gates.at(-1),i=gates.length;
+  // The violet line sometimes demands a full crossing immediately afterwards.
+  // In the vault, short pairs alternate with longer cross-track sweeps.
+  const exit=split(i-1),pair=i>=20&&i%3===0;
+  const follow=exit ? random()<.58 : pair||i%5===0;
+  const side=Math.sign(last)*(follow?1:-1);
+  const x=side*(split(i) ? 2.15+1.35*random() : follow&&!exit ? .45+random() : 1.25+random()*2.55);
+  const gap=pair?16:i>=20?28:33-i*.34;
+  const traverse=exit?Math.max(Math.abs(x-shortcut(last)),Math.abs(x-last)):Math.abs(x-last);
+  gates.push([x,z+Math.max(gap+random()*5,11+traverse*2.35)]);
+ }
+ return gates;
+}
+// Station z runs down the valley. x is the driver's offset on the banked deck.
+// All meshes, the chase camera and the simulation sample this same profile.
+function profile(z,phase){
+ const a=z/33+phase,b=z/61+.7*phase,c=z/38+phase*.6;
+ const ramp=Math.sin(a)*.41+.22*Math.sin(b);
+ return {
+  centre:-13.53*Math.cos(a)-13.42*Math.cos(b),
+  grade:.203*Math.cos(c)+.102*Math.cos(z/17)-.116*Math.sin(z/89),
+  height:7.714*Math.sin(c)+1.734*Math.sin(z/17)+10.324*Math.cos(z/89),
+  slope:ramp,
+  bank:-.151*Math.cos(a)-.047*Math.cos(b)
+ };
+}
+function split(i){return i>=10&&i<20&&i%2===0}
+function shortcut(x){return x<0?3.15:-3.15}
+function race(key){
+ const gates=course(key);
+ return {gates,phase:(gates[4][1]%1)*2.6-1.3,x:0,target:0,z:0,speed:12,time:0,chain:0,perfect:0,hits:0,index:0,penalty:0};
+}
+function tick(s,axis){
+ if(s.index===COUNT)return;
+ const [cx,cz]=s.gates[s.index];
+ const p=profile(s.z,s.phase);
+ const forward=s.speed/Math.hypot(1,p.slope,p.grade);
+ const dt=Math.min(STEP,(cz-s.z)/forward);
+ s.target=clamp(s.target+axis*dt*14);
+ const shift=(s.target-s.x)*(1-Math.exp(-dt*17));
+ s.x+=Math.max(-17*dt,Math.min(17*dt,shift));
+ s.z+=forward*dt;
+ s.speed=Math.max(11,Math.min(42,s.speed-12*p.grade*dt));
+ s.speed+=(19-s.speed)*(1-Math.exp(-.32*dt));
+ s.time+=dt;
+ if(s.z<cz-1e-8)return;
+ s.z=cz;
+ const overdrive=split(s.index)&&Math.abs(s.x-shortcut(cx))<=.68;
+ s.index++;
+ // 2.08 m arch minus housing and ball radius, allowing for the axle height.
+ const offset=Math.abs(cx-s.x);
+ const hit=overdrive||offset<=1.25,perfect=overdrive||offset<=.42;
+ if(hit){
+  s.chain++;s.hits++;
+  if(perfect)s.perfect++;
+  s.speed=overdrive?42:Math.max(s.speed,Math.min(perfect?36:32,s.speed+(perfect?7:4)));
+ }else{
+  s.chain=0;
+  s.speed=Math.max(14,s.speed*.67);
+  s.penalty++;
+ }
+ return {hit,perfect,overdrive};
+}
+// END RACE CORE
+
+const canvas=document.querySelector('canvas'), gl=canvas.getContext('webgl2',{alpha:false,antialias:false});
+if(!gl){
+ document.querySelector('footer').textContent='Redshift needs WebGL 2. Enable hardware acceleration or try another browser.';
+}
+if(gl) boot();
+function boot(){
+function shader(type,src){
+ const s=gl.createShader(type);
+ gl.shaderSource(s,'#version 300 es\n'+src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+ return s;
+}
+const program=gl.createProgram();
+gl.attachShader(program,shader(gl.VERTEX_SHADER,`
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 coord;
+out vec3 pos;
+out vec3 detail;
+uniform mat3 view;
+uniform vec3 camera;
+uniform vec2 size;
+uniform float lens;
+uniform highp int pass;
+void main(){
+ pos=position;
+ detail=coord;
+ if(pass!=1){
+  vec2 uv=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+  gl_Position=vec4(uv*2.-1.,0.,1.);
+ }else{
+  vec3 p=transpose(view)*(position-camera);
+  gl_Position=vec4(p.xy*vec2(size.y/size.x,1.)*2./lens,p.z*1.0004-.2,p.z);
+ }
+}`));
+gl.attachShader(program,shader(gl.FRAGMENT_SHADER,`
+precision highp float;
+in vec3 pos;
+in vec3 detail;
+uniform highp int pass;
+uniform mat3 view;
+uniform vec2 runner;
+out vec4 frag;
+uniform vec2 size;
+uniform sampler2D tex,stars;
+uniform vec3 camera,ball;
+uniform float finishZ;
+uniform float lens,roll,night,boost,lean,charged;
+vec3 atmosphere(vec3 c){
+ return mix(c,c.bgr*vec3(.39,.46,.58)+vec3(.018,.012,.075),night);
+}
+uniform vec2 gates[5];
+const vec3 sun=vec3(-.48,.16,.862);
+const vec3 fire=vec3(1.,.44,.09),ice=vec3(.13,.77,1.);
+float noise(vec2 p){return textureLod(tex,p/256.,0.).r;}
+float fbm(vec2 p){
+ return .5*noise(p)+.25*noise(p*2.08)+.14*noise(p*4.3)+.07*noise(p*8.6)+.04*noise(p*17.);
+}
+float sat(float v){return clamp(v,0.,1.);}
+float band(float x,float width,float aa){return 1.-smoothstep(width-aa,width+aa,abs(x));}
+vec3 sky(vec3 d,bool ground){
+ float a=length(d-sun);
+ vec3 c=mix(vec3(1.,.51,.24),vec3(.24,.105,.25),smoothstep(.0,.48,d.y));
+ c=mix(c,vec3(.024,.038,.105),smoothstep(.32,.85,d.y));
+ vec2 q=d.xy/(.2+abs(d.z));
+ c=atmosphere(c);
+ vec2 angle=q*vec2(.25,.5)+vec2(.5,0.);
+ float lod=max(0.,log2(800.*lens/size.y));
+ vec3 dustLight=textureLod(stars,angle,lod).rgb;
+ c+=dustLight*smoothstep(.03,.34,d.y)*(.61+night*1.28);
+ float clouds=fbm(q*vec2(4,21));
+ c+=mix(vec3(.45,.17,.12),vec3(.13,.21,.46),night)*smoothstep(.45,.81,clouds);
+ if(ground)return c+vec3(1.,.67,.29)*(1.-night)*(.083/(a+.02));
+ vec2 p=q-vec2(min(.39,size.x/size.y*.285),.353);
+ p=mat2(.948,.318,-.318,.948)*p;
+ float r=length(p),ring=1.46*length(p*vec2(1.,6.));
+ float rings=smoothstep(.35,.38,ring)*(1.-smoothstep(.69,.7,ring))*(.45+.4*noise(vec2(ring*148.,1.))+.11*sin(ring*630.))*(1.-band(ring-.551,.009,.003));
+ if(r<.211){
+  vec3 n=vec3(p/.211,sqrt(max(0.,1.-pow(r/.211,2.))));
+  float l=dot(n,normalize(vec3(-.96,-.24,-.3)));
+  float dust=fbm(vec2(n.x*3.,n.y*39.+n.z*3.));
+  c=mix(vec3(.135,.076,.188),vec3(1.,.55,.28),smoothstep(-.4,.8,l)*(.6+dust*.62));
+  c+=vec3(.95,.5,.21)*pow(1.-n.z,3.)*(.45+sat(l));
+  c+=vec3(.54,.18,.09)*pow(sat(1.-d.y),3.);
+  c=mix(c,c.bgr*vec3(.69,.66,1.),night);
+  if(p.y>0.)rings=0.;
+ }
+ c+=rings*vec3(.98,.65,.38);
+ return c+vec3(1.,.67,.29)*(1.-night)*(.083/(a+.02)+1.4*band(a,.048,.002));
+}
+const vec3 violet=vec3(.79,.18,1.);
+vec3 haze(vec3 c,float dist){
+ vec3 fog=atmosphere(vec3(1.,.51,.29));
+ return mix(c,fog,smoothstep(23.,245.,dist)*.94);
+}
+vec3 rock(float dist){
+ vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+ if(n.y<0.)n=-n;
+ float key=sat(dot(n,normalize(vec3(-.84,.48,.21))));
+ float r=pos.z/finishZ;
+ float ash=smoothstep(.24,.42,r);
+ float erosion=fbm(pos.xz*.31+pos.y*.05);
+ float strata=pos.y*.62+erosion*.9+.2*sin(pos.z*.45);
+ float layer=fract(strata);
+ float grain=fbm(vec2(pos.z+pos.x*.7,strata*5.));
+ float rim=smoothstep(.82,.99,layer);
+ vec3 shadow=vec3(.115,.046,.09),base=mix(vec3(.94,.32,.115),vec3(.24,.17,.32),ash);
+ vec3 c=mix(shadow,base,.12+key*.94);
+ c*=.53+.47*erosion+.46*grain+.2*rim;
+ c*=.74+.26*smoothstep(.0,.11,layer);
+ c+=vec3(.86,.34,.12)*pow(sat(dot(n,normalize(vec3(-.68,.17,.64)))),6.);
+ c=atmosphere(c);
+ c+=fire*ash*(1.-smoothstep(-15.,8.,pos.y))*.38;
+ c+=ice*night*.26*rim*step(.61,erosion);
+ return haze(c,dist);
+}
+vec3 lava(float dist){
+ vec2 p=pos.xz*.32;
+ float pool=fbm(p*.36)+.18*noise(p*2.);
+ vec3 c=mix(vec3(.19,.035,.075),vec3(1.45,.21,.023),smoothstep(.42,.64,pool));
+ c+=fire*(.13/(.075+abs(pool-.61)*5.)+.35*noise(p*3.));
+ return haze(c,dist);
+}
+vec3 arch(float kind,float dist){
+ // Contract the illuminated band as the camera crosses the scoring plane.
+ float clearance=smoothstep(-1.6,.15,pos.z-runner.y);
+ if(clearance==0.)discard;
+ bool rare=kind==7.;
+ vec3 colour=rare?violet:kind==8.?ice:fire;
+ vec2 v=detail.xy-vec2(0.,.37);
+ float r=(length(v)-(rare?1.52:2.08))/max(.001,clearance);
+ float aa=max(.00085,1.08/size.y)*dist/max(.1,clearance);
+ if(abs(r)>.26+aa)discard;
+ float cut=step(.16,fract(atan(v.y,v.x)*1.91));
+ vec3 c=vec3(.13,.067,.095)+.34*band(r-.155,.016,aa);
+ c+=colour*(.074/(.058+abs(r)));
+ c+=(rare?vec3(1.4,.51,2.):kind==8.?vec3(.54,1.3,1.65):vec3(1.65,1.08,.22))
+    *(band(r+.09,.054,aa)+cut*band(r-.07,.05,aa));
+ return haze(c*clearance,dist);
+}
+vec3 road(vec3 d,float dist){
+ vec2 p=detail.xy;
+ float x=abs(p.x);
+ vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
+ float g=noise(p*vec2(51.,6.));
+ vec3 ref=reflect(d,n);
+ vec3 mirror=sky(ref,true);
+ float v=abs(fract(p.y*.18)-.5);
+ float panel=abs(fract(p.x*.5+.5)-.5);
+ float seam=max(band(v,.005,.004),band(panel,.005,.004));
+ vec3 c=vec3(.053,.054,.096)+mirror*(.13+.22*pow(1.-abs(dot(d,n)),4.))+.043*g;
+ c*=1.-.56*seam;
+ c+=vec3(.28,.28,.3)*band(x-6.2,.05,.01);
+ vec3 edge=mix(ice,vec3(1.,.17,.07),smoothstep(.27,.39,p.y/finishZ)*(1.-smoothstep(.6,.69,p.y/finishZ)));
+ c+=edge*(band(x-6.92,.17,.03)*1.4+.047/(.075+abs(x-6.92)));
+ c+=edge*.63*band(x-5.9,.09,.01)*step(.38,v);
+ for(int i=0;i<5;i++){
+  bool rare=i==4;
+  vec3 colour=rare?violet:fire;
+  vec2 foot=vec2(abs(p.x-gates[i].x)-(rare?1.47:2.04),p.y-gates[i].y);
+  float l=length(foot*vec2(1.,.51));
+  c=mix(c,vec3(.08,.055,.095),band(l,.48,.035));
+  c+=colour*(.22/(.14+l)+.35*exp(-l*l*.38)+band(l-.38,.05,.024));
+  float arrow=abs(p.x-gates[i].x);
+  float ahead=gates[i].y-p.y;
+  float tip=ahead-arrow*.69;
+  c+=colour*1.35*(band(tip-2.,.13,.05)+band(tip-3.,.13,.05))*(1.-smoothstep(.76,.85,arrow));
+  if(i==1||rare){
+   float guide=band(arrow,.045,.022)+.25*band(arrow,.18,.13);
+   c+=colour*.76*guide*smoothstep(-1.,1.,ahead)*(1.-smoothstep(12.,29.,ahead))*smoothstep(.15,2.,p.y-runner.y);
+  }
+ }
+ vec2 wake=p-runner;
+ float trail=abs(abs(wake.x-lean*wake.y*.42)-.32);
+ c+=boost*mix(ice,violet,charged)*.155/(.06+trail)*smoothstep(-6.,-.4,wake.y)*(1.-smoothstep(-.4,.0,wake.y));
+ c+=ice*.5*band(wake.x,.035,.015)*smoothstep(0.,1.,wake.y)*(1.-smoothstep(2.,6.,wake.y));
+ c*=1.-.86*exp(-dot(wake,wake)*2.7);
+ c+=ice*.28*exp(-length(wake*vec2(2.4,.85)));
+ c*=1.-.94*exp(-length(wake)*3.);
+ float finishDist=p.y-finishZ;
+ if(abs(finishDist)<1.36){
+  float flag=mod(floor(p.x*1.47)+floor(finishDist*1.47),2.);
+  c=mix(c,vec3(flag),.74*(1.-smoothstep(18.,46.,dist)));
+ }
+ return haze(c,dist);
+}
+vec3 surface(){
+ float dist=length(pos-camera);
+ float kind=floor(detail.z+.5);
+ if(kind==1.)return road(normalize(pos-camera),dist);
+ if(kind==2.)return rock(dist);
+ if(kind==3.)return lava(dist);
+ if(kind==4.)return haze(vec3(.038,.037,.087)+ice*.72*band(detail.x-.24,.06,.02),dist);
+ if(kind==5.){
+  float u=detail.x;
+  vec3 c=vec3(.046,.025,.089)+.17*noise(detail.xy*4.);
+  c+=mix(ice,violet,step(.5,fract(pos.z/24.)))*(.04/(.04+abs(u-.2))+band(u-.2,.09,.024));
+  return haze(c,dist);
+ }
+ return arch(kind,dist);
+}
+// Local environment for the chrome shell, including the nearest reflected arch.
+vec3 chrome(vec3 r){
+ vec3 c=sky(r,false);
+ float horizon=.18+.24*fbm(r.xz*12.);
+ if(r.y<horizon)c=atmosphere(vec3(.32,.106,.075)*(.42+fbm(r.xy*18.)));
+ if(r.y<0.)c=vec3(.086,.08,.134)+sky(vec3(r.x,-r.y,r.z),true)*.27;
+ vec3 local=transpose(view)*r;
+ float t=(gates[1].y-runner.y)/local.z;
+ if(t>0.&&t<52.){
+  vec2 v=vec2(runner.x-gates[1].x,.23)+t*vec2(local.x,local.y-.19*local.z);
+  c+=fire*.09/(.04+abs(length(v)-2.08));
+ }
+ return c;
+}
+void main(){
+ vec2 uv=gl_FragCoord.xy/size;
+ vec2 q=(uv-.5)*vec2(size.x/size.y,1.)*lens;
+ vec3 d=view*normalize(vec3(q,1.));
+ if(pass!=2){
+  vec3 base=pass==0?sky(d,false):surface();
+  base*=1.08-.46*dot(uv-.5,uv-.5);
+  frag=vec4(base+.014*(noise(gl_FragCoord.xy)-.5),1.);
+  return;
+ }
+ vec3 oc=camera-ball;
+ float b=dot(oc,d),disc=b*b-dot(oc,oc)+.36;
+ vec3 c;
+ if(disc>0.){
+  vec3 n=normalize(oc+d*(-b-sqrt(disc)));
+  vec3 r=reflect(d,n);
+  c=chrome(r)*.92+.044;
+  // Enamel seams and timing marks are fixed in the marble's rotating frame.
+  float tilt=lean*.49;
+  vec3 local=vec3(mat2(cos(tilt),sin(tilt),-sin(tilt),cos(tilt))*n.xy,n.z);
+  local.yz=mat2(cos(roll),-sin(roll),sin(roll),cos(roll))*local.yz;
+  float lat=abs(local.x*.94+.34*local.y);
+  float stamp=fract(atan(local.z,local.y)*1.27324);
+  c*=1.-.41*band(lat-.715,.009,.006);
+  c+=ice*band(lat-.674,.017,.007)*smoothstep(.62,.65,stamp);
+  c=mix(c,vec3(.018,.029,.064)+.28*c,band(lat-.53,.11,.008));
+  c+=ice*(2.*band(lat-.53,.036,.009)+.014/(.02+abs(lat-.53)));
+  c+=vec3(.82,.93,1.)*pow(1.-sat(-dot(n,d)),3.);
+ }else c=vec3(0.);
+ float streak=noise(vec2(floor(atan(q.y+.177,q.x)*330.),ball.z*.19));
+ c+=boost*mix(ice,violet,charged)*smoothstep(.79,1.,streak)*smoothstep(.18,.88,length(q))*.68;
+ // A brief corona of hot fragments disperses from the passed arch.
+ float angle=atan(q.y+.08,q.x);
+ float spark=noise(vec2(floor(angle*110.),3.));
+ float burst=1.-boost;
+ float radius=length(vec2(q.x,q.y+.08));
+ c+=fire*step(.61,spark)*band(radius-.24-burst*spark,.034,.02)
+    *band(fract(angle*110.)-.5,.10,.08)*boost*boost*2.7;
+ c*=1.08-.46*dot(uv-.5,uv-.5);
+ frag=vec4(c,disc>0.?1.:0.);
+}`));
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const uniform=name=>gl.getUniformLocation(program,name);
+gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+let seed=713;
+gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,256,256,0,gl.RED,gl.UNSIGNED_BYTE,Uint8Array.from({length:65536},()=> (seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24));
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+// Bake uncorrelated sky directions once. The same angular map is sampled by
+// camera and reflection rays. Mipmaps filter sub-pixel stars on small screens.
+function starAtlas(){
+ const sky=document.createElement('canvas');
+ sky.width=3072;sky.height=1536;
+ const ctx=sky.getContext('2d',{alpha:false});
+ let bits=0x5a17dbb3;
+ function random(){
+  bits^=bits<<13;bits^=bits>>>17;bits^=bits<<5;
+  return (bits>>>0)/4294967296;
+ }
+ ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<11200;i++){
+  const y=random(),angle=Math.PI*random(),radius=Math.sqrt(1-y*y);
+  const denominator=.2+radius*Math.sin(angle);
+  const u=1536+768*radius*Math.cos(angle)/denominator,v=768*y/denominator;
+  const magnitude=random()**5;
+  const colour=['#b5d8ff','#ffffff','#ffe6c1','#e1eaff'][i%4];
+  ctx.fillStyle=colour;
+  const r=.45+1.05*magnitude;
+  for(const [size,alpha] of [[4,.038*magnitude],[2,.14*magnitude],[1,.31+.69*magnitude]]){
+   ctx.globalAlpha=alpha;
+   ctx.beginPath();ctx.arc(u,v,r*size,0,Math.PI*2);ctx.fill();
+  }
+ }
+ gl.activeTexture(gl.TEXTURE1);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sky);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+ gl.uniform1i(uniform('stars'),1);
+ gl.activeTexture(gl.TEXTURE0);
+}
+starAtlas();
+const $=q=>document.querySelector(q);
+const put=(q,value)=>{const el=$(q);if(el.textContent!==value)el.textContent=value};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const coarse=matchMedia('(pointer:coarse)');
+const daily=new Date().toISOString().slice(0,10);
+let key=new URLSearchParams(location.search).get('seed')||daily;
+let state=race(key),mode='intro',camX=0,lean=0,boost=0,charged=0,notice=0,acc=0;
+let raf=0,last=0,drag=null,steered=false,scale=1,frames=0,elapsed=0;
+const held=new Set();
+const fmt=t=>t.toFixed(2)+'s';
+const storageKey=()=>'redshift.rift.'+key;
+function best(){
+ try{return Number(localStorage.getItem(storageKey()))||Infinity}catch{return Infinity}
+}
+let audio,hum,volume,muted=false;
+function engine(){
+ if(!window.AudioContext||muted)return;
+ if(!audio){
+  audio=new AudioContext();
+  hum=audio.createOscillator();
+  volume=audio.createGain();
+  volume.gain.value=0;
+  hum.type='triangle';
+  hum.connect(volume).connect(audio.destination);hum.start();
+ }
+ audio.resume();
+ volume.gain.setTargetAtTime(.055,audio.currentTime,.12);
+}
+function chime(hit,perfect){
+ if(!audio||muted)return;
+ const t=audio.currentTime;
+ const root=hit?[330,392,494,587,659,784,988,1175][Math.min(7,state.chain-1)]:135;
+ for(const ratio of perfect?[1,1.5,2]:[1,2]){
+  const o=audio.createOscillator(),v=audio.createGain();
+  o.frequency.value=root*ratio;
+  o.frequency.exponentialRampToValueAtTime(root*ratio*(charged?1.5:hit?1.005:.36),t+.24);
+  v.gain.setValueAtTime(.0001,t);
+  v.gain.exponentialRampToValueAtTime(.11/ratio,t+.009);
+  v.gain.exponentialRampToValueAtTime(.0001,t+.48);
+  o.connect(v).connect(audio.destination);o.start();o.stop(t+.5);
+ }
+}
+
+// Static indexed strips are rebuilt only when the seed changes.
+const mesh=gl.createBuffer(),indices=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,mesh);
+gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
+for(let i=0;i<2;i++){
+ gl.enableVertexAttribArray(i);
+ gl.vertexAttribPointer(i,3,gl.FLOAT,false,24,12*i);
+}
+const point=(p,x,z,h=0)=>[p.centre+x,p.height+x*p.bank+h,z];
+let meshSeed;
+const sections=[];
+function buildMesh(s){
+ const vertices=[],faces=[],chunks=new Map();
+ sections.length=0;
+ function quad(a,b,c,d){
+  const n=vertices.length/6;
+  vertices.push(...a,...b,...c,...d);
+  const chunk=Math.floor(a[2]/32);
+  if(!chunks.has(chunk))chunks.set(chunk,[]);
+  chunks.get(chunk).push(n,n+1,n+2,n+2,n+1,n+3);
+ }
+ const end=s.gates.at(-1)[1];
+ const at=z=>profile(z,s.phase);
+ const v=(x,z,h,kind,u=x,w=z)=>[...point(at(z),x,z,h),u,w,kind];
+ // The ribbon runs over an incandescent river. Its edges carry a deep fascia.
+ for(let z=-20;z<end+200;z++){
+  quad(v(-7.4,z,0,1),v(7.4,z,0,1),v(-7.4,z+1,0,1),v(7.4,z+1,0,1));
+  for(const x of [-7.4,7.4])
+   quad(v(x,z,0,4,0),v(x,z,-1,4,1),v(x,z+1,0,4,0),v(x,z+1,-1,4,1));
+ }
+ const hash=(x,y)=>{
+  let h=Math.imul(x,1597334677)^Math.imul(y,3812015801);
+  h=Math.imul(h^(h>>>16),2246822507);
+  return ((h^(h>>>13))>>>0)/4294967296;
+ };
+ function field(x,z,scale){
+  const i=Math.floor(x/scale),j=Math.floor(z/scale);
+  const smooth=t=>t*t*(3-2*t);
+  const u=smooth(x/scale-i),t=smooth(z/scale-j);
+  const row=k=>hash(i,k)*(1-u)+hash(i+1,k)*u;
+  return row(j)*(1-t)+row(j+1)*t;
+ }
+ // Terraced sandstone, deep broken ravine, then a field of dark basalt peaks.
+ function ridge(side,i,z){
+  const x=side*(7.55+i*1.55+i*i*.066);
+  const p=at(z),r=z/end;
+  const cut=Math.min(1,Math.max(0,Math.min((r-.26)*13,(.7-r)*13)));
+  const base=field(x,z,26),spire=field(x,z,9),chip=field(x,z,3);
+  const height=(.22+base)*Math.min(31,i*2.35)+spire*9+chip*2-6;
+  const ledges=Math.floor(height*.42)*1.12+height*.53;
+  const y=ledges-3-cut*(18+22*field(x,z,18))*Math.max(0,1-i*.039);
+  return [p.centre+x,p.height+y,z,x,r,2];
+ }
+ for(const side of [-1,1]){
+  let last;
+  for(let z=-50;z<end+320;z+=2){
+   const row=Array.from({length:44},(_,i)=>ridge(side,i,z));
+   if(last)for(let i=0;i<43;i++)quad(last[i],last[i+1],row[i],row[i+1]);
+   last=row;
+  }
+ }
+ for(let z=-30;z<end+270;z+=3){
+  const river=(x,z)=>[x,at(z).height-10,z,x,z,3];
+  quad(river(-180,z),river(180,z),river(-180,z+3),river(180,z+3));
+ }
+ // Supports over the rift, then a broken series of vaulted induction ribs.
+ for(let z=8;z<end+98;z+=12){
+  for(const side of [-1,1]){
+   const x=side*6.95;
+   const pillar=(k,h)=>v(x+k,z,h,4,-h,z+k);
+   quad(pillar(-.55,-.4),pillar(.55,-.4),pillar(-.55,-16),pillar(.55,-16));
+  }
+  if(z/end<.68||z/end>.94||z/end>.78&&z/end<.84)continue;
+  const rib=(j,offset,dz)=>{
+   const a=j*Math.PI/16,r=8.5+offset;
+   return v(Math.cos(a)*r,z+dz,Math.sin(a)*r-.65,5,offset+dz,j);
+  };
+  for(let j=0;j<16;j++){
+   quad(rib(j,0,0),rib(j+1,0,0),rib(j,1,0),rib(j+1,1,0));
+   quad(rib(j,0,0),rib(j+1,0,0),rib(j,0,1),rib(j+1,0,1));
+  }
+ }
+ // Transparent pixels of each gate are discarded so the depth buffer can hide
+ // the far arches behind a hill. Gold and violet alternatives share a station.
+ function arch(x,z,kind){
+  const corner=(u,h)=>v(x+u,z,h,kind,u,h);
+  quad(corner(-3.2,0),corner(3.2,0),corner(-3.2,3.8),corner(3.2,3.8));
+ }
+ s.gates.forEach(([x,z],i)=>{
+  arch(x,z,i===COUNT-1?8:6);
+  if(split(i))arch(shortcut(x),z,7);
+ });
+ // One contiguous index range per view, with a margin for the outer ridges.
+ for(const id of [...chunks.keys()].sort((a,b)=>a-b)){
+  const batch=chunks.get(id);
+  sections.push({z:id*32,first:faces.length,count:batch.length});
+  faces.push(...batch);
+ }
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vertices),gl.STATIC_DRAW);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(faces),gl.STATIC_DRAW);
+
+ meshSeed=key;
+}
+const normalize=a=>a.map(x=>x/Math.hypot(...a));
+const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+function pose(s,motion){
+ const p=profile(s.z,s.phase),ahead=profile(s.z+12,s.phase);
+ const direction=normalize([p.slope*.63+ahead.slope*.37,p.grade*.8+ahead.grade*.2,1]);
+ const lateral=normalize(cross([0,1,0],direction));
+ const up=cross(direction,lateral);
+ const ball=point(p,s.x,s.z,.61);
+ const eye=point(p,camX,s.z,0).map((a,i)=>a-5.8*direction[i]+3.1*up[i]);
+ const forward=normalize(direction.map((a,i)=>a-.19*up[i]));
+ const right=normalize(cross([-p.bank*.58*motion-lean*.045*motion,1,0],forward));
+ gl.uniformMatrix3fv(loc.view,false,[...right,...cross(forward,right),...forward]);
+ gl.uniform3fv(loc.camera,eye);
+ gl.uniform3fv(loc.ball,ball);
+ gl.uniform2f(loc.runner,s.x,s.z);
+}
+
+// A fixed-size packet keeps shader cost independent of course length.
+const slots=new Float32Array(10);
+const loc=Object.fromEntries(['charged','pass','runner','view','finishZ','size','camera','ball','roll','lens','gates','boost','night','lean'].map(k=>[k,uniform(k)]));
+function draw(){
+ const s=state;
+ for(let i=0;i<5;i++){
+  const gate=s.gates[s.index+i-1];
+  slots[i*2]=gate?.[0]??0;
+  slots[i*2+1]=gate?.[1]??-1000;
+ }
+ if(meshSeed!==key)buildMesh(s);
+ if(split(s.index)){
+  slots[8]=shortcut(slots[2]);slots[9]=slots[3];
+ }else slots[9]=-1000;
+ const motion=reduced.matches?0:1;
+ gl.uniform1f(loc.finishZ,s.gates.at(-1)[1]);
+ pose(s,motion);
+ gl.uniform1f(loc.roll,s.z/.6);
+ gl.uniform1f(loc.lens,1.21+Math.max(0,.78-innerWidth/innerHeight)*Math.min(1,s.z/12)*.64+motion*(boost*.092+.004*(s.speed-12)));
+ gl.uniform1f(loc.charged,charged);
+ gl.uniform1f(loc.boost,boost*motion);
+ gl.uniform1f(loc.lean,lean*motion);
+ gl.uniform1f(loc.night,Math.min(1,Math.max(0,(s.z/s.gates.at(-1)[1]-.12)*1.32)));
+ gl.uniform2fv(loc.gates,slots);
+ gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.uniform1i(loc.pass,0);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.enable(gl.DEPTH_TEST);
+ gl.uniform1i(loc.pass,1);
+ const first=sections.find(section=>section.z>=s.z-160);
+ const last=sections.find(section=>section.z>s.z+290)||sections.at(-1);
+ gl.drawElements(gl.TRIANGLES,last.first+last.count-first.first,gl.UNSIGNED_INT,4*first.first);
+ gl.disable(gl.DEPTH_TEST);
+ gl.enable(gl.BLEND);
+ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ gl.uniform1i(loc.pass,2);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.disable(gl.BLEND);
+}
+function resize(){
+ const ratio=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(innerWidth*innerHeight)))*scale;
+ canvas.width=Math.round(innerWidth*ratio);
+ canvas.height=Math.round(innerHeight*ratio);
+ gl.viewport(0,0,canvas.width,canvas.height);
+ gl.uniform2f(loc.size,canvas.width,canvas.height);
+ draw();
+}
+addEventListener('resize',resize);
+canvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();
+ if(mode==='run')panel(false);
+});
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+
+function dashboard(){
+ const s=state;
+ put('#timer',fmt(s.time+s.penalty));
+ put('#count',s.hits+'/30');
+ put('#speed',String(Math.round(s.speed*3.6)));
+ $('#gesture').hidden=steered||!coarse.matches||s.index>=2;
+ $('#rail').hidden=!$('#gesture').hidden;
+ put('#cue',!steered&&s.index<2?(coarse.matches?'← DRAG TO STEER →':'← STEER WITH ARROW KEYS →'):
+  split(s.index)?'VIOLET · NARROWER + FASTER':
+  ['RED MESA','LAVA RIFT','ION VAULT'][Math.floor(s.index/10)]+'  /  '+(s.index+1)+' OF 30');
+ $('#call').style.opacity=Math.min(1,notice*4);
+ $('#pen').style.opacity=Math.min(1,notice*6,Math.max(0,(.58-notice)*12));
+ if(!notice)put('#pen','');
+}
+function panel(done){
+ cancelAnimationFrame(raf);
+ mode=done?'done':'pause';
+ if(audio)volume.gain.setTargetAtTime(0,audio.currentTime,.03);
+ held.clear();drag=null;
+ $('#dash').hidden=true;
+ $('#panel').hidden=false;
+ const s=state,total=s.time+s.penalty,record=best(),won=done&&total<record;
+ let saved=false;
+ if(won)try{localStorage.setItem(storageKey(),total);saved=true}catch{}
+ put('#label',done?(saved?'NEW PERSONAL BEST':'FINISH'):(key===daily?'DAILY SLALOM':'SEEDED SLALOM'));
+ put('h2',done?fmt(total):'PAUSED');
+ $('#stats').innerHTML=done?
+  s.hits+'/30 hits · '+s.perfect+' perfect<br>'+fmt(s.time)+' + '+s.penalty+'s penalty'+
+  (record<Infinity?'<br>Previous best '+fmt(record):''):
+  'Pass through gold gates to boost.<br>Aim dead centre for extra speed.<br>Choose a narrow violet gate to reach 151 km/h.<br>Each miss adds one second.';
+ put('#go',done?'RACE AGAIN':'RESUME');
+ put('#alt',done?'Next course':'Restart run');
+ put('#sound',muted?'Muted':'Sound');
+ $('#go').focus({preventScroll:true});
+}
+function finish(now){
+ const dt=Math.max(0,Math.min(.08,(now-last)/1000));
+ last=now;
+ notice-=dt;
+ if(!reduced.matches)state.z+=dt*state.speed*Math.max(0,notice/.6);
+ boost*=Math.exp(-dt*5);
+ lean*=Math.exp(-dt*8);
+ draw();
+ if(notice<=0)panel(true);
+ else raf=requestAnimationFrame(finish);
+}
+function start(reset){
+ if(reset){
+  state=race(key);
+  camX=lean=boost=charged=notice=acc=0;
+  steered=false;
+ }
+ engine();
+ $('main').hidden=$('#panel').hidden=true;
+ $('#dash').hidden=false;
+ mode='run';
+ last=performance.now();
+ dashboard();draw();
+ raf=requestAnimationFrame(frame);
+}
+function frame(now){
+ if(mode!=='run')return;
+ const dt=Math.max(0,Math.min(.25,(now-last)/1000));
+ last=now;
+ // Adapt only after a sustained run of slow frames, leaving HUD at native resolution.
+ elapsed+=dt;
+ if(++frames===15||elapsed>1){
+  if(elapsed>.57&&scale>.44){scale*=elapsed>.94 ? .65 : .81;resize()}
+  else if(elapsed<.22&&scale<.98){scale=Math.min(1,scale*1.04);resize()}
+  frames=elapsed=0;
+ }
+ acc+=dt;
+ const axis=Number(held.has('ArrowRight')||held.has('KeyD'))-Number(held.has('ArrowLeft')||held.has('KeyA'));
+ while(acc>=STEP){
+  const before=state.x;
+  const event=tick(state,axis);
+  acc-=STEP;
+  camX+=(state.x-camX)*.135;
+  lean+=((state.x-before)*7-lean)*.067;
+  boost*=.987;notice=Math.max(0,notice-STEP);
+  if(event){
+   const {hit,perfect}=event;
+   boost=hit?1:0;notice=hit ? .6 : .84;
+   charged=event.overdrive?1:0;
+   chime(hit,perfect);
+   put('#call',event.overdrive?'OVERDRIVE':perfect?'PERFECT':hit?'BOOST':'MISS  +1s');
+   $('#call').classList.toggle('miss',!hit);
+   put('#pen',hit?'':'+1s');
+   $('#call').style.color=charged?'#f0adff':perfect?'#96faff':hit?'#ffdf83':'#ff9973';
+   if(state.index===COUNT){
+    put('#count',state.hits+'/30');
+    put('#timer',fmt(state.time+state.penalty));
+    put('#cue','FINISH');
+    $('#call').style.opacity=$('#pen').style.opacity=1;
+    draw();
+    mode='finish';
+    raf=requestAnimationFrame(finish);
+    return;
+   }
+  }
+ }
+ if(audio)hum.frequency.setTargetAtTime(32+state.speed*2.7,audio.currentTime,.05);
+ dashboard();draw();raf=requestAnimationFrame(frame);
+}
+$('main button').onclick=()=>start(true);
+$('#pause').onclick=()=>panel(false);
+$('#go').onclick=()=>start(mode==='done');
+$('#alt').onclick=()=>{
+ if(mode==='done'){
+  key=String((Math.imul(Math.floor(state.gates[6][1]*1e5),2654435761)>>>0));
+  const url=new URL(location.href);
+  url.searchParams.set('seed',key);history.replaceState(null,'',url);
+ }
+ start(true);
+};
+$('#sound').onclick=()=>{muted=!muted;put('#sound',muted?'Muted':'Sound')};
+addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ if(['Escape','KeyP'].includes(e.code)&&!e.repeat){
+  if(mode==='run')panel(false);
+  else if(mode==='pause')start(false);
+ }
+ if(['Space','Enter'].includes(e.code)&&e.target.tagName!=='BUTTON'){
+  e.preventDefault();
+  if(!e.repeat&&mode!=='run'&&mode!=='finish')start(mode!=='pause');
+ }
+ if(mode==='run'&&['ArrowLeft','ArrowRight','KeyA','KeyD'].includes(e.code)){
+  e.preventDefault();held.add(e.code);steered=true;
+ }
+});
+addEventListener('keyup',e=>held.delete(e.code));
+function suspend(){if(mode==='run')panel(false)}
+addEventListener('blur',suspend);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+const dash=$('#dash');
+dash.onpointerdown=e=>{
+ if(!e.isPrimary||e.target.closest('button'))return;
+ drag={id:e.pointerId,x:e.clientX};
+ dash.setPointerCapture(e.pointerId);
+};
+dash.onpointermove=e=>{
+ if(e.pointerId!==drag?.id)return;
+ const dx=e.clientX-drag.x;
+ state.target=clamp(state.target+dx*17/Math.min(innerWidth,850));
+ drag.x=e.clientX;
+ if(dx)steered=true;
+};
+dash.onlostpointercapture=()=>drag=null;
+if(best()<Infinity)put('header b:last-child','30 GATES · BEST '+fmt(best()));
+resize();
+
+}
+</script></body></html>
