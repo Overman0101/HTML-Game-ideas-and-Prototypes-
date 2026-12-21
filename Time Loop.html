@@ -1,0 +1,1831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Time Loop Puzzle Game — Cooperate With Your Past Selves | Selfsame</title>
+<meta name="description" content="Selfsame is a time loop puzzle game: every room gives you one short hour, and when it runs out the you who spent it stays behind as an echo, repeating every step. Stand on plates you cannot reach alone, hand crates and orbs from one self to the next. 24 rooms, free in the browser, keyboard or touch.">
+<link rel="canonical" href="https://www.gptgames.dev/games/selfsame.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="gptgames.dev">
+<meta property="og:title" content="Time Loop Puzzle Game — Cooperate With Your Past Selves | Selfsame">
+<meta property="og:description" content="One short hour per room. Spend it, and the self who spent it stays behind, repeating every step. 24 rooms of time-loop puzzles with every par proved minimal.">
+<meta property="og:url" content="https://www.gptgames.dev/games/selfsame.html">
+<meta property="og:image" content="https://www.gptgames.dev/screenshots/screenshot_289.webp">
+<meta property="og:image:alt" content="A cream paper room printed in ink: a pink figure, two numbered blue echoes, a yellow pressure plate and a teal shutter">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time Loop Puzzle Game | Selfsame">
+<meta name="twitter:description" content="Spend an hour, leave a self behind, do it again. 24 rooms of time-loop puzzles in one file.">
+<meta name="theme-color" content="#F2ECDF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F2ECDF; --paper2:#E8E0CF; --ink:#1F2740; --ink2:#4A5168; --pink:#FF4A86; --blue:#2E64D1;
+  --sun:#F4B400; --teal:#00A39A; --orange:#FF7B39;
+  --ui:'Bricolage Grotesque', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
+  --mono:'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--ui);-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* header */
+header{display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-right)) 6px max(16px,env(safe-area-inset-left));flex:0 0 auto;min-height:58px}
+.mark{display:inline-flex;align-items:center;gap:.28em;font-weight:800;font-size:22px;letter-spacing:-.025em;line-height:1;white-space:nowrap;color:var(--ink)}
+.mark i{position:relative;display:inline-block;width:.95em;height:1em;flex:0 0 auto}
+.mark i::before,.mark i::after{content:"";position:absolute;bottom:0;width:.56em;height:.9em;mix-blend-mode:multiply;
+  -webkit-mask:radial-gradient(circle at 50% .2em,#000 .17em,transparent .18em),radial-gradient(ellipse 50% 70% at 50% 100%,#000 98%,transparent 100%);
+  -webkit-mask-composite:source-over;mask:radial-gradient(circle at 50% .2em,#000 .17em,transparent .18em),radial-gradient(ellipse 50% 70% at 50% 100%,#000 98%,transparent 100%)}
+.mark i::before{left:0;background:var(--blue)}
+.mark i::after{left:.36em;background:var(--pink)}
+.where{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+.where .no{font-family:var(--mono);font-weight:700;font-size:13px;color:var(--ink2);letter-spacing:.04em}
+.where .nm{font-weight:700;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.where .chap{display:none}
+.tools{display:flex;gap:4px}
+.ib{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+.ib:hover{background:rgba(31,39,64,.07)}
+.ib:active{background:rgba(31,39,64,.13)}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ib.off .w1,.ib.off .w2{display:none}
+.ib .x{display:none}.ib.off .x{display:inline}
+
+/* stage */
+main{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;padding:0 12px}
+#stage{position:relative;flex:1 1 auto;width:100%;min-height:0;touch-action:none;max-height:calc(100% - 0px)}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block}
+#caption{flex:0 0 auto;min-height:48px;max-width:680px;padding:2px 12px 6px;text-align:center;font-size:16px;line-height:1.35;color:var(--ink);font-weight:500;display:flex;align-items:center;justify-content:center;transition:opacity .25s}
+#caption b{font-weight:800}
+#caption kbd{font-family:var(--mono);font-size:12px;border:1.5px solid var(--ink);border-radius:5px;padding:0 5px;margin:0 1px;background:var(--paper)}
+#caption.warn{color:#B3124E}
+
+/* timeline */
+#hourbar{flex:0 0 auto;display:flex;align-items:center;gap:14px;width:min(760px,100%);padding:6px 4px 4px}
+.clock{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;min-width:88px}
+.clock .lbl{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.clock .hr{display:flex;align-items:baseline;gap:6px}
+.clock .hr b{font-family:var(--mono);font-weight:700;font-size:34px;line-height:1;color:var(--pink)}
+.clock .tv{font-family:var(--mono);font-size:13px;font-weight:700;margin-top:2px;white-space:nowrap}
+.clock .tv i{font-style:normal;color:var(--ink2);font-weight:400}
+#selves{display:flex;gap:2px;height:16px;align-items:flex-end;margin-top:3px}
+#selves span{width:9px;height:14px;border-radius:5px 5px 2px 2px;background:var(--blue);mix-blend-mode:multiply}
+#selves span.me{background:var(--pink)}
+#selves span.todo{background:none;border:1.5px dashed var(--ink2);mix-blend-mode:normal}
+#ruler{flex:1 1 auto;height:86px;min-width:0;touch-action:none;cursor:ew-resize;display:block}
+.par{flex:0 0 auto;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;border:1.8px solid var(--ink);border-radius:6px;padding:3px 7px 2px;text-align:center;line-height:1.15}
+.par b{display:block;font-size:20px;line-height:1.1}
+
+/* thumb pad */
+#pad{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(560px,100%);padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+.pb{height:54px;border-radius:12px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:15px;background:var(--paper);box-shadow:0 3px 0 var(--ink);transition:transform .08s, box-shadow .08s, background .15s}
+.pb:active,.pb.hit{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+.pb svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.pb kbd{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--ink2);border:1.2px solid var(--ink2);border-radius:4px;padding:0 4px}
+.pb.end{background:var(--ink);color:var(--paper);box-shadow:0 3px 0 #0b0f1c}
+.pb.end kbd{color:#c9cde0;border-color:#c9cde0}
+.pb.use.ready{background:#FFE9F1}
+.pb[disabled]{opacity:.38;pointer-events:none}
+
+/* sheets */
+.veil{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(242,236,223,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .22s}
+.veil.show{opacity:1;pointer-events:auto}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--ink);padding:22px 22px 20px;width:min(440px,100%);max-height:calc(100dvh - 32px);overflow:auto;transform:translateY(10px) scale(.985);transition:transform .28s cubic-bezier(.2,.9,.25,1.15)}
+.veil.show .card{transform:none}
+.card h2{margin:0 0 6px;font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.05}
+.card p{margin:8px 0;line-height:1.45;font-size:16px}
+.row{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;height:50px;border-radius:12px;border:2px solid var(--ink);font-weight:700;font-size:16px;background:var(--paper);box-shadow:0 3px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.go{background:var(--pink);color:#fff;border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.stat .v{font-family:var(--mono);font-weight:700;font-size:30px;line-height:1}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2);margin-top:4px}
+.stamp{display:inline-block;font-family:var(--mono);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;color:var(--pink);border:2.5px solid var(--pink);border-radius:6px;padding:4px 9px 3px;transform:rotate(-6deg);mix-blend-mode:multiply}
+#winStamp{position:absolute;right:20px;top:18px}
+#win .card{position:relative}
+.share{font-family:var(--mono);font-size:12px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+
+/* rooms */
+#rooms .card{width:min(920px,100%);padding:20px 20px 18px}
+.rhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:6px}
+.rhead .mark{font-size:34px}
+.rprog{font-family:var(--mono);font-size:12px;color:var(--ink2);text-align:right;letter-spacing:.02em;white-space:nowrap;line-height:1.5}
+.rprog b{color:var(--ink);font-size:15px}
+.chapter{margin-top:14px}
+.chapter h3{margin:0 0 8px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.rc{position:relative;border:1.8px solid var(--ink);border-radius:10px;padding:6px 6px 7px;text-align:left;background:var(--paper);min-width:0;transition:transform .12s, box-shadow .12s}
+.rc:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 var(--ink)}
+.rc canvas{width:100%;aspect-ratio:1.45;display:block;border-radius:5px;background:var(--paper2)}
+.rc .rn{display:flex;align-items:baseline;margin-top:5px;gap:6px}
+.rc .rn b{font-family:var(--mono);font-size:11px;color:var(--ink2);flex:0 0 auto}
+.rc .rn span{font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rstamp{position:absolute;right:8px;top:8px;font-family:var(--mono);font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--pink);border:2px solid var(--pink);border-radius:4px;padding:1px 5px;transform:rotate(-7deg);background:rgba(242,236,223,.85)}
+.rstamp.out{color:var(--blue);border-color:var(--blue)}
+.rc .best{font-family:var(--mono);font-size:10px;color:var(--ink2);margin-top:1px;letter-spacing:.04em}
+.rc .best.par{color:var(--pink);font-weight:700}
+.rc.lock{opacity:.4;pointer-events:none}
+.rc.cur{box-shadow:4px 4px 0 var(--pink)}
+.rc:focus-visible{outline:none;box-shadow:4px 4px 0 var(--blue)}
+.foot{margin-top:16px;font-size:12.5px;color:var(--ink2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.foot a{color:inherit}
+
+/* help */
+#help .card{width:min(520px,100%)}
+.legend{display:grid;grid-template-columns:44px 1fr;gap:8px 12px;align-items:center;margin:12px 0}
+.legend canvas{width:44px;height:44px}
+.legend div{font-size:14.5px;line-height:1.35}
+.keys{font-size:14px;line-height:1.7;color:var(--ink2)}
+.keys kbd{font-family:var(--mono);font-size:11.5px;border:1.3px solid var(--ink2);border-radius:4px;padding:0 4px;color:var(--ink)}
+
+/* title */
+#title .card{text-align:center;width:min(420px,100%)}
+#title .mark{font-size:54px;display:inline-block;margin:6px 0 10px}
+#title p{font-size:17px}
+
+@media (max-width:760px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:480px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  header{gap:8px;padding-top:8px;min-height:52px}
+  header .mark{display:none}
+  .where .chap{display:none}
+  .where{flex-direction:column;gap:0;align-items:flex-start}
+  .where .nm{font-size:18px}
+  .ib{width:38px;height:38px}
+  .pb{height:58px;font-size:14px;flex-direction:column;gap:2px}
+  .pb kbd{display:none}
+  #hourbar{gap:10px}
+  .clock{min-width:70px}
+  .clock .hr b{font-size:28px}
+  #caption{font-size:14.5px;min-height:44px;padding-bottom:4px}
+  .par{font-size:9px;padding:2px 5px}
+  .par b{font-size:16px}
+}
+@media (max-height:620px) and (min-width:561px){
+  .pb{height:46px}
+  #caption{min-height:34px}
+}
+@media (hover:none){ .pb kbd{display:none} }
+@media (prefers-reduced-motion:reduce){
+  .card,.veil,.pb{transition:none}
+}
+</style>
+</head>
+<body>
+<h1 class="sr">Time loop puzzle game — Selfsame</h1>
+<header>
+  <div class="mark" aria-hidden="true"><i></i>Selfsame</div>
+  <div class="where"><div><span class="no" id="rNo">01</span> <span class="nm" id="rName">Wake</span></div><span class="chap" id="rChap">The Hour</span></div>
+  <div class="tools">
+    <button class="ib" id="bRestart" title="Start the room over (Shift+R)" aria-label="Start the room over"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg></button>
+    <button class="ib" id="bSound" title="Sound (M)" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w1" d="M16.5 9a4 4 0 0 1 0 6"/><path class="w2" d="M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    <button class="ib" id="bHelp" title="How it works (H)" aria-label="How it works"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.1-2.4 3.6"/><path d="M12 17.2v.1"/></svg></button>
+    <button class="ib" id="bRooms" title="Rooms (Esc)" aria-label="Rooms"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></button>
+  </div>
+</header>
+<main>
+  <div id="caption" aria-live="polite"></div>
+  <div id="stage"><canvas id="board" aria-label="The room"></canvas></div>
+  <div id="hourbar">
+    <div class="clock"><div class="hr"><span class="lbl">Hour</span><b id="hourVal">1</b></div><span class="tv" id="turnVal">00<i>/12</i> turns</span><div id="selves" hidden></div></div>
+    <canvas id="ruler" aria-label="The hour: drag to look ahead"></canvas>
+    <div class="par" id="parBox">Par<b id="parVal">1</b>hours</div>
+  </div>
+  <div id="pad">
+    <button class="pb" id="pUndo" aria-label="Undo one turn"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo <kbd>Z</kbd></button>
+    <button class="pb" id="pWait" aria-label="Wait one turn"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M10 3h4"/></svg>Wait <kbd>Space</kbd></button>
+    <button class="pb use" id="pUse" aria-label="Use what you stand on"><svg viewBox="0 0 24 24"><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5"/><path d="M14 11.5V7a1.5 1.5 0 0 1 3 0v7a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.6-2.2L3.6 15a1.5 1.5 0 0 1 2.3-1.9L8 15"/></svg>Use <kbd>E</kbd></button>
+    <button class="pb end" id="pEnd" aria-label="End the hour and leave an echo"><svg viewBox="0 0 24 24"><path d="M6 3h12M6 21h12"/><path d="M7 3c0 5 10 5 10 9s-10 4-10 9"/><path d="M17 3c0 5-10 5-10 9s10 4 10 9"/></svg>End hour <kbd>R</kbd></button>
+  </div>
+</main>
+
+<div class="veil" id="title"><div class="card">
+  <div class="mark" aria-hidden="true"><i></i>Selfsame</div>
+  <p>Every room gives you one short hour. When it runs out, the you who spent it stays behind, doing it all again.</p>
+  <div class="row"><button class="btn go" id="tBegin">Begin</button></div>
+</div></div>
+
+<div class="veil" id="win"><div class="card">
+  <span class="stamp" id="winStamp">At par</span>
+  <h2 id="winHead">Out.</h2>
+  <p id="winLine">You needed 2 hours.</p>
+  <div class="stats">
+    <div class="stat"><div class="v" id="wHours">2</div><div class="k">Hours</div></div>
+    <div class="stat"><div class="v" id="wPar">2</div><div class="k">Par</div></div>
+    <div class="stat"><div class="v" id="wTurns">19</div><div class="k">Turns</div></div>
+  </div>
+  <div class="row"><button class="btn" id="wAgain">Again</button><button class="btn go" id="wNext">Next room</button></div>
+  <button class="share" id="wShare">Copy a link that plays this solution</button>
+</div></div>
+
+<div class="veil" id="rooms"><div class="card">
+  <div class="rhead"><div class="mark" aria-hidden="true"><i></i>Selfsame</div><div class="rprog" id="rProg"></div></div>
+  <div id="chapters"></div>
+  <div class="foot"><span>A time loop puzzle game from <a href="https://www.gptgames.dev/">gptgames.dev</a></span><button class="share" id="rClose" style="margin:0">Back to the room</button></div>
+</div></div>
+
+<div class="veil" id="help"><div class="card">
+  <h2>How it works</h2>
+  <p>Each step is one turn of the hour. When the hour runs out (or you end it), time snaps back and the you who spent it stays as an <b style="color:var(--blue)">echo</b>, repeating every step. Then you get another hour.</p>
+  <div class="legend" id="legend"></div>
+  <p style="font-size:14.5px">An echo never changes. If your step would stop one doing what it did, the step is refused. When two of you want the same tile, the older one wins. Anyone can share the start ring. A shutter cannot close on whoever stands in it.</p>
+  <p class="keys"><kbd>←↑↓→</kbd>/<kbd>WASD</kbd> step · <kbd>Space</kbd> wait · <kbd>E</kbd> use · <kbd>Z</kbd> undo · <kbd>R</kbd> end the hour · <kbd>Shift R</kbd> start over · hold <kbd>Tab</kbd> or drag the hour to look ahead</p>
+  <div class="row"><button class="btn go" id="hClose">Back to it</button></div>
+</div></div>
+
+<script id="core">
+// Selfsame core: rules of one room, no DOM. Every self (echoes and you) acts at once each turn,
+// oldest first. An echo replays its hour exactly; a turn that would change what an echo did is a
+// paradox and is refused.
+var SS = (function () {
+  'use strict';
+  var DIRS = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] };
+  var ACTS = ['U', 'D', 'L', 'R', 'W', 'E'];
+
+  // Legend: # wall, space void, . floor, S gate, X exit,
+  // a b c plate, A B C shutter (open when powered), p q r iris (open when unpowered),
+  // l m n lever, u v w socket, U V W socket holding an orb, o orb on floor, * crate on floor.
+  function parse(room) {
+    var rows = room.map, h = rows.length, w = 0, i, x, y;
+    for (i = 0; i < h; i++) w = Math.max(w, rows[i].length);
+    var L = { w: w, h: h, kind: [], ch: [], start: -1, exit: -1, crates: [], orbs: [], sockets: [],
+      plates: [], levers: [], doors: [], need: { a: 1, b: 1, c: 1 }, H: room.H, name: room.name,
+      hint: room.hint || '', par: room.par || 0, chans: [] };
+    if (room.need) for (var k in room.need) L.need[k] = room.need[k];
+    var seen = {};
+    for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+      var c = rows[y][x] || ' ', p = y * w + x, kind = 'floor', ch = '';
+      if (c === ' ') kind = 'void';
+      else if (c === '#') kind = 'wall';
+      else if (c === 'S') { kind = 'gate'; L.start = p; }
+      else if (c === 'X') { kind = 'exit'; L.exit = p; }
+      else if ('abc'.indexOf(c) >= 0) { kind = 'plate'; ch = c; L.plates.push(p); }
+      else if ('ABC'.indexOf(c) >= 0) { kind = 'shutter'; ch = c.toLowerCase(); L.doors.push(p); }
+      else if ('pqr'.indexOf(c) >= 0) { kind = 'iris'; ch = 'abc'['pqr'.indexOf(c)]; L.doors.push(p); }
+      else if ('lmn'.indexOf(c) >= 0) { kind = 'lever'; ch = 'abc'['lmn'.indexOf(c)]; L.levers.push(p); }
+      else if ('uvwUVW'.indexOf(c) >= 0) {
+        kind = 'socket'; ch = 'abc'['uvwUVW'.indexOf(c) % 3]; L.sockets.push(p);
+        if (c === 'U' || c === 'V' || c === 'W') L.orbs.push(p);
+      }
+      else if (c === 'o') { L.orbs.push(p); }
+      else if (c === '*') { L.crates.push(p); }
+      else if (c !== '.') throw new Error('bad cell ' + c + ' in ' + room.name);
+      L.kind[p] = kind; L.ch[p] = ch;
+      if (ch && !seen[ch]) { seen[ch] = 1; L.chans.push(ch); }
+    }
+    L.chans.sort();
+    if (L.start < 0 || L.exit < 0) throw new Error('room needs S and X: ' + room.name);
+    return L;
+  }
+
+  // A world: positions of selves (index = age, 0 oldest), what each carries, crates, loose orbs,
+  // orbs in sockets, thrown levers. Arrays of tile indices, kept sorted where order is meaningless.
+  function initWorld(L, n) {
+    var w = { t: 0, pos: [], hold: [], crates: L.crates.slice().sort(num), orbs: [], sock: [], lev: [] };
+    for (var i = 0; i < n; i++) { w.pos.push(L.start); w.hold.push(0); }
+    for (i = 0; i < L.orbs.length; i++) {
+      if (L.kind[L.orbs[i]] === 'socket') w.sock.push(L.orbs[i]); else w.orbs.push(L.orbs[i]);
+    }
+    w.sock.sort(num); w.orbs.sort(num);
+    return w;
+  }
+  function num(a, b) { return a - b; }
+  function clone(w) {
+    return { t: w.t, pos: w.pos.slice(), hold: w.hold.slice(), crates: w.crates.slice(), orbs: w.orbs.slice(),
+      sock: w.sock.slice(), lev: w.lev.slice() };
+  }
+  function key(w) { return w.pos.join(',') + '|' + w.hold.join('') + '|' + w.crates.join(',') + '|' +
+    w.orbs.join(',') + '|' + w.sock.join(',') + '|' + w.lev.join(','); }
+
+  // Sources feeding each channel, and whether it is powered.
+  function power(L, w) {
+    var cnt = {}, i, p, c;
+    for (i = 0; i < L.chans.length; i++) cnt[L.chans[i]] = 0;
+    for (i = 0; i < L.plates.length; i++) {
+      p = L.plates[i];
+      if (w.pos.indexOf(p) >= 0 || w.crates.indexOf(p) >= 0) cnt[L.ch[p]]++;
+    }
+    for (i = 0; i < w.lev.length; i++) cnt[L.ch[w.lev[i]]]++;
+    for (i = 0; i < w.sock.length; i++) cnt[L.ch[w.sock[i]]]++;
+    var on = {};
+    for (c in cnt) on[c] = cnt[c] >= (L.need[c] || 1);
+    return { cnt: cnt, on: on };
+  }
+  // Is a door tile open, given power? (Occupancy jams it open; that is handled by isOpen.)
+  function doorPowered(L, p, on) {
+    var k = L.kind[p];
+    if (k === 'shutter') return !!on[L.ch[p]];
+    if (k === 'iris') return !on[L.ch[p]];
+    return true;
+  }
+  function occupied(w, p) { return w.pos.indexOf(p) >= 0 || w.crates.indexOf(p) >= 0; }
+  function isOpen(L, w, p, on) { return doorPowered(L, p, on) || occupied(w, p); }
+  // Can a self walk onto p, given the doors as they stood when the turn began?
+  function walkable(L, p, on) {
+    var k = L.kind[p];
+    if (k === 'void' || k === 'wall' || k === undefined) return false;
+    if (k === 'shutter' || k === 'iris') return doorPowered(L, p, on);
+    return true;
+  }
+  function crateOk(L, p, on) {
+    var k = L.kind[p];
+    if (k === 'gate' || k === 'exit' || k === 'lever' || k === 'socket') return false;
+    return walkable(L, p, on);
+  }
+  function step(L, x, y, d) {
+    var nx = x + DIRS[d][0], ny = y + DIRS[d][1];
+    if (nx < 0 || ny < 0 || nx >= L.w || ny >= L.h) return -1;
+    return ny * L.w + nx;
+  }
+  function nb(L, p, d) { return step(L, p % L.w, (p / L.w) | 0, d); }
+
+  // Advance one turn. acts[i] is the action of self i ('W' for a self that has none).
+  // Returns {w, out, ev, on}: out[i] is the outcome string of self i, ev a list of events to show.
+  function turn(L, w0, acts) {
+    var w = clone(w0), n = w.pos.length, i, j, p, q;
+    var on = power(L, w0).on, out = [], ev = [], done = [];
+    for (i = 0; i < n; i++) { out.push(''); done.push(false); }
+    // uses, oldest first
+    for (i = 0; i < n; i++) {
+      var a = acts[i] || 'W';
+      if (a === 'W') { out[i] = 'w'; done[i] = true; continue; }
+      if (a !== 'E') continue;
+      done[i] = true; p = w.pos[i];
+      var k = L.kind[p], r = 'x';
+      if (k === 'lever' && w.lev.indexOf(p) < 0) { w.lev.push(p); w.lev.sort(num); r = 'throw'; }
+      else if (k === 'socket' && w.hold[i] && w.sock.indexOf(p) < 0) { w.hold[i] = 0; w.sock.push(p); w.sock.sort(num); r = 'place'; }
+      else if (k === 'socket' && !w.hold[i] && w.sock.indexOf(p) >= 0) { w.hold[i] = 1; w.sock.splice(w.sock.indexOf(p), 1); r = 'take'; }
+      else if (!w.hold[i] && w.orbs.indexOf(p) >= 0) { w.hold[i] = 1; w.orbs.splice(w.orbs.indexOf(p), 1); r = 'pick'; }
+      else if (w.hold[i] && k !== 'socket' && k !== 'gate' && k !== 'exit' && k !== 'lever' && w.orbs.indexOf(p) < 0) {
+        w.hold[i] = 0; w.orbs.push(p); w.orbs.sort(num); r = 'drop';
+      }
+      out[i] = 'e' + r;
+      if (r !== 'x') ev.push({ type: r, who: i, at: p });
+    }
+    // moves, oldest first; a self waits for one that is leaving the tile it wants
+    var moved = [], pending = true;
+    while (pending) {
+      pending = false;
+      var progress = false;
+      for (i = 0; i < n; i++) {
+        if (done[i]) continue;
+        var d = acts[i], from = w.pos[i], to = nb(L, from, d);
+        var fail = null, wait = false, crate = -1, to2 = -1;
+        if (to < 0 || !walkable(L, to, on)) fail = 'wall';
+        else {
+          var ci = w.crates.indexOf(to);
+          if (ci >= 0) {
+            to2 = nb(L, to, d);
+            if (to2 < 0 || !crateOk(L, to2, on) || w.crates.indexOf(to2) >= 0) fail = 'crate';
+            else {
+              j = w.pos.indexOf(to2);
+              if (j >= 0) { if (!done[j]) wait = true; else fail = 'crate'; }
+              else crate = ci;
+            }
+          } else if (L.kind[to] !== 'gate') {
+            for (j = 0; j < n; j++) if (j !== i && w.pos[j] === to) {
+              if (!done[j] && acts[j] !== 'E' && acts[j] !== 'W') wait = true; else { fail = 'self'; break; }
+            }
+          }
+        }
+        if (fail) { done[i] = true; out[i] = 'b'; ev.push({ type: 'bump', who: i, at: from, d: d, why: fail }); progress = true; continue; }
+        if (wait) { pending = true; continue; }
+        if (crate >= 0) { w.crates[crate] = to2; ev.push({ type: 'push', who: i, from: to, to: to2 }); }
+        w.pos[i] = to; done[i] = true; out[i] = 'm' + to; progress = true;
+        moved.push(i);
+      }
+      if (pending && !progress) {
+        for (i = 0; i < n; i++) if (!done[i]) {
+          done[i] = true; out[i] = 'b'; ev.push({ type: 'bump', who: i, at: w.pos[i], d: acts[i], why: 'self' });
+        }
+        pending = false;
+      }
+    }
+    w.crates.sort(num);
+    for (i = 0; i < n; i++) out[i] += ':' + w.pos[i] + ':' + w.hold[i];
+    w.t = w0.t + 1;
+    return { w: w, out: out, ev: ev, on: power(L, w).on };
+  }
+
+  // A room in play: past hours (each a list of actions and the outcomes they had), the hour now.
+  function Game(room) {
+    this.L = parse(room);
+    this.past = [];   // [{acts:[], outs:[]}]
+    this.acts = [];   // this hour so far
+    this.won = false;
+    this.rebuild();
+  }
+  Game.prototype.rebuild = function () {
+    var L = this.L, n = this.past.length + 1, w = initWorld(L, n), frames = [w], outs = [];
+    for (var t = 0; t < this.acts.length; t++) {
+      var r = turn(L, w, this.actsAt(t, this.acts));
+      w = r.w; frames.push(w); outs.push(r);
+    }
+    this.frames = frames; this.results = outs; this.world = w;
+  };
+  Game.prototype.actsAt = function (t, mine) {
+    var a = [];
+    for (var i = 0; i < this.past.length; i++) a.push(this.past[i].acts[t] || 'W');
+    a.push(mine[t] || 'W');
+    return a;
+  };
+  // What would happen if I did `a` now? {ok, r, paradox:[i...], why}
+  Game.prototype.preview = function (a) {
+    var L = this.L, t = this.acts.length;
+    if (this.won) return { ok: false, why: 'won' };
+    if (t >= L.H) return { ok: false, why: 'hour' };
+    var acts = this.actsAt(t, this.acts.concat([a]));
+    var r = turn(L, this.world, acts), me = this.past.length, bad = [];
+    for (var i = 0; i < me; i++) if (r.out[i] !== this.past[i].outs[t]) bad.push(i);
+    if (bad.length) return { ok: false, why: 'paradox', who: bad, r: r };
+    if (r.out[me].charAt(0) === 'b') return { ok: false, why: 'blocked', r: r };
+    if (r.out[me] === 'ex:' + r.w.pos[me] + ':' + r.w.hold[me]) return { ok: false, why: 'nothing', r: r };
+    return { ok: true, r: r };
+  };
+  Game.prototype.act = function (a) {
+    var pv = this.preview(a);
+    if (!pv.ok) return pv;
+    this.acts.push(a);
+    this.frames.push(pv.r.w); this.results.push(pv.r); this.world = pv.r.w;
+    var me = this.past.length;
+    if (pv.r.w.pos[me] === this.L.exit) this.won = true;
+    return pv;
+  };
+  // Are all selves stuck so that any action is a paradox? (then the hour cannot go on)
+  Game.prototype.stuck = function () {
+    if (this.won || this.acts.length >= this.L.H) return false;
+    for (var i = 0; i < ACTS.length; i++) if (this.preview(ACTS[i]).ok) return false;
+    return true;
+  };
+  // End the hour: what I did becomes an echo; the rest of my hour I stand still.
+  Game.prototype.endHour = function () {
+    if (this.won) return false;
+    var L = this.L, acts = this.acts.slice(), w = initWorld(L, this.past.length + 1), outs = [];
+    while (acts.length < L.H) acts.push('W');
+    // the outcomes this self had in its own world, padded with waits
+    var me = this.past.length;
+    for (var t = 0; t < L.H; t++) {
+      var r = turn(L, w, this.actsAt(t, acts));
+      // a wait late in the hour can still be a paradox for an echo; then the hour cannot be closed
+      for (var i = 0; i < me; i++) if (r.out[i] !== this.past[i].outs[t]) return false;
+      outs.push(r.out[me]); w = r.w;
+    }
+    this.past.push({ acts: acts, outs: outs, len: this.acts.length });
+    this.acts = []; this.rebuild();
+    return true;
+  };
+  Game.prototype.undo = function () {
+    if (this.won) { this.won = false; }
+    if (this.acts.length) { this.acts.pop(); this.rebuild(); return 'turn'; }
+    if (this.past.length) {
+      var p = this.past.pop();
+      this.acts = p.acts.slice(0, p.len); this.rebuild(); return 'hour';
+    }
+    return false;
+  };
+  Game.prototype.restart = function () { this.past = []; this.acts = []; this.won = false; this.rebuild(); };
+  Game.prototype.loops = function () { return this.past.length + 1; };
+  Game.prototype.turns = function () {
+    var n = this.acts.length;
+    for (var i = 0; i < this.past.length; i++) n += this.past[i].len;
+    return n;
+  };
+  // The world at turn t of this hour if I stand still from now on (for the timeline preview).
+  Game.prototype.ahead = function (t) {
+    var w = this.world, L = this.L, list = [w];
+    for (var s = this.acts.length; s < t && s < L.H; s++) {
+      var r = turn(L, w, this.actsAt(s, this.acts));
+      w = r.w; list.push(w);
+    }
+    return list;
+  };
+  // Solution string: hours separated by '/', actions as letters.
+  Game.prototype.code = function () {
+    var s = [];
+    for (var i = 0; i < this.past.length; i++) s.push(this.past[i].acts.slice(0, this.past[i].len).join(''));
+    s.push(this.acts.join(''));
+    return s.join('/');
+  };
+  // Play a solution string; returns the game, or null if any step is refused.
+  function replay(room, code) {
+    var g = new Game(room), hours = code.split('/');
+    for (var h = 0; h < hours.length; h++) {
+      for (var i = 0; i < hours[h].length; i++) if (!g.act(hours[h][i]).ok) return null;
+      if (h < hours.length - 1 && !g.endHour()) return null;
+    }
+    return g;
+  }
+
+  return { parse: parse, initWorld: initWorld, turn: turn, power: power, isOpen: isOpen, walkable: walkable,
+    doorPowered: doorPowered, nb: nb, key: key, Game: Game, replay: replay, ACTS: ACTS, DIRS: DIRS };
+})();
+var ROOMS = [
+  {"name": "Wake", "chapter": "The Hour", "H": 12, "par": 1, "sol": "RRRDRD", "hint": "Swipe or use the arrow keys. Every step is one turn of the hour. Reach the light.", "map": ["#######", "#S...##", "####..#", "#####X#", "#######"]},
+  {"name": "The Hour", "chapter": "The Hour", "H": 10, "par": 2, "sol": "LLLRL/RLRDD", "hint": "The plate opens the shutter, but only while someone stands on it.", "map": ["#########", "#a..S...#", "#####A###", "    #X#  ", "    ###  "]},
+  {"name": "Ballast", "chapter": "The Hour", "H": 12, "par": 1, "sol": "RRRRRLDD", "hint": "A crate is heavy enough to hold a plate down.", "map": ["#########", "#S.*...a#", "#####A###", "    #X#  ", "    ###  "]},
+  {"name": "Sentry", "chapter": "The Hour", "H": 10, "par": 2, "sol": "WRRRDUD/RRRRRRR", "hint": "Either plate will do. Only one of them leaves the road clear.", "map": ["##########", "#S..a..AX#", "####a#####", "##########"]},
+  {"name": "Counterweight", "chapter": "The Hour", "H": 12, "need": {"a": 2}, "par": 2, "sol": "RLLRRRRWLL/LLLLRRRRDD", "hint": "Two plates. A crate is one pair of feet.", "map": ["###########", "#a.*..S..a#", "######A####", "     #X#   ", "     ###   "]},
+  {"name": "Both Hands", "chapter": "The Hour", "H": 10, "need": {"a": 2}, "par": 3, "sol": "URRRDU/LULLDU/RLUDDD", "hint": "This lock counts. It wants both plates at once.", "map": ["#########", "#a.....a#", "#...S...#", "####A####", "   #X#   ", "   ###   "]},
+  {"name": "Errand", "chapter": "Machinery", "H": 18, "par": 1, "sol": "LLLLLERRRRRRRELLDD", "hint": "Stand on the orb and press E (or tap USE) to pick it up. Put it in the socket the same way.", "map": ["##########", "#o....S.u#", "######A###", "     #X#  ", "     ###  "]},
+  {"name": "Latch", "chapter": "Machinery", "H": 16, "par": 1, "sol": "LLLLERRRRRRRRRR", "hint": "A thrown lever stays thrown for the rest of the hour.", "map": ["#############", "#l...S...A.X#", "#############"]},
+  {"name": "Errands", "chapter": "Machinery", "H": 12, "need": {"a": 2}, "par": 2, "sol": "LLLLRLERRELL/RRRRELLELLDD", "hint": "Two sockets, one hour. You cannot be in both corners - but you can have been.", "map": ["###########", "#o.u.S.u.o#", "#####A#####", "    #X#    ", "    ###    "]},
+  {"name": "Aperture", "chapter": "Machinery", "H": 12, "par": 2, "sol": "RRDDUUDUDU/WRRWRRRRRR", "hint": "An iris is a shutter turned inside out: open until its channel is powered.", "map": ["###########", "#S..A..p.X#", "###.#######", "###a#      ", "#####      "]},
+  {"name": "Either Or", "chapter": "Machinery", "H": 12, "par": 2, "sol": "RRRRRELRL/LLRLRLLLL", "hint": "The lever opens the door home and closes the way back.", "map": ["#############", "#X.A..S..p.l#", "#############"]},
+  {"name": "Windlass", "chapter": "Machinery", "H": 12, "need": {"a": 2}, "par": 2, "sol": "RLLRRRRRWLL/LLLLERRRRDD", "hint": "The lock wants the lever thrown and the plate pressed.", "map": ["###########", "#l...S...a#", "#####A#####", "    #X#    ", "    ###    "]},
+  {"name": "Relay", "chapter": "Interference", "H": 14, "par": 2, "sol": "LLLLWRLRLRLR/RLRRRRRLLLDD", "hint": "The crate cannot get through on its own.", "map": ["###########", "#a...S.*.A.b#", "#######B#####", "      #X#    ", "      ###    "]},
+  {"name": "Nested", "chapter": "Interference", "H": 12, "par": 3, "sol": "LLLWRLRLRL/RLWDDDUDUD/WLRWDDRRRR", "hint": "The second plate is behind the first door.", "map": ["##########", "#a..S....#", "####A#####", "####.B..X#", "####b#####", "##########"]},
+  {"name": "Crossing", "chapter": "Interference", "H": 27, "par": 2, "sol": "RRRRRRRRRRRRELLLLLLLLLLLELR/WRLRLRLRRRRRRRRDWUDURRRRWDD", "hint": "You will meet yourself on the way. Only one of you can give way.", "map": ["###############", "#Su..........o#", "#########.###A#", "        #####X#", "            ###"]},
+  {"name": "Last Through", "chapter": "Interference", "H": 16, "par": 2, "sol": "DDRRRRRELLL/RRRRRRRWRRR", "hint": "Throwing the lever shuts the iris for good. Someone has to be past it by then.", "map": ["#############", "#S..p....A.X#", "#.###########", "#.....l#     ", "########     "]},
+  {"name": "Signal", "chapter": "Interference", "H": 16, "par": 2, "sol": "RRDDWUUDUDUDU/WRRWRRRRRRRDD", "hint": "The iris and the shutter share a channel, so the crate needs someone at the switch.", "map": ["#############", "#S.*.A..p.b.#", "###.######B##", "###a######X##", "#############"]},
+  {"name": "Metronome", "chapter": "Interference", "H": 12, "par": 2, "sol": "RDDUUDDUUD/WRWRRRRRRR", "hint": "Open, shut, open: three gates on one channel, and someone has to keep time.", "map": ["###########", "#S.A.p.A.X#", "##.########", "##a#       ", "####       "]},
+  {"name": "Double Duty", "chapter": "Clockwork", "H": 12, "par": 2, "sol": "DDRRRRRRLLL/RLRRRRRRRRR", "hint": "One echo, two plates, and an hour long enough to visit both. The trick is when.", "map": ["############", "#S..A...B.X#", "#.##########", "#..a...b...#", "############"]},
+  {"name": "Two Clocks", "chapter": "Clockwork", "H": 14, "par": 2, "sol": "DDRRRRRLLLLLU/RLRRRRRRRRRRR", "hint": "Two channels, three doors, one echo to keep both clocks.", "map": ["##############", "#S..A..B..A.X#", "#.############", "#..a..b..a...#", "##############"]},
+  {"name": "Quorum", "chapter": "Clockwork", "H": 10, "need": {"a": 3}, "par": 4, "sol": "ULLLLWRL/WURRRRLL/WWUDUWDU/WWWUDWDD", "hint": "Three plates, and the lock counts.", "map": ["###########", "#a...a...a#", "#####S#####", "#####A#####", "#####X#####", "###########"]},
+  {"name": "Ferry", "chapter": "Clockwork", "H": 26, "need": {"b": 2}, "par": 3, "sol": "DD/RRRRRRELLLLLLLLLLLE/WRRRRRDRRELULLLLLLLLLERDD", "hint": "Two errands, and a door that will not hold itself open.", "map": ["###############", "#v.v..S...A.o.#", "####B#.####..o#", "   #X#a########", "   #####       "]},
+  {"name": "Cascade", "chapter": "Clockwork", "H": 14, "par": 4, "sol": "RD/WRRRRRD/WWRRRRRRRRD/WWWRRRRRRRRRRR", "hint": "Each hour reaches one door deeper. Walk in your own footsteps.", "map": ["##############", "#S..A..B..C.X#", "##a###b##c####", "##############"]},
+  {"name": "Selfsame", "chapter": "Clockwork", "H": 20, "need": {"a": 2}, "par": 3, "sol": "LLLLLERRRRLRRRRELDUD/RLLLDUDUDUDUDUDWUDUD/WRDDRRWRLLLUURRRRRRR", "hint": "Everything at once.", "map": ["################", "#o.q..S.u..A.BX#", "####a##.########", "      #.*..b#   ", "      ######    "]}
+];
+</script>
+<script>
+(function () {
+'use strict';
+var $ = function (id) { return document.getElementById(id); };
+var C = { paper: '#F2ECDF', floor: '#FBF7EE', paper2: '#E8E0CF', ink: '#1F2740', ink2: '#4A5168', pink: '#FF4A86',
+  blue: '#2E64D1', a: '#F4B400', b: '#00A39A', c: '#FF7B39', light: '#FFFDF6' };
+var CH_NAME = { a: 'yellow', b: 'teal', c: 'orange' };
+var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)');
+function rm() { return !!(reduce && reduce.matches); }
+var FONT_MONO = "'Space Mono', ui-monospace, Menlo, monospace";
+
+// ---------- save ----------
+var KEY = 'selfsame.v2', OLD = 'selfsame.v1';
+var save = { best: {}, snd: 1, seen: 0, last: 0, carried: 0 };
+try {
+  var raw = localStorage.getItem(KEY);
+  if (raw) { var s0 = JSON.parse(raw); for (var k in s0) save[k] = s0[k]; }
+  else {
+    var old = localStorage.getItem(OLD);
+    if (old) {
+      // The rooms were rebuilt, so old bests do not carry over one for one; the ground covered does:
+      // as many rooms stay open as the old save had cleared, and the sound setting comes along.
+      var o = JSON.parse(old), n = 0;
+      if (o && o.best) for (var j in o.best) n++;
+      save.carried = n; save.seen = o && o.seen ? 1 : 0;
+      if (o && o.snd === 0) save.snd = 0;
+      persist();
+    }
+  }
+} catch (e) {}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+function solvedCount() { var n = 0; for (var i = 0; i < ROOMS.length; i++) if (save.best[ROOMS[i].name]) n++; return n; }
+function isOpen(i) { return i === 0 || !!save.best[ROOMS[i].name] || i <= Math.max(solvedCount(), save.carried) + 1; }
+
+// ---------- sound ----------
+var AC = null, master = null;
+function audio() {
+  if (!save.snd) return null;
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.55; master.connect(AC.destination); }
+    catch (e) { return null; }
+  }
+  if (AC.state === 'suspended') AC.resume();
+  return AC;
+}
+// one voice per self, a pentatonic chord that grows with every hour; you are the top note
+var SCALE = [0, 4, 7, 9, 12, 16, 19, 21];
+function noteHz(i) { return 220 * Math.pow(2, (SCALE[i % SCALE.length] + 12 * Math.floor(i / SCALE.length)) / 12); }
+function tone(f, t, dur, vol, type, bend) {
+  var a = AC, o = a.createOscillator(), g = a.createGain();
+  o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+  if (bend) o.frequency.exponentialRampToValueAtTime(f * bend, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+}
+var noiseBuf = null;
+function noise(t, dur, vol, f0, f1, q) {
+  var a = AC;
+  if (!noiseBuf) { noiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate); var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  var s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q || 1.2;
+  f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + 0.02);
+}
+var sfx = {
+  step: function (movers, me) {
+    if (!audio()) return; var t = AC.currentTime;
+    noise(t, 0.035, 0.12, 2600, 0, 3);
+    for (var i = 0; i < movers.length; i++) {
+      var f = noteHz(movers[i]);
+      tone(f * 2, t + 0.004 * i, movers[i] === me ? 0.22 : 0.18, movers[i] === me ? 0.09 : 0.05, 'triangle');
+    }
+  },
+  wait: function () { if (!audio()) return; var t = AC.currentTime; tone(1400, t, 0.05, 0.05, 'sine'); tone(900, t + 0.09, 0.06, 0.04, 'sine'); },
+  bump: function () { if (!audio()) return; var t = AC.currentTime; tone(110, t, 0.12, 0.16, 'sine', 0.6); noise(t, 0.06, 0.08, 500, 0, 1); },
+  paradox: function () { if (!audio()) return; var t = AC.currentTime; tone(92, t, 0.28, 0.07, 'sawtooth', 0.97); tone(97.5, t, 0.28, 0.07, 'sawtooth', 1.02); noise(t, 0.2, 0.06, 300, 0, 1); },
+  door: function (open) { if (!audio()) return; var t = AC.currentTime + 0.03; tone(open ? 150 : 120, t, 0.14, 0.11, 'sine', open ? 0.5 : 0.7); noise(t, 0.09, 0.07, open ? 1800 : 900, open ? 600 : 400, 2); },
+  plate: function () { if (!audio()) return; var t = AC.currentTime; tone(180, t, 0.08, 0.08, 'sine', 0.7); },
+  pick: function () { if (!audio()) return; var t = AC.currentTime; tone(660, t, 0.09, 0.07, 'sine', 1.5); tone(990, t + 0.06, 0.12, 0.05, 'sine'); },
+  place: function () { if (!audio()) return; var t = AC.currentTime; tone(990, t, 0.1, 0.06, 'sine', 0.7); tone(660, t + 0.07, 0.18, 0.06, 'sine'); },
+  lever: function () { if (!audio()) return; var t = AC.currentTime; noise(t, 0.05, 0.12, 3000, 0, 4); tone(240, t + 0.03, 0.12, 0.1, 'square', 0.5); },
+  push: function () { if (!audio()) return; var t = AC.currentTime; noise(t, 0.16, 0.1, 260, 180, 0.8); },
+  feed: function () { if (!audio()) return; var t = AC.currentTime; noise(t, 0.7, 0.16, 3800, 300, 0.9);
+    for (var i = 0; i < 7; i++) noise(t + i * 0.08, 0.03, 0.06, 1500, 0, 5); tone(330, t + 0.55, 0.4, 0.05, 'sine', 0.5); },
+  win: function (n) { if (!audio()) return; var t = AC.currentTime;
+    for (var i = 0; i < n; i++) tone(noteHz(i) * 2, t + i * 0.09, 1.4, 0.07, 'triangle');
+    tone(noteHz(n) * 2, t + n * 0.09 + 0.05, 1.8, 0.08, 'triangle'); }
+};
+
+// ---------- state ----------
+var ri = 0, room, game, L, view;
+var board = $('board'), bctx = board.getContext('2d');
+var ruler = $('ruler'), rctx = ruler.getContext('2d');
+var dpr = 1, S = 40, ox = 0, oy = 0, statics = null;
+var now = 0, last = 0;
+var queue = [];                         // game-time timers: {at, fn}
+function later(ms, fn) { queue.push({ at: now + ms, fn: fn }); }
+var busy = 0;                           // input locked until this time (hour feed, win)
+var vis = null;                         // what is drawn: tweened selves, crates, doors
+var feed = null;                        // the paper-feed transition between hours
+var scrub = -1;                         // turn shown while looking ahead, or -1
+var routes = false;                     // Tab held
+var flash = [];                         // echoes that a refused step would break
+var links = [], hoverP = -1, bandX0 = 0, bandX1 = 0;
+var marks = [];                         // tiles a refused step ran into: {p, t0, kind}
+var msg = { text: '', until: 0, warn: false };
+var replaying = null;
+var shownHint = {};
+
+function setRoom(i, opts) {
+  ri = Math.max(0, Math.min(ROOMS.length - 1, i));
+  room = ROOMS[ri]; game = new SS.Game(room); L = game.L;
+  save.last = ri; persist();
+  $('rNo').textContent = (ri < 9 ? '0' : '') + (ri + 1);
+  $('rName').textContent = room.name;
+  $('rChap').textContent = room.chapter;
+  $('parVal').textContent = room.par;
+  scrub = -1; feed = null; flash = []; marks = []; links = []; hoverP = -1; replaying = null; queue = []; busy = 0; typed = [];
+  msg = { text: '', until: 0 };
+  layout();
+  vis = null; syncVis(true);
+  updateHud();
+  if (!opts || !opts.quiet) say(room.hint, 0);
+}
+
+// ---------- geometry ----------
+function layout() {
+  var st = $('stage');
+  st.style.height = ''; st.style.flex = '';
+  var w = st.clientWidth, h = st.clientHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  // the printed part of a room is its floor plus a band of wall; fit that, not the map's margins
+  var bx0 = 1e9, by0 = 1e9, bx1 = -1, by1 = -1;
+  for (var q = 0; q < L.w * L.h; q++) if (walk(L.kind[q])) {
+    var qx = q % L.w, qy = (q / L.w) | 0;
+    bx0 = Math.min(bx0, qx); bx1 = Math.max(bx1, qx); by0 = Math.min(by0, qy); by1 = Math.max(by1, qy);
+  }
+  var BW = bx1 - bx0 + 1 + 0.7, BH = by1 - by0 + 1 + 0.7;
+  function fit(a, b) { return Math.floor(Math.min((w - 8) / a, (h - 8) / b, 128)); }
+  // a wide room on a tall screen is turned on its side when that gives bigger tiles
+  var s0 = fit(BW, BH), s1 = fit(BH, BW);
+  var rot = s1 > s0 * 1.05 ? 1 : 0;
+  var SW = rot ? L.h : L.w, SH = rot ? L.w : L.h;
+  view = { rot: rot, SW: SW, SH: SH };
+  S = rot ? s1 : s0;
+  var need = Math.ceil((rot ? BW : BH) * S + 8);
+  if (need < h) { st.style.height = need + 'px'; st.style.flex = '0 0 auto'; h = need; }
+  board.width = Math.round(w * dpr); board.height = Math.round(h * dpr);
+  // screen-grid box of the floor
+  var sx0 = rot ? L.h - 1 - by1 : bx0, sy0 = rot ? bx0 : by0, sw = rot ? by1 - by0 + 1 : bx1 - bx0 + 1, sh = rot ? bx1 - bx0 + 1 : by1 - by0 + 1;
+  bandX0 = sx0 - 0.35; bandX1 = sx0 + sw + 0.35;
+  ox = Math.round((w - sw * S) / 2 - sx0 * S); oy = Math.round((h - sh * S) / 2 - sy0 * S);
+  var rw = ruler.clientWidth, rh = ruler.clientHeight;
+  ruler.width = Math.round(rw * dpr); ruler.height = Math.round(rh * dpr);
+  statics = null;
+}
+function toScreen(p) {
+  var x = p % L.w, y = (p / L.w) | 0;
+  return view.rot ? [L.h - 1 - y, x] : [x, y];
+}
+function fromScreen(sx, sy) {
+  var x = view.rot ? sy : sx, y = view.rot ? L.h - 1 - sx : sy;
+  if (x < 0 || y < 0 || x >= L.w || y >= L.h) return -1;
+  return y * L.w + x;
+}
+// a direction on screen, as a direction in the room
+function roomDir(d) { if (!view.rot) return d; return { U: 'L', D: 'R', L: 'D', R: 'U' }[d]; }
+function screenVec(d) { var v = SS.DIRS[d]; return view.rot ? [-v[1], v[0]] : [v[0], v[1]]; }
+function cx(p) { return ox + (toScreen(p)[0] + 0.5) * S; }
+function cy(p) { return oy + (toScreen(p)[1] + 0.5) * S; }
+function walk(k) { return k && k !== 'wall' && k !== 'void'; }
+function kindAtScreen(sx, sy) { var p = fromScreen(sx, sy); return p < 0 ? 'void' : L.kind[p]; }
+
+// ---------- visual model ----------
+function ease(t) { t = Math.max(0, Math.min(1, t)); return 1 - Math.pow(1 - t, 3); }
+function syncVis(snap, ev) {
+  var w = currentWorld(), n = w.pos.length, i;
+  if (!vis || snap) {
+    vis = { selves: [], crates: [], dyn: {}, carry: [] };
+  }
+  var dur = rm() ? 0 : 140;
+  for (i = 0; i < n; i++) {
+    var tx = cx(w.pos[i]), ty = cy(w.pos[i]), s = vis.selves[i];
+    if (!s || snap) { vis.selves[i] = { x: tx, y: ty, fx: tx, fy: ty, tx: tx, ty: ty, t0: -1e9, bump: null, land: -1e9 }; continue; }
+    var cur = selfPos(s);
+    if (cur[0] !== tx || cur[1] !== ty || s.tx !== tx || s.ty !== ty) {
+      s.fx = cur[0]; s.fy = cur[1]; s.tx = tx; s.ty = ty; s.t0 = now; s.dur = dur;
+    }
+  }
+  vis.selves.length = n;
+  // crates keep their identity: a pushed crate slides, the rest stay matched to where they were
+  var old = vis.crates, next = [], used = {};
+  var pushes = (ev || []).filter(function (e) { return e.type === 'push'; });
+  for (i = 0; i < w.crates.length; i++) {
+    var p = w.crates[i], tx2 = cx(p), ty2 = cy(p), best = -1, bd = 1e18;
+    for (var j = 0; j < old.length; j++) {
+      if (used[j]) continue;
+      var c = old[j], d = (c.tx - tx2) * (c.tx - tx2) + (c.ty - ty2) * (c.ty - ty2);
+      for (var q = 0; q < pushes.length; q++) if (pushes[q].to === p && c.p === pushes[q].from) d = -1;
+      if (d < bd) { bd = d; best = j; }
+    }
+    if (best >= 0 && !snap) {
+      used[best] = 1; var oc = old[best], cp = selfPos(oc);
+      if (oc.tx !== tx2 || oc.ty !== ty2) { oc.fx = cp[0]; oc.fy = cp[1]; oc.tx = tx2; oc.ty = ty2; oc.t0 = now; oc.dur = dur + 30; }
+      oc.p = p; next.push(oc);
+    } else next.push({ p: p, x: tx2, y: ty2, fx: tx2, fy: ty2, tx: tx2, ty: ty2, t0: -1e9, dur: 1 });
+  }
+  vis.crates = next;
+  if (snap) {
+    var on = SS.power(L, w).on;
+    for (i = 0; i < L.w * L.h; i++) vis.dyn[i] = targetDyn(i, w, on);
+  }
+}
+function selfPos(s) {
+  var k = s.dur ? ease((now - s.t0) / s.dur) : 1;
+  return [s.fx + (s.tx - s.fx) * k, s.fy + (s.ty - s.fy) * k];
+}
+function currentWorld() {
+  if (scrub >= 0) {
+    var list = game.ahead(scrub);
+    return list[Math.min(list.length - 1, scrub - game.acts.length)];
+  }
+  return game.world;
+}
+function targetDyn(p, w, on) {
+  var k = L.kind[p];
+  if (k === 'shutter' || k === 'iris') return SS.isOpen(L, w, p, on) ? 1 : 0;
+  if (k === 'plate') return (w.pos.indexOf(p) >= 0 || w.crates.indexOf(p) >= 0) ? 1 : 0;
+  if (k === 'lever') return w.lev.indexOf(p) >= 0 ? 1 : 0;
+  if (k === 'socket') return w.sock.indexOf(p) >= 0 ? 1 : 0;
+  return 0;
+}
+
+// ---------- drawing ----------
+var halftone = {};
+function dots(ctx, color, step, r) {
+  var key = color + step + r + dpr;
+  if (halftone[key]) return halftone[key];
+  var c = document.createElement('canvas'), z = Math.max(2, Math.round(step * dpr));
+  c.width = z; c.height = z;
+  var g = c.getContext('2d'); g.fillStyle = color;
+  g.beginPath(); g.arc(z / 4, z / 4, r * dpr, 0, 7); g.arc(z * 3 / 4, z * 3 / 4, r * dpr, 0, 7); g.fill();
+  var pat = ctx.createPattern(c, 'repeat');
+  if (pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().rotate(15).scale(1 / dpr));
+  halftone[key] = pat; return pat;
+}
+function hatch(ctx, color, step) {
+  var key = 'h' + color + step + dpr;
+  if (halftone[key]) return halftone[key];
+  var c = document.createElement('canvas'), z = Math.max(2, Math.round(step * dpr));
+  c.width = z; c.height = z;
+  var g = c.getContext('2d'); g.strokeStyle = color; g.lineWidth = 1.4 * dpr;
+  g.beginPath(); g.moveTo(-1, z + 1); g.lineTo(z + 1, -1); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(z - 1, z + 1); g.lineTo(z + 1, z - 1); g.stroke();
+  var pat = ctx.createPattern(c, 'repeat');
+  if (pat.setTransform && window.DOMMatrix) pat.setTransform(new DOMMatrix().scale(1 / dpr));
+  halftone[key] = pat; return pat;
+}
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+// The parts of a room that never change: paper, walls, the gate, the exit, the frames of things.
+function buildStatics() {
+  var c = document.createElement('canvas'); c.width = board.width; c.height = board.height;
+  var g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawRoomBase(g, L, view, S, ox, oy, true);
+  statics = c;
+}
+function drawRoomBase(g, L, v, S, ox, oy, marks) {
+  var sx, sy, SW = v.SW, SH = v.SH;
+  function kAt(x, y) {
+    if (x < 0 || y < 0 || x >= SW || y >= SH) return 'void';
+    var rx = v.rot ? y : x, ry = v.rot ? L.h - 1 - x : y;
+    return L.kind[ry * L.w + rx];
+  }
+  function near(x, y) {
+    for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) if (walk(kAt(x + dx, y + dy))) return true;
+    return false;
+  }
+  // wall mass: an amplitude-modulated dot screen at 45 degrees, solid at the floor's edge and
+  // thinning to bare paper a tile away, the way a riso screen fades a tone
+  var sp = Math.max(marks ? 5 : 2.6, S / 6.5), half = sp / Math.SQRT2;
+  var gx0 = ox - 2 * S, gy0 = oy - 2 * S, gx1 = ox + (SW + 2) * S, gy1 = oy + (SH + 2) * S;
+  g.fillStyle = C.ink; g.beginPath();
+  for (var row = 0, yy = gy0; yy < gy1; yy += half, row++) {
+    for (var xx = gx0 + (row % 2 ? half : 0); xx < gx1; xx += 2 * half) {
+      var u = (xx - ox) / S, vv = (yy - oy) / S, cu = Math.floor(u), cv = Math.floor(vv), d = 9;
+      for (var ny = cv - 2; ny <= cv + 2; ny++) for (var nx = cu - 2; nx <= cu + 2; nx++) {
+        if (!walk(kAt(nx, ny))) continue;
+        var ddx = Math.max(nx - u, 0, u - nx - 1), ddy = Math.max(ny - vv, 0, vv - ny - 1);
+        d = Math.min(d, Math.sqrt(ddx * ddx + ddy * ddy));
+      }
+      if (d <= 0 || d > 0.8) continue;
+      var tone = d < 0.3 ? 0.6 : 0.6 * Math.pow(1 - (d - 0.3) / 0.5, 1.2);
+      var rr = half * Math.sqrt(2 * tone / Math.PI);
+      if (rr < 0.35) continue;
+      g.moveTo(xx + rr, yy); g.arc(xx, yy, rr, 0, 6.2832);
+    }
+  }
+  g.fill();
+  // floor: unprinted paper with registration crosses at the corners
+  for (sy = 0; sy < SH; sy++) for (sx = 0; sx < SW; sx++) {
+    if (!walk(kAt(sx, sy))) continue;
+    g.fillStyle = C.floor; g.fillRect(ox + sx * S - 0.25, oy + sy * S - 0.25, S + 0.5, S + 0.5);
+  }
+  // a solid ink edge where floor meets wall
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(2, S * 0.05); g.lineCap = 'square';
+  g.beginPath();
+  for (sy = 0; sy < SH; sy++) for (sx = 0; sx < SW; sx++) {
+    if (!walk(kAt(sx, sy))) continue;
+    var X = ox + sx * S, Y = oy + sy * S;
+    if (!walk(kAt(sx, sy - 1))) { g.moveTo(X, Y); g.lineTo(X + S, Y); }
+    if (!walk(kAt(sx, sy + 1))) { g.moveTo(X, Y + S); g.lineTo(X + S, Y + S); }
+    if (!walk(kAt(sx - 1, sy))) { g.moveTo(X, Y); g.lineTo(X, Y + S); }
+    if (!walk(kAt(sx + 1, sy))) { g.moveTo(X + S, Y); g.lineTo(X + S, Y + S); }
+  }
+  g.stroke();
+  // fixed furniture
+  for (var p = 0; p < L.w * L.h; p++) {
+    var kd = L.kind[p]; if (!walk(kd)) continue;
+    var sc = v.rot ? [L.h - 1 - ((p / L.w) | 0), p % L.w] : [p % L.w, (p / L.w) | 0];
+    var x = ox + sc[0] * S, y = oy + sc[1] * S;
+    if (kd === 'gate') drawGate(g, x, y, S);
+    else if (kd === 'exit') drawExit(g, x, y, S);
+  }
+  if (marks) {
+    // crop marks: the room is a print
+    var L0 = ox - S * 0.35, T0 = oy - S * 0.35, R0 = ox + SW * S + S * 0.35, B0 = oy + SH * S + S * 0.35, cm = S * 0.28;
+    g.strokeStyle = 'rgba(31,39,64,.55)'; g.lineWidth = 1;
+    g.beginPath();
+    [[L0, T0, -1, -1], [R0, T0, 1, -1], [L0, B0, -1, 1], [R0, B0, 1, 1]].forEach(function (q) {
+      g.moveTo(q[0], q[1] + q[3] * 4); g.lineTo(q[0], q[1] + q[3] * (4 + cm));
+      g.moveTo(q[0] + q[2] * 4, q[1]); g.lineTo(q[0] + q[2] * (4 + cm), q[1]);
+    });
+    g.stroke();
+  }
+}
+function drawGate(g, x, y, S) {
+  // where every hour begins: a clock face printed on the floor
+  var X = x + S / 2, Y = y + S / 2, R = S * 0.38;
+  g.save();
+  g.fillStyle = 'rgba(31,39,64,.07)'; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(2, S * 0.045);
+  g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke();
+  g.lineCap = 'round'; g.lineWidth = Math.max(1.5, S * 0.035);
+  for (var i = 0; i < 12; i++) {
+    var a = i * Math.PI / 6, r0 = R * (i % 3 ? 0.8 : 0.66);
+    g.beginPath(); g.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); g.lineTo(X + Math.cos(a) * R * 0.9, Y + Math.sin(a) * R * 0.9); g.stroke();
+  }
+  g.lineWidth = Math.max(2.5, S * 0.06);
+  g.beginPath(); g.moveTo(X, Y); g.lineTo(X, Y - R * 0.58); g.moveTo(X, Y); g.lineTo(X + R * 0.4, Y); g.stroke();
+  g.restore();
+}
+function drawExit(g, x, y, S) {
+  var m = S * 0.1;
+  g.fillStyle = C.ink; rrect(g, x + m, y + m, S - 2 * m, S - 2 * m, S * 0.08); g.fill();
+  // the light: an arch where no ink is printed
+  var aw = S * 0.44, ah = S * 0.56, ax = x + S / 2 - aw / 2, ay = y + S * 0.82 - ah;
+  g.fillStyle = C.light;
+  g.beginPath(); g.moveTo(ax, y + S * 0.82); g.lineTo(ax, ay + aw / 2); g.arc(ax + aw / 2, ay + aw / 2, aw / 2, Math.PI, 0); g.lineTo(ax + aw, y + S * 0.82); g.closePath(); g.fill();
+  g.strokeStyle = C.light; g.lineWidth = Math.max(1, S * 0.025); g.lineCap = 'round';
+  g.beginPath();
+  for (var i = 0; i < 7; i++) {
+    var an = Math.PI + (i + 0.5) * Math.PI / 7, r0 = aw * 0.72, r1 = aw * 0.86;
+    g.moveTo(ax + aw / 2 + Math.cos(an) * r0, ay + aw / 2 + Math.sin(an) * r0);
+    g.lineTo(ax + aw / 2 + Math.cos(an) * r1, ay + aw / 2 + Math.sin(an) * r1);
+  }
+  g.stroke();
+}
+function chInk(ch) { return C[ch] || C.a; }
+function drawPlate(g, X, Y, S, ch, v) {
+  // a plate set flush into the floor: a screen tint of its channel's ink, printed solid while pressed
+  var h = S * 0.36, col = chInk(ch), r = S * 0.06, d = S * 0.025 * v;
+  g.save();
+  rrect(g, X - h, Y - h + d, 2 * h, 2 * h, r);
+  g.fillStyle = C.floor; g.fill();
+  g.fillStyle = dots(g, col, Math.max(3, S / 9), Math.max(0.9, S / 26)); g.fill();
+  if (v > 0.01) { g.globalAlpha = v; g.fillStyle = col; g.fill(); g.globalAlpha = 1; }
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(1.5, S * 0.035); g.stroke();
+  // the seam where the plate meets the floor, darker on the side it sank from
+  if (v > 0.01) { g.strokeStyle = 'rgba(31,39,64,' + 0.5 * v + ')'; g.lineWidth = Math.max(1, S * 0.03);
+    g.beginPath(); g.moveTo(X - h + r, Y - h + d + 1.5); g.lineTo(X + h - r, Y - h + d + 1.5); g.stroke(); }
+  g.restore();
+}
+function needOf(ch) { return (L && L.need[ch]) || 1; }
+function drawShutter(g, X, Y, S, ch, open, across, need) {
+  // a roller shutter in its channel's ink between two jambs; opening, it rolls up onto its drum
+  var col = chInk(ch), e = open;
+  g.save();
+  if (!across) { g.translate(X, Y); g.rotate(Math.PI / 2); g.translate(-X, -Y); }
+  var x0 = X - S / 2, y0 = Y - S / 2, jamb = Math.max(3, S * 0.09), drumH = S * (0.13 + 0.07 * e);
+  // jambs: the doorway's two posts, in ink with a stripe of the channel
+  g.fillStyle = C.ink; g.fillRect(x0, y0, jamb, S); g.fillRect(x0 + S - jamb, y0, jamb, S);
+  g.fillStyle = col; g.fillRect(x0 + jamb * 0.3, y0 + S * 0.08, jamb * 0.4, S * 0.84); g.fillRect(x0 + S - jamb * 0.7, y0 + S * 0.08, jamb * 0.4, S * 0.84);
+  // the curtain
+  var len = Math.max(S * 0.06, (S - drumH) * (1 - e));
+  if (len > 0.6) {
+    g.fillStyle = col; g.fillRect(x0 + jamb, y0 + drumH * 0.6, S - 2 * jamb, len);
+    g.strokeStyle = 'rgba(31,39,64,.5)'; g.lineWidth = 1; g.beginPath();
+    for (var yy = y0 + drumH * 0.6 + S * 0.1; yy < y0 + drumH * 0.6 + len - 1; yy += S * 0.1) { g.moveTo(x0 + jamb, yy); g.lineTo(x0 + S - jamb, yy); }
+    g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = Math.max(1.5, S * 0.03);
+    g.beginPath(); g.moveTo(x0 + jamb, y0 + drumH * 0.6 + len); g.lineTo(x0 + S - jamb, y0 + drumH * 0.6 + len); g.stroke();
+  }
+  // the drum, fatter the more is rolled onto it
+  g.fillStyle = col; rrect(g, x0 + jamb * 0.6, y0 + S * 0.02, S - jamb * 1.2, drumH, drumH / 2); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(1.3, S * 0.028); g.stroke();
+  g.restore();
+  if (need > 1) needBadge(g, X, Y, S, ch, need);
+}
+function needBadge(g, X, Y, S, ch, need) {
+  var r = S * 0.17, bx = X + S * 0.3, by = Y - S * 0.3;
+  g.fillStyle = C.ink; g.beginPath(); g.arc(bx, by, r, 0, 7); g.fill();
+  g.fillStyle = chInk(ch); g.font = '700 ' + Math.round(S * 0.22) + 'px ' + FONT_MONO;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(need), bx, by + S * 0.01);
+}
+function drawIris(g, X, Y, S, ch, open, need) {
+  var R = S * 0.4, r = Math.max(0.5, R * (0.06 + 0.86 * open));
+  g.save();
+  g.fillStyle = chInk(ch);
+  g.beginPath(); g.arc(X, Y, R, 0, 7); g.arc(X, Y, r, 0, 7, true); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = 1.3; g.beginPath();
+  for (var i = 0; i < 6; i++) {
+    var a = i * Math.PI / 3 + open * 0.9;
+    g.moveTo(X + Math.cos(a) * r, Y + Math.sin(a) * r);
+    g.lineTo(X + Math.cos(a + 1.15) * R, Y + Math.sin(a + 1.15) * R);
+  }
+  g.stroke();
+  g.lineWidth = Math.max(2, S * 0.055); g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke();
+  if (need > 1) needBadge(g, X, Y, S, ch, need);
+  g.restore();
+}
+function drawLever(g, X, Y, S, ch, v) {
+  var px = X, py = Y + S * 0.2, a = (-38 + 76 * v) * Math.PI / 180, len = S * 0.36;
+  g.save();
+  g.fillStyle = 'rgba(31,39,64,.12)'; g.beginPath(); g.ellipse(X, Y + S * 0.26, S * 0.26, S * 0.07, 0, 0, 7); g.fill();
+  g.fillStyle = C.ink; rrect(g, X - S * 0.22, py - S * 0.02, S * 0.44, S * 0.12, S * 0.04); g.fill();
+  var tx = px + Math.sin(a) * len, ty = py - Math.cos(a) * len;
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(2.5, S * 0.06); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(px, py); g.lineTo(tx, ty); g.stroke();
+  g.fillStyle = chInk(ch); g.beginPath(); g.arc(tx, ty, S * 0.1, 0, 7); g.fill();
+  g.lineWidth = 1.5; g.stroke();
+  g.restore();
+}
+function drawSocket(g, X, Y, S, ch, v) {
+  // a thick ring of the channel's ink around an empty well; filled, the ring glows
+  var col = chInk(ch), R = S * 0.25;
+  g.save();
+  if (v > 0.01) {
+    var gr = g.createRadialGradient(X, Y, R * 0.8, X, Y, S * 0.5);
+    gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.globalAlpha = 0.55 * v; g.fillStyle = gr; g.beginPath(); g.arc(X, Y, S * 0.5, 0, 7); g.fill(); g.globalAlpha = 1;
+  }
+  g.fillStyle = col; g.beginPath(); g.arc(X, Y, R + S * 0.08, 0, 7); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(1.5, S * 0.03); g.stroke();
+  g.fillStyle = C.paper2; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill();
+  g.fillStyle = 'rgba(31,39,64,.22)'; g.beginPath(); g.arc(X, Y, R, Math.PI * 1.05, Math.PI * 1.95); g.arc(X, Y + R * 0.25, R * 0.92, Math.PI * 1.9, Math.PI * 1.1, true); g.fill();
+  g.lineWidth = Math.max(1, S * 0.022); g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke();
+  g.restore();
+}
+function drawOrb(g, X, Y, r) {
+  g.save();
+  g.fillStyle = 'rgba(31,39,64,.16)'; g.beginPath(); g.ellipse(X + r * 0.15, Y + r * 1.05, r * 0.9, r * 0.28, 0, 0, 7); g.fill();
+  g.fillStyle = C.light; g.beginPath(); g.arc(X, Y, r, 0, 7); g.fill();
+  // shade: a crescent of ink on the far side
+  g.save(); g.clip(); g.fillStyle = 'rgba(31,39,64,.28)';
+  g.beginPath(); g.arc(X, Y, r, 0, 7); g.arc(X - r * 0.32, Y - r * 0.32, r * 0.95, 0, 7, true); g.fill('evenodd'); g.restore();
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(1.6, r * 0.16); g.beginPath(); g.arc(X, Y, r, 0, 7); g.stroke();
+  g.fillStyle = '#fff'; g.beginPath(); g.arc(X - r * 0.35, Y - r * 0.38, r * 0.22, 0, 7); g.fill();
+  g.restore();
+}
+function drawCrate(g, X, Y, S) {
+  var h = S * 0.38;
+  g.save();
+  g.fillStyle = 'rgba(31,39,64,.2)'; rrect(g, X - h + S * 0.05, Y - h + S * 0.07, 2 * h, 2 * h, S * 0.06); g.fill();
+  g.fillStyle = '#EAD9B8'; rrect(g, X - h, Y - h, 2 * h, 2 * h, S * 0.06); g.fill();
+  g.fillStyle = dots(g, '#9C7A45', Math.max(4, S / 10), Math.max(0.6, S / 60)); g.fill();
+  g.strokeStyle = C.ink; g.lineWidth = Math.max(2, S * 0.05); g.stroke();
+  var i = h * 0.62;
+  g.lineWidth = Math.max(1.6, S * 0.04);
+  g.beginPath(); rrect(g, X - i, Y - i, 2 * i, 2 * i, S * 0.03); g.stroke();
+  g.beginPath(); g.moveTo(X - i, Y - i); g.lineTo(X + i, Y + i); g.moveTo(X + i, Y - i); g.lineTo(X - i, Y + i); g.stroke();
+  g.restore();
+}
+// a self: a pawn printed in one ink; echoes in blue with their hour on the chest
+function drawSelf(g, X, Y, S, color, label, sq, alpha, ring) {
+  // a pawn printed in one ink, with a faint second pass off register; echoes wear their hour on a tag
+  var k = S / 78, sy = sq || 1, sx = 2 - sy;
+  g.save();
+  g.globalAlpha = alpha == null ? 1 : alpha;
+  g.fillStyle = 'rgba(31,39,64,.16)'; g.beginPath(); g.ellipse(X, Y + 26 * k, 21 * k * sx, 6 * k, 0, 0, 7); g.fill();
+  g.translate(X, Y + 26 * k); g.scale(sx, sy); g.translate(0, -26 * k);
+  function body(dx, dy) {
+    g.beginPath();
+    g.moveTo(-19 * k + dx, 26 * k + dy);
+    g.bezierCurveTo(-19 * k + dx, 6 * k + dy, -13 * k + dx, -6 * k + dy, -6 * k + dx, -8 * k + dy);
+    g.lineTo(6 * k + dx, -8 * k + dy);
+    g.bezierCurveTo(13 * k + dx, -6 * k + dy, 19 * k + dx, 6 * k + dy, 19 * k + dx, 26 * k + dy);
+    g.closePath(); g.fill();
+    g.beginPath(); g.arc(dx, -19 * k + dy, 12 * k, 0, 7); g.fill();
+  }
+  var a0 = g.globalAlpha;
+  g.globalAlpha = a0 * 0.4; g.fillStyle = color; body(2.4 * k, 1.8 * k);
+  g.globalAlpha = a0; body(0, 0);
+  g.save(); g.globalAlpha = a0 * 0.2; g.fillStyle = C.ink;
+  g.beginPath(); g.moveTo(19 * k, 26 * k); g.bezierCurveTo(19 * k, 6 * k, 13 * k, -6 * k, 6 * k, -8 * k); g.lineTo(3 * k, -8 * k);
+  g.bezierCurveTo(10 * k, 0, 12 * k, 12 * k, 11 * k, 26 * k); g.closePath(); g.fill(); g.restore();
+  if (ring) {
+    g.strokeStyle = ring; g.lineWidth = Math.max(2.5, 4 * k);
+    g.beginPath(); g.arc(0, 2 * k, 36 * k, 0, 7); g.stroke();
+  }
+  if (label) {
+    var r = Math.max(7.5, 10 * k), tx = 12 * k + r * 0.4, ty = -26 * k - r * 0.2;
+    g.fillStyle = C.light; g.beginPath(); g.arc(tx, ty, r, 0, 7); g.fill();
+    g.strokeStyle = color; g.lineWidth = Math.max(1.5, 2.4 * k); g.stroke();
+    g.fillStyle = color; g.font = '700 ' + Math.round(r * 1.3) + 'px ' + FONT_MONO;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, tx, ty + 0.5 * k);
+  }
+  g.restore();
+}
+function draw() {
+  var g = bctx, W = board.width / dpr, H = board.height / dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  if (!statics) buildStatics();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(statics, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var w = currentWorld(), on = SS.power(L, w).on, p, X, Y, sc;
+  if (scrub < 0 && !feed && !game.won) drawRoutes(g, routes ? 1 : 0.72);
+  // ease the moving parts of the furniture towards what the world says
+  var dt = Math.min(64, now - last), kk = rm() ? 1 : 1 - Math.exp(-dt / 55);
+  for (p = 0; p < L.w * L.h; p++) {
+    var kd = L.kind[p]; if (!walk(kd)) continue;
+    var tgt = targetDyn(p, w, on), cur = vis.dyn[p] == null ? tgt : vis.dyn[p];
+    if (scrub >= 0) cur = tgt; else cur += (tgt - cur) * kk;
+    if (Math.abs(tgt - cur) < 0.002) cur = tgt;
+    vis.dyn[p] = cur;
+    X = cx(p); Y = cy(p);
+    if (kd === 'plate') drawPlate(g, X, Y, S, L.ch[p], cur);
+    else if (kd === 'socket') drawSocket(g, X, Y, S, L.ch[p], cur);
+    else if (kd === 'lever') drawLever(g, X, Y, S, L.ch[p], cur);
+  }
+  // loose orbs and orbs in sockets
+  for (var i = 0; i < w.orbs.length; i++) if (!hiddenOrb(w.orbs[i])) drawOrb(g, cx(w.orbs[i]), cy(w.orbs[i]), S * 0.17);
+  for (i = 0; i < w.sock.length; i++) if (!hiddenOrb(w.sock[i])) drawOrb(g, cx(w.sock[i]), cy(w.sock[i]), S * 0.17);
+  // doors under whoever stands in them
+  for (p = 0; p < L.w * L.h; p++) {
+    var k2 = L.kind[p];
+    if (k2 !== 'shutter' && k2 !== 'iris') continue;
+    sc = toScreen(p);
+    var horiz = walk(kindAtScreen(sc[0] - 1, sc[1])) || walk(kindAtScreen(sc[0] + 1, sc[1]));
+    if (k2 === 'shutter') drawShutter(g, cx(p), cy(p), S, L.ch[p], vis.dyn[p], horiz, needOf(L.ch[p]));
+    else drawIris(g, cx(p), cy(p), S, L.ch[p], vis.dyn[p], needOf(L.ch[p]));
+  }
+  drawLinks(g);
+  if (scrub < 0 && !feed && !game.won) drawRoutes(g, routes ? 1 : 0.72, true);
+  // crates, then selves, back to front by screen row
+  var items = [];
+  for (i = 0; i < vis.crates.length; i++) { var cp = selfPos(vis.crates[i]); items.push({ y: cp[1], f: drawCrate.bind(null, g, cp[0], cp[1], S) }); }
+  var me = w.pos.length - 1, n = w.pos.length;
+  for (i = 0; i < n; i++) {
+    var s = vis.selves[i]; if (!s) continue;
+    var pp = scrub >= 0 ? [cx(w.pos[i]), cy(w.pos[i])] : selfPos(s);
+    if (scrub < 0 && s.dur && now - s.t0 < s.dur && !rm()) { var hp = (now - s.t0) / s.dur; pp = [pp[0], pp[1] - Math.sin(Math.PI * hp) * S * 0.09]; }
+    var share = 0, rank = 0;
+    for (var j2 = 0; j2 < n; j2++) if (w.pos[j2] === w.pos[i]) { share++; if (j2 < i) rank++; }
+    if (share > 1) pp = [pp[0] + (rank - (share - 1) / 2) * S * Math.min(0.52, 1.05 / share), pp[1] + S * 0.04];
+    var sq = 1, lt = now - s.land;
+    if (s.dur && now - s.t0 < s.dur + 120 && !rm()) { var u = (now - s.t0) / (s.dur + 120); sq = 1 - 0.1 * Math.sin(Math.PI * Math.min(1, u)); }
+    if (s.bump && now - s.bump.t0 < 260) {
+      var bt = (now - s.bump.t0) / 260, amp = Math.sin(Math.PI * Math.min(1, bt * 1.25)) * (1 - bt * 0.6) * S * 0.3;
+      pp = [pp[0] + s.bump.v[0] * amp, pp[1] + s.bump.v[1] * amp];
+    }
+    items.push({ y: pp[1] + (i === me ? 0.01 : 0), f: selfDrawer(g, i, me, pp, sq, w, share > 1 ? 0.86 : 1) });
+  }
+  items.sort(function (a, b) { return a.y - b.y; });
+  for (i = 0; i < items.length; i++) items[i].f();
+  // the next thing each echo will do
+  if (scrub < 0 && !feed && !game.won) drawIntents(g, w);
+  drawMarks(g);
+  drawSwipeHint(g, w);
+  // orbs in flight between floor and hands
+  drawOrbFlights(g);
+  if (game.won && vis.winAt) drawWinGlow(g);
+  if (feed) drawFeed(g, W, H);
+}
+function hiddenOrb(p) {
+  for (var i = 0; i < orbFlights.length; i++) if (orbFlights[i].tile === p && now - orbFlights[i].t0 < orbFlights[i].dur) return true;
+  return false;
+}
+function selfDrawer(g, i, me, pp, sq, w, kz) {
+  return function () {
+    var isMe = i === me, col = isMe ? C.pink : C.blue, alpha = 1, ring = null;
+    if (isMe && scrub >= 0) alpha = 0.55;
+    for (var f = 0; f < flash.length; f++) if (flash[f].who === i && now - flash[f].t0 < 900) {
+      var ph = (now - flash[f].t0) / 900; if (Math.floor(ph * 6) % 2 === 0) ring = C.pink;
+    }
+    if (isMe && game.won && vis.winAt) {
+      var wt = Math.min(1, (now - vis.winAt) / 420);
+      alpha = 1 - ease(wt); sq = 1 - 0.3 * ease(wt);
+    }
+    drawSelf(g, pp[0], pp[1] + S * (1 - kz) * 0.3, S * kz, col, isMe ? '' : String(i + 1), sq, alpha, ring);
+    if (w.hold[i] && !flyingFrom(i)) drawOrb(g, pp[0], pp[1] + S * 0.12, S * 0.15);
+  };
+}
+var orbFlights = [];
+function flyingFrom(i) {
+  for (var k = 0; k < orbFlights.length; k++) if (orbFlights[k].who === i && now - orbFlights[k].t0 < orbFlights[k].dur) return true;
+  return false;
+}
+function drawOrbFlights(g) {
+  for (var k = orbFlights.length - 1; k >= 0; k--) {
+    var f = orbFlights[k], t = (now - f.t0) / f.dur;
+    if (t >= 1) { orbFlights.splice(k, 1); continue; }
+    var s = vis.selves[f.who]; if (!s) continue;
+    var sp = selfPos(s), hx = sp[0], hy = sp[1] + S * 0.12, tx = cx(f.tile), ty = cy(f.tile);
+    var e = ease(t), up = f.up;
+    var ax = up ? tx : hx, ay = up ? ty : hy, bx = up ? hx : tx, by = up ? hy : ty;
+    var x = ax + (bx - ax) * e, y = ay + (by - ay) * e - Math.sin(Math.PI * e) * S * 0.25;
+    drawOrb(g, x, y, S * 0.15);
+  }
+}
+function drawIntents(g, w) {
+  var t = game.acts.length; if (t >= L.H) return;
+  for (var i = 0; i < game.past.length; i++) {
+    var a = game.past[i].acts[t] || 'W', s = vis.selves[i]; if (!s) continue;
+    var pp = selfPos(s);
+    g.save(); g.globalCompositeOperation = 'multiply';
+    if (SS.DIRS[a]) {
+      var v = screenVec(a), x = pp[0] + v[0] * S * 0.47, y = pp[1] + v[1] * S * 0.47, r = S * 0.1;
+      g.fillStyle = C.blue; g.beginPath();
+      g.moveTo(x + v[0] * r, y + v[1] * r);
+      g.lineTo(x - v[0] * r * 0.6 - v[1] * r, y - v[1] * r * 0.6 + v[0] * r);
+      g.lineTo(x - v[0] * r * 0.6 + v[1] * r, y - v[1] * r * 0.6 - v[0] * r);
+      g.closePath(); g.fill();
+    } else if (a === 'E') {
+      g.strokeStyle = C.blue; g.lineWidth = Math.max(1.5, S * 0.035);
+      for (var r2 = 0; r2 < 4; r2++) {
+        var an = r2 * Math.PI / 2 + Math.PI / 4, x2 = pp[0] + S * 0.3, y2 = pp[1] - S * 0.32;
+        g.beginPath(); g.moveTo(x2 + Math.cos(an) * S * 0.04, y2 + Math.sin(an) * S * 0.04); g.lineTo(x2 + Math.cos(an) * S * 0.1, y2 + Math.sin(an) * S * 0.1); g.stroke();
+      }
+    }
+    g.restore();
+  }
+}
+function drawRoutes(g, strength, ghosts) {
+  // every echo's rest of the hour: a dotted trail, a dot for each turn still to come
+  var list = game.ahead(L.H), n = game.past.length;
+  if (!n || list.length < 2) return;
+  g.save();
+  for (var i = 0; i < n; i++) {
+    var lp = list[list.length - 1].pos[i];
+    if (ghosts) { if (lp !== list[0].pos[i]) ghostPawn(g, cx(lp), cy(lp), Math.min(1, strength + 0.25)); continue; }
+    g.globalAlpha = strength;
+    g.strokeStyle = C.blue; g.fillStyle = C.blue; g.lineWidth = Math.max(2, S * 0.04); g.lineCap = 'round'; g.lineJoin = 'round';
+    var off = (i - (n - 1) / 2) * S * 0.06;
+    g.beginPath();
+    for (var t = 0; t < list.length; t++) { var p = list[t].pos[i]; if (t) g.lineTo(cx(p) + off, cy(p) + off); else g.moveTo(cx(p) + off, cy(p) + off); }
+    g.globalAlpha = strength * 0.35; g.stroke(); g.globalAlpha = strength;
+    // one dot per turn still to come, on the tile the echo will stand on
+    for (t = 1; t < list.length; t++) {
+      var q = list[t].pos[i], q0 = list[t - 1].pos[i];
+      if (q === q0) continue;
+      g.beginPath(); g.arc(cx(q) + off, cy(q) + off, Math.max(2, S * 0.045), 0, 7); g.fill();
+    }
+  }
+  g.restore();
+}
+function ghostPawn(g, X, Y, a) {
+  // where an echo will end the hour: its outline
+  var k = S / 78;
+  g.save(); g.globalAlpha = a; g.strokeStyle = C.blue; g.lineWidth = Math.max(2, 2.6 * k); g.setLineDash([4 * k, 2.5 * k]);
+  g.beginPath(); g.moveTo(-19 * k + X, 26 * k + Y); g.bezierCurveTo(-19 * k + X, 6 * k + Y, -13 * k + X, -6 * k + Y, -6 * k + X, -8 * k + Y);
+  g.lineTo(6 * k + X, -8 * k + Y); g.bezierCurveTo(13 * k + X, -6 * k + Y, 19 * k + X, 6 * k + Y, 19 * k + X, 26 * k + Y); g.closePath(); g.stroke();
+  g.beginPath(); g.arc(X, -19 * k + Y, 12 * k, 0, 7); g.stroke(); g.restore();
+}
+function linkSources(c) {
+  return L.plates.concat(L.levers, L.sockets).filter(function (q) { return L.ch[q] === c; });
+}
+function drawLinks(g) {
+  // a dotted ink thread from each plate, lever or socket to the doors of its channel
+  var show = {};
+  for (var i = links.length - 1; i >= 0; i--) {
+    var t = (now - links[i].t0) / 1100;
+    if (t >= 1) { links.splice(i, 1); continue; }
+    show[links[i].ch] = Math.max(show[links[i].ch] || 0, t < 0.2 ? t / 0.2 : 1 - (t - 0.2) / 0.8);
+  }
+  L.chans.forEach(function (c) { show[c] = Math.max(show[c] || 0, 0.2); });
+  if (hoverP >= 0 && L.ch[hoverP]) show[L.ch[hoverP]] = Math.max(show[L.ch[hoverP]] || 0, 0.9);
+  for (var c in show) {
+    var a = show[c]; if (a <= 0) continue;
+    var src = linkSources(c), dst = L.doors.filter(function (q) { return L.ch[q] === c; });
+    g.save(); g.globalAlpha = a; g.lineCap = 'round'; g.lineJoin = 'round';
+    for (var s = 0; s < src.length; s++) for (var d = 0; d < dst.length; d++) {
+      var x0 = cx(src[s]), y0 = cy(src[s]), x1 = cx(dst[d]), y1 = cy(dst[d]);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y0); g.lineTo(x1, y1);
+      g.setLineDash([]); g.strokeStyle = 'rgba(31,39,64,.55)'; g.lineWidth = Math.max(3, S * 0.07); g.stroke();
+      g.setLineDash([S * 0.02, S * 0.13]); g.lineDashOffset = -now / 30; g.strokeStyle = C[c]; g.lineWidth = Math.max(2.5, S * 0.06); g.stroke();
+    }
+    g.restore();
+  }
+}
+var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+function drawSwipeHint(g, w) {
+  // on a touch screen, until the first swipe: four chevrons breathing around you
+  if (!coarse || save.swiped || game.won || feed || scrub >= 0) return;
+  var me = w.pos.length - 1, s = vis.selves[me]; if (!s) return;
+  var pp = selfPos(s), ph = rm() ? 0.5 : (Math.sin(now / 260) + 1) / 2, r = S * (0.62 + 0.08 * ph), z = S * 0.11;
+  g.save(); g.globalAlpha = 0.45 + 0.4 * ph; g.strokeStyle = C.pink; g.lineWidth = Math.max(2.5, S * 0.055); g.lineCap = 'round'; g.lineJoin = 'round';
+  [[0, -1], [0, 1], [-1, 0], [1, 0]].forEach(function (v) {
+    var p = fromScreen(Math.floor((pp[0] - ox) / S) + v[0], Math.floor((pp[1] - oy) / S) + v[1]);
+    if (p < 0 || !walk(L.kind[p])) return;
+    var X = pp[0] + v[0] * r, Y = pp[1] + v[1] * r, ux = -v[1], uy = v[0];
+    g.beginPath(); g.moveTo(X - v[0] * z + ux * z, Y - v[1] * z + uy * z); g.lineTo(X, Y); g.lineTo(X - v[0] * z - ux * z, Y - v[1] * z - uy * z); g.stroke();
+  });
+  g.restore();
+}
+function drawMarks(g) {
+  // a refused step leaves a cross on the tile it ran into; a paradox also rings where the echo had to be
+  for (var i = marks.length - 1; i >= 0; i--) {
+    var m = marks[i], t = (now - m.t0) / 1300;
+    if (t >= 1 || m.p < 0) { marks.splice(i, 1); continue; }
+    var X = cx(m.p), Y = cy(m.p), a = t < 0.15 ? t / 0.15 : 1 - Math.max(0, (t - 0.55) / 0.45), r = S * 0.2 * (0.85 + 0.15 * ease(Math.min(1, t * 4)));
+    g.save(); g.globalAlpha = a;
+    if (m.echo) { g.strokeStyle = C.blue; g.lineWidth = Math.max(2, S * 0.05); g.setLineDash([S * 0.06, S * 0.05]); g.beginPath(); g.arc(X, Y, S * 0.38, 0, 7); g.stroke(); }
+    else { g.lineCap = 'round';
+      g.beginPath(); g.moveTo(X - r, Y - r); g.lineTo(X + r, Y + r); g.moveTo(X + r, Y - r); g.lineTo(X - r, Y + r);
+      g.strokeStyle = C.floor; g.lineWidth = Math.max(7, S * 0.16); g.stroke();
+      g.strokeStyle = C.pink; g.lineWidth = Math.max(4, S * 0.08); g.stroke(); }
+    g.restore();
+  }
+}
+function drawWinGlow(g) {
+  // the arch floods with light, then OUT is stamped across the exit in pink
+  var t = (now - vis.winAt) / 900, X = cx(L.exit), Y = cy(L.exit);
+  if (t < 0) return;
+  g.save();
+  var lt = Math.min(1, t * 1.6), R = S * (0.5 + 1.8 * ease(lt));
+  var gr = g.createRadialGradient(X, Y, 0, X, Y, R);
+  gr.addColorStop(0, 'rgba(255,226,120,' + (0.95 * (1 - lt * 0.5)) + ')'); gr.addColorStop(0.5, 'rgba(255,240,190,' + (0.6 * (1 - lt * 0.5)) + ')'); gr.addColorStop(1, 'rgba(255,253,246,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(X, Y, R, 0, 7); g.fill();
+  g.strokeStyle = C.ink; g.globalAlpha = (1 - lt) * 0.7; g.lineWidth = 2; g.lineCap = 'round';
+  g.beginPath();
+  for (var i = 0; i < 16; i++) { var a = i * Math.PI / 8, r0 = S * (0.55 + 0.6 * ease(lt)), r1 = r0 + S * 0.25; g.moveTo(X + Math.cos(a) * r0, Y + Math.sin(a) * r0); g.lineTo(X + Math.cos(a) * r1, Y + Math.sin(a) * r1); }
+  g.stroke();
+  var st = (t - 0.35) / 0.3;
+  if (st > 0) {
+    var k = st < 1 ? 1.5 - 0.5 * ease(st) : 1;
+    g.globalAlpha = Math.min(1, st * 2) * 0.95;
+    g.translate(X, Y); g.rotate(-0.12); g.scale(k, k);
+    var w = S * 1.25, h = S * 0.56;
+    g.strokeStyle = C.pink; g.lineWidth = Math.max(3, S * 0.07); rrect(g, -w / 2, -h / 2, w, h, S * 0.08); g.stroke();
+    g.fillStyle = C.pink; g.font = '700 ' + Math.round(S * 0.36) + 'px ' + FONT_MONO; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('OUT', 0, S * 0.02);
+  }
+  g.restore();
+}
+function drawFeed(g, W, H) {
+  // the press drum rolls down the sheet; behind it the new hour is printed, ahead of it the old one waits
+  var t = (now - feed.t0) / feed.dur;
+  if (t >= 1) { feed = null; return; }
+  var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  var R = 18, y = -R * 2 + (H + R * 4) * e;
+  g.save();
+  g.beginPath(); g.rect(0, y + R, W, H - y); g.clip();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(feed.snap, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.restore();
+  g.save();
+  // fresh ink just behind the drum, a blue film that settles
+  var wet = g.createLinearGradient(0, y - 70, 0, y);
+  wet.addColorStop(0, 'rgba(46,100,209,0)'); wet.addColorStop(1, 'rgba(46,100,209,.16)');
+  g.fillStyle = wet; g.fillRect(feed.x0, y - 70, feed.x1 - feed.x0, 70);
+  // the drum: a flat two-tone roller, as wide as the printed room
+  var bx = feed.x0 != null ? feed.x0 : 0, bw = feed.x1 != null ? feed.x1 - feed.x0 : W;
+  g.fillStyle = C.ink; rrect(g, bx, y - R, bw, 2 * R, 4); g.fill();
+  g.fillStyle = C.ink2; g.fillRect(bx + 6, y - R * 0.55, bw - 12, R * 0.5);
+  g.globalAlpha = 0.3; g.fillStyle = dots(g, C.light, 6, 1.1); g.fillRect(bx + 6, y - R * 0.55, bw - 12, R * 0.5); g.globalAlpha = 1;
+  g.fillStyle = C.pink; g.fillRect(bx - 4, y - 5, 6, 10); g.fillRect(bx + bw - 2, y - 5, 6, 10);
+  // its shadow on the paper ahead
+  var sh = g.createLinearGradient(0, y + R, 0, y + R + 16);
+  sh.addColorStop(0, 'rgba(31,39,64,.32)'); sh.addColorStop(1, 'rgba(31,39,64,0)');
+  g.fillStyle = sh; g.fillRect(bx, y + R, bw, 16);
+  g.restore();
+}
+function drawRuler() {
+  var g = rctx, W = ruler.width / dpr, Hh = ruler.height / dpr;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, Hh);
+  var Ht = L.H, t = game.acts.length, chans = L.chans;
+  var lab = 30, pad = 6, x0 = pad + lab, cw = (W - x0 - pad) / Ht;
+  var top = 8, tickH = 16, rowH = chans.length > 2 ? 11 : 15, gap = 5;
+  var past = game.frames, fut = game.ahead(Ht);
+  if (cw >= 16) {
+    for (var i = 0; i < Ht; i++) {
+      var x = x0 + i * cw;
+      g.fillStyle = i < t ? C.pink : 'rgba(31,39,64,.1)';
+      rrect(g, x + 1, top, Math.max(1, cw - 2), tickH, Math.min(4, cw / 3)); g.fill();
+    }
+  } else {
+    // a long hour reads better as one bar with a tick every turn
+    g.fillStyle = 'rgba(31,39,64,.1)'; rrect(g, x0, top, Ht * cw, tickH, 5); g.fill();
+    if (t) { g.fillStyle = C.pink; rrect(g, x0, top, t * cw, tickH, 5); g.fill(); }
+    g.fillStyle = 'rgba(242,236,223,.9)';
+    for (i = 1; i < Ht; i++) g.fillRect(x0 + i * cw - 0.5, top + (i % 5 ? tickH * 0.55 : 0), 1, i % 5 ? tickH * 0.45 : tickH);
+  }
+  g.fillStyle = C.pink; g.font = '700 11px ' + FONT_MONO; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('you', pad - 1, top + tickH / 2 + 1);
+  for (var c = 0; c < chans.length; c++) {
+    var y = top + tickH + gap + c * (rowH + gap), col = chInk(chans[c]);
+    drawPlate(g, pad + 10, y + rowH / 2, rowH + 6, chans[c], 1);
+    g.fillStyle = 'rgba(31,39,64,.08)'; g.fillRect(x0, y, Ht * cw, rowH);
+    for (i = 0; i < Ht; i++) {
+      var wd = i < t ? past[i + 1] : fut[i - t + 1];
+      if (!wd) continue;
+      if (!SS.power(L, wd).on[chans[c]]) continue;
+      x = x0 + i * cw;
+      if (i < t) { g.fillStyle = col; g.fillRect(x, y, cw + 0.5, rowH); }
+      else { g.fillStyle = C.floor; g.fillRect(x, y, cw + 0.5, rowH); g.fillStyle = hatch(g, col, 6); g.fillRect(x, y, cw + 0.5, rowH);
+        g.strokeStyle = col; g.lineWidth = 2; g.strokeRect(x + 1, y + 1, cw - 1.5, rowH - 2); }
+    }
+  }
+  var bottom = top + tickH + gap + chans.length * (rowH + gap);
+  g.fillStyle = C.ink2; g.font = '400 11px ' + FONT_MONO; g.textAlign = 'center'; g.textBaseline = 'top';
+  for (i = 0; i <= Ht; i += 5) g.fillText(String(i), x0 + i * cw, Math.min(Hh - 12, bottom));
+  var nx = x0 + t * cw;
+  g.fillStyle = C.ink; g.fillRect(nx - 1, 3, 2, bottom - 4);
+  g.beginPath(); g.moveTo(nx - 6, 0); g.lineTo(nx + 6, 0); g.lineTo(nx, 7); g.closePath(); g.fill();
+  if (scrub >= 0 && scrub !== t) {
+    var sx = x0 + scrub * cw;
+    g.strokeStyle = C.blue; g.lineWidth = 2; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(sx, 3); g.lineTo(sx, bottom - 1); g.stroke(); g.setLineDash([]);
+    g.fillStyle = C.blue; g.beginPath(); g.arc(sx, 4, 4, 0, 7); g.fill();
+  }
+  rulerGeom = { x0: x0, cw: cw };
+}
+var rulerGeom = { x0: 8, cw: 10 };
+// ---------- HUD ----------
+function updateHud() {
+  var t = game.acts.length, n = game.past.length + 1;
+  $('hourVal').textContent = n;
+  $('turnVal').innerHTML = (t < 10 ? '0' : '') + t + '<i>/' + L.H + '</i> turns';
+  var sv = $('selves'), html = '';
+  sv.innerHTML = '';
+  var usable = !game.won && game.preview('E').ok;
+  $('pUse').classList.toggle('ready', usable);
+  $('pUndo').disabled = !(game.acts.length || game.past.length);
+  $('pEnd').disabled = game.won;
+}
+function say(text, ms, warn) {
+  msg = { text: text || '', until: ms ? now + ms : 0, warn: !!warn };
+  renderCaption();
+}
+var capShown = null;
+function renderCaption() {
+  var text = msg.text, warn = msg.warn;
+  if ((msg.until && now > msg.until) || !text) { text = baseCaption(); warn = msg.until && now > msg.until ? false : warn; }
+  var key = text + warn;
+  if (key === capShown) return;
+  capShown = key;
+  var el = $('caption'); el.innerHTML = '<span>' + text + '</span>'; el.classList.toggle('warn', warn);
+}
+function baseCaption() {
+  if (game.won) return '';
+  if (scrub >= 0) return 'Turn <b>' + scrub + '</b>, if you wait where you are.';
+  var st = game.stuck && game.stuck();
+  if (st) return 'Every move now changes the past. <b>Undo</b>, or end the hour.';
+  if (!game.past.length && game.acts.length === 0) return room.hint;
+  if (game.preview('E').ok) {
+    var p = game.world.pos[game.past.length], k = L.kind[p];
+    var what = k === 'lever' ? 'throw the lever' : (game.world.hold[game.past.length] ? (k === 'socket' ? 'set the orb in the socket' : 'put the orb down') : 'pick up the orb');
+    return '<kbd>E</kbd> or <b>Use</b> to ' + what + '.';
+  }
+  return room.hint;
+}
+
+// ---------- acting ----------
+var draining = false, typed = [];                         // keys pressed while the sheet is feeding, played once it is done
+function act(a, fromUser) {
+  if (fromUser && replaying) { replaying = null; say('Your turn now.', 1600); }
+  if (!game || game.won) return;
+  if (busy > now || (fromUser && typed.length && !draining)) { if (fromUser && typed.length < 12) typed.push(a); return; }
+  if (scrub >= 0) endScrub();
+  var me = game.past.length, prev = game.world;
+  var r = game.act(a);
+  if (!r.ok) {
+    if (r.why === 'hour') return;
+    if (r.why === 'won') return;
+    var s = vis.selves[me];
+    if (r.why === 'paradox') {
+      sfx.paradox();
+      for (var i = 0; i < r.who.length; i++) flash.push({ who: r.who[i], t0: now });
+      var hours = r.who.map(function (x) { return x + 1; });
+      say('That would change what hour ' + hours.join(' and ') + ' did. The past stays put.', 6000, true);
+      if (SS.DIRS[a] && s) s.bump = { t0: now, v: screenVec(a) };
+      var to0 = SS.DIRS[a] ? SS.nb(L, prev.pos[me], a) : prev.pos[me];
+      marks.push({ p: to0, t0: now });
+      // and where each echo it would break wanted to be
+      r.who.forEach(function (x) { var o = game.past[x].outs[game.acts.length], q = +o.split(':')[1]; if (q >= 0) marks.push({ p: q, t0: now, echo: true }); });
+    } else if (r.why === 'blocked') {
+      sfx.bump();
+      if (s && SS.DIRS[a]) { s.bump = { t0: now, v: screenVec(a) }; var tb = SS.nb(L, prev.pos[me], a); if (tb >= 0 && walk(L.kind[tb])) marks.push({ p: tb, t0: now }); }
+      var bev = r.r.ev.filter(function (e) { return e.type === 'bump' && e.who === me; })[0];
+      if (bev && bev.why === 'self') say('An older you has the right of way.', 6000, true);
+      else if (bev && bev.why === 'crate') say('The crate will not go that way.', 6000, true);
+      else if (SS.DIRS[a]) {
+        var to = SS.nb(L, prev.pos[me], a), k = to >= 0 ? L.kind[to] : '';
+        if (k === 'shutter') say('Shut. Something has to power its channel.', 6000, true);
+        else if (k === 'iris') say('The iris is closed while its channel is powered.', 6000, true);
+      }
+    } else if (r.why === 'nothing') {
+      sfx.bump(); say('Nothing here to use.', 1200);
+    }
+    return;
+  }
+  afterTurn(r.r, prev);
+}
+function afterTurn(r, prev) {
+  var me = game.past.length, w = game.world, movers = [];
+  for (var i = 0; i < w.pos.length; i++) if (w.pos[i] !== prev.pos[i]) movers.push(i);
+  syncVis(false, r.ev);
+  for (i = 0; i < r.ev.length; i++) {
+    var e = r.ev[i];
+    if (e.type === 'pick' || e.type === 'take') orbFlights.push({ who: e.who, tile: e.at, up: true, t0: now, dur: rm() ? 1 : 200 });
+    if (e.type === 'drop' || e.type === 'place') orbFlights.push({ who: e.who, tile: e.at, up: false, t0: now, dur: rm() ? 1 : 200 });
+  }
+  // sounds: the step chord, then whatever the step set going
+  if (movers.length) sfx.step(movers, me); else sfx.wait();
+  var kinds = {}; r.ev.forEach(function (e) { kinds[e.type] = 1; });
+  if (kinds.pick || kinds.take) sfx.pick();
+  if (kinds.place || kinds.drop) sfx.place();
+  if (kinds['throw']) sfx.lever();
+  if (kinds.push) sfx.push();
+  var on0 = SS.power(L, prev).on, on1 = SS.power(L, w).on, opened = false, closed = false;
+  for (var p = 0; p < L.doors.length; p++) {
+    var d = L.doors[p], o0 = SS.isOpen(L, prev, d, on0), o1 = SS.isOpen(L, w, d, on1);
+    if (o1 && !o0) opened = true; if (o0 && !o1) closed = true;
+  }
+  ['a', 'b', 'c'].forEach(function (c) { if (!!on0[c] !== !!on1[c]) links.push({ ch: c, t0: now }); });
+  if (opened || closed) sfx.door(opened);
+  else if (L.plates.some(function (q) { return (prev.pos.indexOf(q) < 0 && prev.crates.indexOf(q) < 0) !== (w.pos.indexOf(q) < 0 && w.crates.indexOf(q) < 0); })) sfx.plate();
+  if (msg.warn || msg.until) say('', 0);
+  if (game.won) { win(); updateHud(); drawRuler(); return; }
+  if (game.acts.length >= L.H) {
+    busy = now + 1e9;
+    say('The hour is up.', 0);
+    later(rm() ? 200 : 420, function () { nextHour(); });
+  }
+  updateHud(); drawRuler(); renderCaption();
+}
+function nextHour() {
+  if (!game.endHour()) {
+    busy = 0;
+    say('This hour cannot close: standing still would change the past. Undo a few turns.', 3200, true);
+    sfx.paradox(); return;
+  }
+  startFeed();
+  var n = game.past.length + 1;
+  if (n === 2 && !shownHint.two) { shownHint.two = 1; say('That was you. Now there are <b>two</b> of you, and the blue one will do it all again.', 4200); }
+  else say('Hour ' + n + '. ' + (n - 1) + ' of you ' + (n - 1 === 1 ? 'goes' : 'go') + ' through it again.', 2400);
+}
+function startFeed() {
+  var snap = document.createElement('canvas'); snap.width = board.width; snap.height = board.height;
+  snap.getContext('2d').drawImage(board, 0, 0);
+  syncVis(true);
+  updateHud(); drawRuler();
+  if (rm()) { busy = 0; return; }
+  feed = { t0: now, dur: 820, snap: snap, x0: ox + bandX0 * S, x1: ox + bandX1 * S };
+  busy = now + 300;
+  sfx.feed();
+}
+function endHourByHand() {
+  if (game.won) return;
+  if (busy > now || (typed.length && !draining)) { if (typed.length < 12 && game.acts.length < L.H) typed.push('END'); return; }
+  if (replaying) { replaying = null; }
+  if (scrub >= 0) endScrub();
+  nextHour();
+}
+function undo() {
+  if (busy > now && !feed) return;
+  if (replaying) replaying = null;
+  if (scrub >= 0) endScrub();
+  feed = null; busy = 0; queue = []; typed = [];
+  var r = game.undo();
+  if (!r) return;
+  vis.winAt = 0;
+  if (r === 'hour') { syncVis(true); say('Back into hour ' + (game.past.length + 1) + '.', 1400); }
+  else syncVis(false);
+  sfx.wait();
+  updateHud(); drawRuler(); renderCaption();
+}
+function restart() {
+  if (replaying) replaying = null;
+  game.restart(); feed = null; busy = 0; queue = []; typed = []; vis.winAt = 0;
+  syncVis(true); updateHud(); drawRuler(); say(room.hint, 0);
+}
+function win() {
+  busy = now + 1e9;
+  vis.winAt = now + 140;
+  var hours = game.loops(), turns = game.turns();
+  later(140, function () { sfx.win(hours); });
+  var b = save.best[room.name], better = !b || hours < b.h || (hours === b.h && turns < b.t);
+  if (better && !replaying) { save.best[room.name] = { h: hours, t: turns }; persist(); }
+  later(rm() ? 300 : 1250, function () { showWin(hours, turns, better && !!b); });
+}
+function showWin(hours, turns, improved) {
+  var atPar = hours <= room.par;
+  $('winHead').textContent = atPar ? 'Out, at par.' : 'Out.';
+  $('winLine').innerHTML = atPar ? 'You needed <b>' + hours + '</b> hour' + (hours > 1 ? 's' : '') + ', the fewest this room allows.'
+    : 'You needed <b>' + hours + '</b> hours. It can be done in <b>' + room.par + '</b>.';
+  $('wHours').textContent = hours; $('wPar').textContent = room.par; $('wTurns').textContent = turns;
+  $('winStamp').style.display = atPar ? '' : 'none';
+  $('wNext').textContent = ri < ROOMS.length - 1 ? 'Next room' : 'All rooms';
+  $('wShare').textContent = 'Copy a link that plays this solution';
+  open('win');
+  $('wNext').focus({ preventScroll: true });
+}
+
+// ---------- looking ahead ----------
+function scrubTo(x) {
+  var r = ruler.getBoundingClientRect();
+  var t = Math.round((x - r.left - rulerGeom.x0) / rulerGeom.cw);
+  t = Math.max(game.acts.length, Math.min(L.H, t));
+  if (t !== scrub) { scrub = t; renderCaption(); drawRuler(); }
+}
+function endScrub() { scrub = -1; syncVis(false); drawRuler(); renderCaption(); }
+ruler.addEventListener('pointerdown', function (e) {
+  if (game.won) return;
+  ruler.setPointerCapture(e.pointerId); scrubTo(e.clientX);
+  var mv = function (ev) { scrubTo(ev.clientX); };
+  var up = function () { ruler.removeEventListener('pointermove', mv); ruler.removeEventListener('pointerup', up); ruler.removeEventListener('pointercancel', up); endScrub(); };
+  ruler.addEventListener('pointermove', mv); ruler.addEventListener('pointerup', up); ruler.addEventListener('pointercancel', up);
+});
+
+// ---------- input ----------
+var KEYMAP = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R' };
+var openSheet = null;
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  if (openSheet) {
+    if (k === 'Escape') { if (openSheet === 'win') return; close(); e.preventDefault(); }
+    else if (openSheet === 'title' && (k === 'Enter' || k === ' ' || KEYMAP[k])) { beginFromTitle(); e.preventDefault(); }
+    return;
+  }
+  if (KEYMAP[k]) { e.preventDefault(); act(KEYMAP[k], true); hitPad(null); return; }
+  if (k === ' ' || k === '.') { e.preventDefault(); act('W', true); hitPad('pWait'); return; }
+  if (k === 'e' || k === 'Enter') { e.preventDefault(); act('E', true); hitPad('pUse'); return; }
+  if (k === 'z' || k === 'Backspace') { e.preventDefault(); undo(); hitPad('pUndo'); return; }
+  if (k === 'r' && e.shiftKey) { e.preventDefault(); restart(); return; }
+  if (k === 'r') { e.preventDefault(); endHourByHand(); hitPad('pEnd'); return; }
+  if (k === 'Tab') { e.preventDefault(); routes = true; return; }
+  if (k === 'Escape') { showRooms(); return; }
+  if (k === 'h' || k === '?') { open('help'); return; }
+  if (k === 'm') { toggleSound(); return; }
+});
+document.addEventListener('keyup', function (e) { if (e.key === 'Tab') routes = false; });
+window.addEventListener('blur', function () { routes = false; });
+function hitPad(id) {
+  if (!id) return; var el = $(id); el.classList.add('hit');
+  later(110, function () { el.classList.remove('hit'); });
+}
+$('pUndo').addEventListener('click', undo);
+$('pWait').addEventListener('click', function () { act('W', true); });
+$('pUse').addEventListener('click', function () { act('E', true); });
+$('pEnd').addEventListener('click', endHourByHand);
+$('bRestart').addEventListener('click', restart);
+$('bRooms').addEventListener('click', showRooms);
+$('bHelp').addEventListener('click', function () { open('help'); });
+$('bSound').addEventListener('click', toggleSound);
+function toggleSound() { save.snd = save.snd ? 0 : 1; persist(); $('bSound').classList.toggle('off', !save.snd); if (save.snd) sfx.wait(); }
+$('bSound').classList.toggle('off', !save.snd);
+
+// swipe anywhere on the room, or tap a tile next to you
+var touch = null;
+var stage = $('stage');
+stage.addEventListener('pointerdown', function (e) {
+  touch = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false };
+  audio();
+});
+stage.addEventListener('pointermove', function (e) {
+  if (e.pointerType === 'mouse') { var rc = board.getBoundingClientRect(), hx = Math.floor((e.clientX - rc.left - ox) / S), hy = Math.floor((e.clientY - rc.top - oy) / S); hoverP = fromScreen(hx, hy); if (hoverP >= 0 && !L.ch[hoverP]) hoverP = -1; }
+  if (!touch || touch.id !== e.pointerId || touch.done) return;
+  var dx = e.clientX - touch.x, dy = e.clientY - touch.y, th = Math.max(22, S * 0.35);
+  if (Math.abs(dx) > th || Math.abs(dy) > th) {
+    var d = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U');
+    act(roomDir(d), true); touch.used = true;
+    if (!save.swiped) { save.swiped = 1; persist(); }
+    // keep swiping: each further stretch of the same drag is another step
+    touch.x = e.clientX; touch.y = e.clientY;
+  }
+});
+stage.addEventListener('pointerup', function (e) {
+  if (!touch || touch.id !== e.pointerId) return;
+  var dx = e.clientX - touch.x, dy = e.clientY - touch.y, moved = Math.abs(dx) + Math.abs(dy);
+  var wasTap = moved < 10 && !touch.used;
+  touch = null;
+  if (!wasTap || game.won) return;
+  var r = board.getBoundingClientRect(), sx = Math.floor((e.clientX - r.left - ox) / S), sy = Math.floor((e.clientY - r.top - oy) / S);
+  var p = fromScreen(sx, sy), me = game.world.pos[game.past.length];
+  if (p < 0) return;
+  if (p === me) { if (game.preview('E').ok) act('E', true); else act('W', true); return; }
+  var a = toScreen(me), b = [sx, sy], ddx = b[0] - a[0], ddy = b[1] - a[1];
+  if (Math.abs(ddx) + Math.abs(ddy) === 1) act(roomDir(ddx ? (ddx > 0 ? 'R' : 'L') : (ddy > 0 ? 'D' : 'U')), true);
+});
+stage.addEventListener('pointercancel', function () { touch = null; });
+
+// ---------- sheets ----------
+function open(id) {
+  if (openSheet) $(openSheet).classList.remove('show');
+  openSheet = id; $(id).classList.add('show');
+  if (id === 'help') buildLegend();
+}
+function close() {
+  if (!openSheet) return;
+  $(openSheet).classList.remove('show'); openSheet = null;
+}
+function beginFromTitle() { save.seen = 1; persist(); close(); audio(); }
+$('tBegin').addEventListener('click', beginFromTitle);
+$('hClose').addEventListener('click', close);
+$('rClose').addEventListener('click', close);
+document.querySelectorAll('.veil').forEach(function (v) {
+  v.addEventListener('pointerdown', function (e) { if (e.target === v && v.id !== 'win' && v.id !== 'title') close(); });
+});
+$('wAgain').addEventListener('click', function () { close(); restart(); });
+$('wNext').addEventListener('click', function () {
+  close();
+  if (ri < ROOMS.length - 1) { setRoom(ri + 1); location.hash = ''; } else showRooms();
+});
+$('wShare').addEventListener('click', function () {
+  var url = location.origin + location.pathname + '#room=' + (ri + 1) + '&play=' + game.code();
+  var done = function () { $('wShare').textContent = 'Link copied'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+  else window.prompt('Copy this link:', url);
+});
+
+function showRooms() {
+  var host = $('chapters'), html = '', chap = '';
+  var solved = solvedCount(), par = 0;
+  for (var i = 0; i < ROOMS.length; i++) { var b = save.best[ROOMS[i].name]; if (b && b.h <= ROOMS[i].par) par++; }
+  $('rProg').innerHTML = '<b>' + solved + '</b> of ' + ROOMS.length + ' solved<br><b>' + par + '</b> in par hours';
+  for (i = 0; i < ROOMS.length; i++) {
+    var R = ROOMS[i];
+    if (R.chapter !== chap) { if (chap) html += '</div></div>'; chap = R.chapter; html += '<div class="chapter"><h3>' + chap + '</h3><div class="grid">'; }
+    var bb = save.best[R.name], lock = !isOpen(i);
+    var best = bb ? (bb.h <= R.par ? 'At par · ' + bb.h + 'h' : bb.h + 'h · par ' + R.par) : (lock ? 'Locked' : 'Par ' + R.par);
+    html += '<button class="rc' + (lock ? ' lock' : '') + (bb ? ' done' : '') + (i === ri ? ' cur' : '') + '" data-i="' + i + '"' + (lock ? ' disabled' : '') + '>' +
+      '<canvas data-m="' + i + '"></canvas>' + (bb && bb.h <= R.par ? '<span class="rstamp">Par</span>' : bb ? '<span class="rstamp out">Out</span>' : '') +
+      '<div class="rn"><b>' + (i < 9 ? '0' : '') + (i + 1) + '</b><span>' + R.name + '</span></div>' +
+      '<div class="best' + (bb && bb.h <= R.par ? ' par' : '') + '">' + best + '</div></button>';
+  }
+  html += '</div></div>';
+  host.innerHTML = html;
+  open('rooms');
+  host.querySelectorAll('canvas[data-m]').forEach(function (cv) { drawMini(cv, ROOMS[+cv.getAttribute('data-m')]); });
+  host.querySelectorAll('.rc').forEach(function (b) {
+    b.addEventListener('click', function () { close(); setRoom(+b.getAttribute('data-i')); location.hash = ''; });
+  });
+  var cur = host.querySelector('.rc.cur'); if (cur) cur.focus({ preventScroll: false });
+}
+function drawMini(cv, R) {
+  var r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
+  var g = cv.getContext('2d'), ML = SS.parse(R);
+  var bx0 = 1e9, by0 = 1e9, bx1 = -1, by1 = -1;
+  for (var q = 0; q < ML.w * ML.h; q++) if (walk(ML.kind[q])) { bx0 = Math.min(bx0, q % ML.w); bx1 = Math.max(bx1, q % ML.w); by0 = Math.min(by0, (q / ML.w) | 0); by1 = Math.max(by1, (q / ML.w) | 0); }
+  var s = Math.min(r.width / (bx1 - bx0 + 1.9), r.height / (by1 - by0 + 1.9));
+  var x0 = (r.width - (bx1 - bx0 + 1) * s) / 2 - bx0 * s, y0 = (r.height - (by1 - by0 + 1) * s) / 2 - by0 * s, v = { rot: 0, SW: ML.w, SH: ML.h };
+  g.setTransform(d, 0, 0, d, 0, 0);
+  var keepL = L; L = ML;
+  drawRoomBase(g, ML, v, s, x0, y0, false);
+  var w = SS.initWorld(ML, 1), on = SS.power(ML, w).on;
+  for (var p = 0; p < ML.w * ML.h; p++) {
+    var k = ML.kind[p], X = x0 + (p % ML.w + 0.5) * s, Y = y0 + (((p / ML.w) | 0) + 0.5) * s;
+    if (k === 'plate') drawPlate(g, X, Y, s, ML.ch[p], 0);
+    else if (k === 'socket') drawSocket(g, X, Y, s, ML.ch[p], w.sock.indexOf(p) >= 0 ? 1 : 0);
+    else if (k === 'lever') drawLever(g, X, Y, s, ML.ch[p], 0);
+    else if (k === 'shutter' || k === 'iris') {
+      var horiz = walk(ML.kind[p - 1]) || walk(ML.kind[p + 1]);
+      if (k === 'shutter') drawShutter(g, X, Y, s, ML.ch[p], SS.isOpen(ML, w, p, on) ? 1 : 0, horiz, ML.need[ML.ch[p]] || 1);
+      else drawIris(g, X, Y, s, ML.ch[p], SS.isOpen(ML, w, p, on) ? 1 : 0, ML.need[ML.ch[p]] || 1);
+    }
+  }
+  w.orbs.concat(w.sock).forEach(function (q) { drawOrb(g, x0 + (q % ML.w + 0.5) * s, y0 + (((q / ML.w) | 0) + 0.5) * s, s * 0.15); });
+  w.crates.forEach(function (q) { drawCrate(g, x0 + (q % ML.w + 0.5) * s, y0 + (((q / ML.w) | 0) + 0.5) * s, s); });
+  L = keepL;
+}
+var legendBuilt = false;
+function buildLegend() {
+  if (legendBuilt) return; legendBuilt = true;
+  var items = [
+    ['you', 'You, this hour. <b>Echoes</b> are you in earlier hours, numbered by hour; the small arrow shows their next step.'],
+    ['gate', 'Where every hour begins. Any number of you can stand here.'],
+    ['exit', 'The way out. Reach it and the room is done.'],
+    ['plate', 'A plate powers its channel while anyone, or a crate, stands on it.'],
+    ['shutter', 'A shutter is open while its channel is powered. A number says how many it needs.'],
+    ['iris', 'An iris is the opposite: open until its channel is powered.'],
+    ['crate', 'Walk into a crate to push it. It holds plates down.'],
+    ['orb', '<b>Use</b> to pick up an orb and set it in a socket of the same colour, which powers it.'],
+    ['lever', '<b>Use</b> to throw a lever. It stays thrown for the rest of the hour.']
+  ];
+  var host = $('legend'), html = '';
+  items.forEach(function (it, i) { html += '<canvas data-l="' + it[0] + '"></canvas><div>' + it[1] + '</div>'; });
+  host.innerHTML = html;
+  host.querySelectorAll('canvas').forEach(function (cv) {
+    var d = Math.min(2, window.devicePixelRatio || 1); cv.width = 44 * d; cv.height = 44 * d;
+    var g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
+    g.fillStyle = C.floor; rrect(g, 1, 1, 42, 42, 6); g.fill();
+    var k = cv.getAttribute('data-l'), s = 40, X = 22, Y = 22;
+    if (k === 'you') { drawSelf(g, 15, 25, 30, C.pink, '', 1, 1); drawSelf(g, 30, 25, 30, C.blue, '1', 1, 1); }
+    else if (k === 'gate') drawGate(g, 2, 2, s);
+    else if (k === 'exit') drawExit(g, 2, 2, s);
+    else if (k === 'plate') drawPlate(g, X, Y, s, 'a', 0.6);
+    else if (k === 'shutter') drawShutter(g, X, Y, s, 'a', 0, true, 1);
+    else if (k === 'iris') drawIris(g, X, Y, s, 'b', 0.25, 1);
+    else if (k === 'crate') drawCrate(g, X, Y, s);
+    else if (k === 'orb') { drawSocket(g, X, Y, s, 'a', 0); drawOrb(g, X, Y, s * 0.15); }
+    else if (k === 'lever') drawLever(g, X, Y, s, 'b', 0);
+  });
+}
+
+// ---------- shared solutions ----------
+function readHash() {
+  var h = location.hash.replace(/^#/, ''), o = {};
+  h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) o[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  return o;
+}
+function playCode(code) {
+  replaying = { code: code.replace(/[^UDLRWE\/]/g, ''), i: 0 };
+  say('A solution someone sent you. Press any key or tap to take over.', 0);
+  stepReplay();
+}
+function stepReplay() {
+  if (!replaying) return;
+  if (busy > now) { later(120, stepReplay); return; }
+  var c = replaying.code[replaying.i++];
+  if (c === undefined) { replaying = null; return; }
+  if (c === '/') { if (game.acts.length < L.H) nextHour(); later(900, stepReplay); return; }
+  act(c, false);
+  if (game.won) return;
+  later(rm() ? 160 : 260, stepReplay);
+}
+
+// ---------- loop ----------
+function frame(t) {
+  now = t;
+  for (var i = 0; i < queue.length; i++) if (queue[i].at <= now) { var f = queue[i].fn; queue.splice(i, 1); i--; f(); }
+  if (busy > now + 1e8 && !game.won && !queue.length) busy = 0;
+  if (busy <= now && typed.length && !game.won) { var a = typed.shift(); draining = true; if (a === 'END') endHourByHand(); else act(a, true); draining = false; }
+  draw();
+  if (msg.until && now > msg.until) renderCaption();
+  last = t;
+  requestAnimationFrame(frame);
+}
+window.addEventListener('resize', function () { layout(); syncVis(true); drawRuler(); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { statics = null; legendBuilt = false; drawRuler(); });
+
+// ---------- start ----------
+var hs = readHash(), start = save.last || 0;
+// links from the old page (?r=N) still open their room; their plans were for rooms that were rebuilt
+try { var qs = new URLSearchParams(location.search), qr = qs.get('r') || qs.get('room'); if (qr && !hs.room) hs.room = qr; } catch (e) {}
+if (hs.room && +hs.room >= 1 && +hs.room <= ROOMS.length) start = +hs.room - 1;
+setRoom(start, { quiet: false });
+drawRuler();
+if (hs.play) { later(500, function () { playCode(hs.play); }); }
+else if (!save.seen) open('title');
+requestAnimationFrame(function (t) { now = last = t; frame(t); });
+window.__selfsame = { refresh: function () { syncVis(true); updateHud(); drawRuler(); renderCaption(); }, get game() { return game; }, setRoom: setRoom, act: act, endHour: endHourByHand, undo: undo, get vis() { return vis; },
+  showRooms: showRooms, get now() { return now; } };
+})();
+</script>
+</body>
+</html>
