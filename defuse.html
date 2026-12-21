@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defuse Relay</title>
+<style>
+/* Workshop teal for the room, hazard-yellow steel for the bomb, blueprint blue for the manual. */
+:root{
+  --bg:#0d2128;--bg2:#143039;--line:#2b4d59;--text:#e9f1ee;--mut:#8fb0b5;
+  --hazard:#f0b429;--red:#e2483d;--green:#46d19b;--blue:#5aa9ff;
+  --case:#d9a21b;--case2:#8a6410;--plate:#23282c;--plate2:#343b41;
+  --bp:#123a63;--bp2:#0d2d4e;--bpl:#7fb3e6;--bpt:#e8f3ff;
+  --c-red:#e2483d;--c-blue:#3b82f6;--c-yellow:#eab308;--c-black:#0c0c0c;--c-white:#f3f1ea;--c-green:#22b45e;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:15px/1.5 "Trebuchet MS","Gill Sans",Verdana,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:1px solid transparent;border-radius:6px;padding:8px 14px;background:var(--hazard);color:#1c1606;font-weight:700}
+button:hover{filter:brightness(1.1)}
+button:disabled{opacity:.4;cursor:default;filter:none}
+button.ghost{background:var(--bg2);color:var(--text);border-color:var(--line);font-weight:500}
+button.small{padding:4px 10px;font-size:13px}
+:focus-visible{outline:2px solid var(--hazard);outline-offset:2px}
+input[type=text],select,textarea{background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:8px 10px;width:100%}
+textarea{resize:vertical;font:12px/1.3 Consolas,"Courier New",monospace}
+h1,h2,h3{font-family:"Arial Black",Impact,sans-serif;margin:0;letter-spacing:.01em}
+h2{font-size:22px;margin-bottom:8px}
+h3{font-size:15px;margin-bottom:6px;color:var(--hazard)}
+p{margin:4px 0}
+.mut{color:var(--mut)}
+.err{color:var(--red);min-height:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.brand{font:900 22px "Arial Black",Impact,sans-serif;display:flex;align-items:center;gap:10px}
+.brand svg{width:34px;height:34px}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--bg2);border:1px solid var(--hazard);padding:9px 16px;border-radius:8px;z-index:60}
+
+/* ---- lobby ---- */
+.seats{display:grid;gap:10px}
+.seat{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-left:5px solid var(--rc);border-radius:8px;padding:10px}
+.seat .ic{width:54px;height:54px}
+.seat b{font-size:17px}
+.seat .who{font-size:13px;color:var(--mut)}
+.seat.mine{box-shadow:0 0 0 2px var(--rc)}
+.invite{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px}
+.invite .st{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+.invite .st b{color:var(--green)}
+.invite .err:empty{display:none}
+ol.steps{margin:0 0 8px;padding-left:20px;color:var(--mut);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:12px;padding:1px 10px;font-size:13px;background:var(--bg)}
+
+/* ---- game frame ---- */
+.hud{display:flex;align-items:center;gap:20px;flex-wrap:wrap;background:#0a161b;border:1px solid #000;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.lcd{font:700 44px/1 Consolas,"Courier New",monospace;color:#ff5a3c;background:#150707;border:2px solid #000;border-radius:5px;padding:4px 14px;text-shadow:0 0 9px #ff3b1f99;letter-spacing:.06em;min-width:140px;text-align:center}
+.lcd.low{animation:blink 1s steps(2,start) infinite}
+@keyframes blink{50%{opacity:.35}}
+.bulbs{display:flex;gap:7px}
+.bulbs i{width:26px;height:26px;border-radius:50%;background:#2a1111;border:2px solid #000;box-shadow:inset 0 2px 3px #000a}
+.bulbs i.on{background:var(--red);box-shadow:0 0 12px var(--red),inset 0 2px 3px #fff5}
+.stat{font-size:13px;color:var(--mut)}
+.stat b{display:block;font:700 22px Consolas,monospace;color:var(--text);line-height:1.1}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}
+.stage.relay{grid-template-columns:1fr}
+@media(max-width:940px){.stage{grid-template-columns:1fr}}
+.brief{border-color:var(--hazard)}
+.brief h2{color:var(--hazard)}
+.over{text-align:center;border-color:var(--hazard)}
+.over h2{font-size:34px}
+
+/* ---- chat ---- */
+.chats{display:grid;gap:12px}
+.stage.relay .chats{grid-template-columns:1fr 1fr}
+@media(max-width:760px){.stage.relay .chats{grid-template-columns:1fr}}
+.chat{background:var(--bg2);border:1px solid var(--line);border-top:5px solid var(--rc);border-radius:10px;display:flex;flex-direction:column;height:360px}
+.stage.relay .chat{height:480px}
+.chat header{padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;gap:8px}
+.chat header span{font-weight:400;color:var(--mut);font-size:13px}
+.log{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:88%;padding:6px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);align-self:flex-start;word-wrap:break-word;overflow-wrap:anywhere}
+.msg.mine{align-self:flex-end;background:color-mix(in srgb,var(--rc) 28%,var(--bg));border-color:var(--rc)}
+.msg small{display:block;color:var(--mut);font-size:11px}
+.msg .pass{display:block;margin:6px 0 0;padding:2px 10px;font-size:12px}
+.sys{align-self:center;color:var(--mut);font-size:13px;text-align:center}
+.sys.bad{color:var(--red);font-weight:700}
+.chat form{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}
+.chat form button{flex:none}
+.notes{margin-top:12px}
+.notes textarea{height:90px;font:13px/1.4 "Trebuchet MS",sans-serif}
+
+/* ---- the bomb ---- */
+.bomb{background:linear-gradient(165deg,var(--case),var(--case2));border:3px solid #000;border-radius:14px;padding:12px;position:relative;box-shadow:0 10px 0 #0006,inset 0 0 0 3px #fff3}
+.bomb::before,.bomb::after{content:"";position:absolute;inset:auto;left:10px;right:10px;height:10px;background:repeating-linear-gradient(135deg,#000 0 12px,transparent 12px 24px);opacity:.75;border-radius:3px}
+.bomb::before{top:-2px}.bomb::after{bottom:-2px}
+.tnt{display:block;width:100%;height:auto;margin:6px 0 4px}
+.deck{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--plate);border:2px solid #000;border-radius:8px;padding:8px 12px;margin-bottom:10px}
+.deck .lcd{font-size:38px}
+.face{background:var(--plate);border:2px solid #000;border-radius:8px;padding:10px;box-shadow:inset 0 0 0 3px #ffffff0d}
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mod{background:var(--plate2);border:1px solid #000;border-radius:6px;padding:10px;position:relative;box-shadow:inset 0 1px 0 #ffffff1a}
+.mod::before,.mod::after{content:"";position:absolute;top:6px;width:7px;height:7px;border-radius:50%;background:#8b949b;box-shadow:inset 0 1px 1px #fff8,0 1px 0 #000}
+.mod::before{left:6px}.mod::after{right:6px}
+.mod h4{margin:0 0 8px;text-align:center;font:700 13px "Arial Black",Arial,sans-serif;color:#cfd6da;letter-spacing:.04em}
+.mod.done{opacity:.7}
+.mod .led{position:absolute;right:20px;top:5px;width:12px;height:12px;border-radius:50%;background:#401010;border:1px solid #000}
+.mod.done .led{background:var(--green);box-shadow:0 0 8px var(--green)}
+.mod.shake{animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media(prefers-reduced-motion:reduce){.mod.shake,.lcd.low{animation:none}}
+.ro button{pointer-events:none}
+[class*="c-"]{--c:#888}
+.c-red{--c:var(--c-red)}.c-blue{--c:var(--c-blue)}.c-yellow{--c:var(--c-yellow)}.c-black{--c:var(--c-black)}.c-white{--c:var(--c-white)}.c-green{--c:var(--c-green)}
+.wire{display:flex;align-items:center;gap:0;background:none;border:0;padding:5px 0;width:100%;color:#aaa;font-weight:400}
+.wire .t{width:12px;height:12px;border-radius:50%;background:#9aa3aa;border:1px solid #000;flex:none}
+.wire i{flex:1;height:10px;background:var(--c);box-shadow:0 0 0 1px #000a,inset 0 2px 0 #fff3}
+.wire.c-black i{box-shadow:0 0 0 1px #888,inset 0 2px 0 #fff2}
+.wire.cut i{background:linear-gradient(90deg,var(--c) 0 30%,transparent 30% 70%,var(--c) 70%);box-shadow:none;opacity:.55}
+.bstrip{height:10px;border-radius:5px;background:#15191c;margin-bottom:8px}
+.bstrip[class*="c-"]{background:var(--c);box-shadow:0 0 12px var(--c)}
+.bigbtn{display:block;margin:4px auto;width:124px;height:124px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 42%),var(--c);border:5px solid #000;color:#111;font:900 14px "Arial Black",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+.bigbtn.c-blue,.bigbtn.c-red{color:#fff}
+.bigbtn:active{transform:scale(.97)}
+.symgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.sym{height:54px;font-size:28px;background:#ddd3b2;color:#1d1a10;border:2px solid #000;font-weight:400;padding:0}
+.sym.done{background:var(--green);color:#06210f}
+.lamps,.leds{display:flex;gap:10px;justify-content:center;margin-bottom:10px}
+.lamp{width:26px;height:26px;border-radius:50%;background:var(--c);border:2px solid #000;box-shadow:0 0 10px var(--c)}
+.lamp.used{opacity:.25;box-shadow:none}
+.rbtns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.rb{height:44px;background:var(--c);border:2px solid #000;color:#111}
+.rb.c-blue{color:#fff}
+.mdisp{font:700 44px Consolas,monospace;text-align:center;color:#ff5a3c;background:#150707;border-radius:4px;margin-bottom:6px}
+.mstage{text-align:center;font-size:12px;color:#aaa;margin-bottom:6px}
+.mbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mb{font:700 22px Consolas,monospace;background:#ddd3b2;color:#1d1a10;border:2px solid #000;padding:6px 0}
+.sws{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:8px}
+.sw{padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#15191c;border:2px solid #000;color:#ddd;font-size:18px;font-weight:400}
+.sw span{font:11px Consolas,monospace;color:#999}
+.sw.up{background:#3b4a2a}
+.conf{display:block;width:100%}
+.flipbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.flipbar button{background:#0006;color:#fff;border-color:#000}
+/* back of the bomb */
+.back{display:grid;gap:12px;grid-template-columns:1fr 1fr;align-items:center}
+@media(max-width:600px){.back{grid-template-columns:1fr}}
+.sticker{background:#e7dfc2;color:#1d1a10;border-radius:4px;padding:10px 14px;font:700 14px Consolas,monospace;box-shadow:0 2px 0 #000a}
+.sticker b{display:block;font-size:32px;letter-spacing:.14em}
+.cells{display:flex;gap:8px;flex-wrap:wrap}
+.cell{width:46px;height:78px;border-radius:7px;background:linear-gradient(90deg,#3a3f44,#707880 40%,#3a3f44);border:2px solid #000;position:relative;display:grid;place-items:end center;padding-bottom:6px;color:#111;font:700 11px Arial,sans-serif}
+.cell::before{content:"";position:absolute;top:-7px;left:14px;width:14px;height:6px;background:#9aa3aa;border:1px solid #000;border-radius:2px}
+.cell.empty{background:#15191c;opacity:.5}
+.cell.empty::before{display:none}
+
+/* ---- the manual (blueprint) ---- */
+.bp{background-color:var(--bp);background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:22px 22px;color:var(--bpt);border:3px solid var(--bpl);border-radius:6px;padding:16px 20px;font:15px/1.55 "Courier New",monospace}
+.bp h3{color:var(--bpt);font:700 22px "Arial Black",Arial,sans-serif;border-bottom:2px dashed var(--bpl);padding-bottom:4px;margin-bottom:8px}
+.bp h4{margin:14px 0 4px;color:#bfe0ff;font-size:15px}
+.bp ol,.bp ul{margin:4px 0;padding-left:22px}
+.bp li{margin:3px 0}
+.bp table{border-collapse:collapse;width:100%;font-size:14px}
+.bp td,.bp th{border:1px solid #7fb3e655;padding:3px 7px;text-align:left}
+.bp .cw::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);border:1px solid #fff;margin-right:5px;vertical-align:-1px}
+.bp .cols5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.bp .col{border:1px solid var(--bpl);padding:4px;text-align:center}
+.bp .col b{display:block;font-size:12px;border-bottom:1px solid var(--bpl);margin-bottom:3px}
+.bp .col span{display:block;font:22px/1.5 "Segoe UI Symbol","Noto Sans Symbols",sans-serif}
+@media(max-width:600px){.bp .cols5{grid-template-columns:repeat(3,1fr)}}
+.mtabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.mtabs button{background:var(--bp2);color:var(--bpt);border:1px solid var(--bpl);font-weight:500;padding:6px 10px}
+.mtabs button.on{background:var(--bpl);color:#06223d;font-weight:700}
+
+/* ---- pop-ups ---- */
+#pop{position:fixed;inset:0;background:#000a;z-index:50;display:grid;place-items:center;padding:14px}
+.pwin{background:#f2f2f2;color:#222;width:min(420px,100%);border-radius:6px;box-shadow:0 14px 40px #000;overflow:hidden;font-family:Arial,sans-serif}
+.pbar{background:linear-gradient(90deg,#1c5fd1,#4b8df0);color:#fff;padding:6px 10px;font-weight:700;font-size:13px;display:flex;justify-content:space-between}
+.pbody{padding:14px}
+.pbody button{margin:4px 3px}
+.pbody .big{font:900 24px "Arial Black",Arial,sans-serif;color:#c0171b;text-align:center;margin:6px 0}
+.pbody .small{font-size:12px;color:#666;text-align:center}
+.ad-btn{background:#2ab34c;color:#fff;border:2px solid #178a34;font-size:16px;width:100%}
+.ad-btn.skip{background:#ddd;color:#333;border-color:#999;font-size:12px;width:auto;float:right}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:8px 0}
+.tile{background:#fff;border:3px solid #ccc;padding:4px;border-radius:2px;aspect-ratio:1;display:grid;place-items:center}
+.tile.on{border-color:#1c5fd1;background:#dbe8ff}
+.tile svg{width:70%;height:70%}
+.cap{font:900 34px "Courier New",monospace;text-align:center;background:#e4e4e4;border:1px solid #aaa;padding:10px;margin:8px 0;letter-spacing:6px;user-select:none}
+.cap span{display:inline-block}
+.pbody input{border:1px solid #999;background:#fff;color:#111;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="18" cy="24" r="13" fill="#23282c" stroke="#000" stroke-width="2"/><path d="M26 12 Q31 5 36 8" stroke="#d9a21b" stroke-width="3" fill="none"/><circle cx="37" cy="7" r="3" fill="#ff5a3c"/><circle cx="13" cy="20" r="3" fill="#fff5"/></svg>
+    Defuse Relay
+  </div>
+  <div class="row"><span class="mut" id="who"></span><button class="ghost small" id="leaveBtn" hidden>Leave</button></div>
+</header>
+<main>
+
+<!-- ============ MENU ============ -->
+<section id="menu" class="scr">
+  <div class="card" style="max-width:640px">
+    <h2>Defuse the bomb. Only by chat.</h2>
+    <p class="mut">The Defuser sees the bomb. The Handler has the manual. The Middleman sits between them and can talk to both, but sees neither. Play with 3, or with 2 (Handler and Defuser).</p>
+    <label class="f" for="mName">Your name</label>
+    <input type="text" id="mName" maxlength="16" placeholder="Enter your name">
+    <div class="row" style="margin-top:14px">
+      <button id="mHost">Host a room</button>
+      <button id="mJoin" class="ghost">Join a room</button>
+    </div>
+    <label class="row" style="margin-top:12px;gap:8px;cursor:pointer"><input type="checkbox" id="mNet"> <span class="mut">Allow play over the internet (uses a public STUN server; leave off on the same network)</span></label>
+    <div class="err" id="mErr"></div>
+  </div>
+</section>
+
+<!-- ============ JOIN ============ -->
+<section id="joinScr" class="scr" hidden>
+  <div class="card" style="max-width:640px">
+    <h2>Join a room</h2>
+    <label class="f" for="jIn">1. Paste the host's code</label>
+    <textarea id="jIn" rows="3"></textarea>
+    <div class="row" style="margin-top:8px"><button id="jMake">Create my reply</button><button id="jBack" class="ghost">Back</button></div>
+    <label class="f" for="jOut">2. Send this reply back to the host</label>
+    <textarea id="jOut" rows="3" readonly></textarea>
+    <div class="row" style="margin-top:8px"><button id="jCopy" class="ghost">Copy reply</button></div>
+    <p class="mut" id="jNote"></p>
+  </div>
+</section>
+
+<!-- ============ LOBBY ============ -->
+<section id="lobbyScr" class="scr" hidden>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <h2>Pick your seat</h2>
+        <div class="seats" id="seats"></div>
+        <div id="lErr" class="err" style="margin-top:8px"></div>
+        <div class="row" id="hostStart" hidden><button id="startBtn">Start the game</button></div>
+        <p class="mut" id="lWait" hidden>Waiting for the host to start.</p>
+      </div>
+      <div class="card hostonly" hidden>
+        <h3>Room settings</h3>
+        <div class="grid2" style="gap:0 14px">
+          <label class="f">Players<select id="sMode"><option value="3" selected>3 (Handler, Middleman, Defuser)</option><option value="2">2 (Handler, Defuser)</option></select></label>
+          <label class="f">Modules on the bomb<select id="sMods"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+          <label class="f">Time on the clock<select id="sTime"><option value="360">6 minutes</option><option value="480">8 minutes</option><option value="600" selected>10 minutes</option><option value="900">15 minutes</option></select></label>
+          <label class="f">Pop-up interruptions<select id="sPop"><option value="1" selected>On</option><option value="0">Off</option></select></label>
+        </div>
+        <p class="mut" id="popNote"></p>
+      </div>
+    </div>
+    <div>
+      <div class="card hostonly" hidden id="invCard">
+        <h3>Invite players</h3>
+        <ol class="steps">
+          <li>Press <b>+ Invite a player</b> and send that code to one friend.</li>
+          <li>They paste it under <b>Join a room</b> and send you a reply code.</li>
+          <li>Paste their reply into the same card and press <b>Connect</b>.</li>
+        </ol>
+        <button id="invAdd" class="ghost">+ Invite a player</button>
+        <div id="invites"></div>
+      </div>
+      <div class="card">
+        <h3>In the room</h3>
+        <div class="chips" id="people"></div>
+        <p class="mut" id="lHow" style="margin-top:10px"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="gameScr" class="scr" hidden>
+  <div id="over" class="card over" hidden><h2 id="overT"></h2><p id="overD" class="mut"></p><div class="row" style="justify-content:center;margin-top:10px" id="overBtns"></div></div>
+  <div id="brief" class="card brief" hidden></div>
+  <div class="hud" id="hud">
+    <div class="lcd tm" id="hudTime">0:00</div>
+    <div><div class="bulbs" id="hudBulbs"></div><div class="stat" id="hudNote"></div></div>
+    <div class="stat"><b id="hudSolved">0/0</b>modules defused</div>
+    <div class="stat"><b id="hudRole"></b>you are</div>
+  </div>
+  <div class="stage" id="stage">
+    <div id="mainCol">
+      <div id="bombBox" hidden></div>
+      <div id="manualBox" hidden></div>
+    </div>
+    <div>
+      <div class="chats">
+        <div class="chat" id="chatA"><header><b></b><span></span></header><div class="log"></div><form><input type="text" maxlength="160" autocomplete="off" placeholder="Type a message"><button>Send</button></form></div>
+        <div class="chat" id="chatB"><header><b></b><span></span></header><div class="log"></div><form><input type="text" maxlength="160" autocomplete="off" placeholder="Type a message"><button>Send</button></form></div>
+      </div>
+      <div class="notes"><h3>Your notes (only you see these)</h3><textarea id="notes" placeholder="Jot things down here"></textarea></div>
+    </div>
+  </div>
+</section>
+</main>
+<div id="pop" hidden></div>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+/*LOGIC_START*/
+/* =====================================================================
+   GAME LOGIC (no page, no network). The Room class is the referee: it runs
+   inside the host's browser, gets messages from players through onMsg(id,m)
+   and answers through send(id,m). Players only ever receive what their seat
+   is allowed to see.
+===================================================================== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sample=(a,k)=>shuffle(a.slice()).slice(0,k);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const timeDigits=s=>Math.floor(s/60)+String(s%60).padStart(2,"0");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const MAX_STRIKES=3,TAP_MS=800,MAX_TEXT=160;
+const WIRE_COLORS=["red","blue","yellow","black","white"];
+const BTN_COLORS=["red","blue","yellow","white"];
+const BTN_LABELS=["PRESS","HOLD","ABORT","DETONATE"];
+const SYMS=["Ω","Ж","Ψ","¶","Ξ","λ","Σ","Θ","Φ","★","☾","♠","♦","♣","☯","⚑","✦","♞","☂","¢"];
+const LAMP_COLORS=["red","blue","green","yellow"];
+const SW_LEDS=["red","green","blue"];
+const SWA=["up","down","upOdd","downOdd"];
+const MOD_NAMES={wires:"WIRES",button:"BIG BUTTON",symbols:"SYMBOL PAD",lamps:"LAMP SEQUENCE",memory:"MEMORY",switches:"SWITCH BANK"};
+const MOD_TYPES=Object.keys(MOD_NAMES);
+const ROLES={
+  handler:{name:"Handler",color:"#5aa9ff"},
+  middle:{name:"Middleman",color:"#46d19b"},
+  defuser:{name:"Defuser",color:"#f0b429"}
+};
+// Who may talk to whom. Nobody can skip a link in the chain.
+function peers(role,mode){
+  if(mode===2)return role==="handler"?["defuser"]:role==="defuser"?["handler"]:[];
+  return role==="handler"?["middle"]:role==="middle"?["handler","defuser"]:role==="defuser"?["middle"]:[];
+}
+const seatsFor=mode=>mode===2?["handler","defuser"]:["handler","middle","defuser"];
+
+/* ---------- bomb ---------- */
+function genBomb(){
+  const L="ABCDEFGHIJKLMNOPQRSTUVWXYZ";let serial="";
+  for(let i=0;i<3;i++)serial+=L[ri(0,25)];
+  for(let i=0;i<3;i++)serial+=ri(0,9);
+  return{serial,bat:ri(0,4),odd:+serial.slice(-1)%2===1,vowel:/[AEIOU]/.test(serial)};
+}
+/* wires */
+function genWireRules(){
+  const out={};
+  for(let n=3;n<=6;n++){
+    const used=new Set(),list=[];
+    while(list.length<3){
+      const k=pick(["none","many","one","last","odd"]),c=pick(WIRE_COLORS),key=k==="odd"?"odd":k+c;
+      if(used.has(key))continue;used.add(key);
+      const t=(k==="many"||k==="one")&&Math.random()<.5?{k:"color",c}:{k:"pos",p:pick(["first","second","third","last"])};
+      list.push({k,c,t});
+    }
+    out[n]={rules:list,def:{k:"pos",p:pick(["first","second","third","last"])}};
+  }
+  return out;
+}
+function wCondTrue(r,w,bomb){
+  const cnt=w.filter(x=>x===r.c).length;
+  switch(r.k){case"none":return cnt===0;case"many":return cnt>1;case"one":return cnt===1;case"last":return w[w.length-1]===r.c;case"odd":return bomb.odd}
+  return false;
+}
+function wTgtIdx(t,w){
+  if(t.k==="color")return w.lastIndexOf(t.c);
+  return t.p==="first"?0:t.p==="second"?1:t.p==="third"?2:w.length-1;
+}
+function wireSolve(R,w,bomb){
+  const T=R[w.length];
+  for(const r of T.rules)if(wCondTrue(r,w,bomb))return wTgtIdx(r.t,w);
+  return wTgtIdx(T.def,w);
+}
+function wCond(r){switch(r.k){case"none":return`there are no ${r.c} wires`;case"many":return`there is more than one ${r.c} wire`;case"one":return`there is exactly one ${r.c} wire`;case"last":return`the last wire is ${r.c}`;case"odd":return"the serial number ends in an odd digit"}return""}
+function wTgt(t){return t.k==="color"?`the last ${t.c} wire`:t.p==="last"?"the last wire":`the ${t.p} wire`}
+/* big button */
+function genButtonRules(){
+  const list=[],used=new Set();
+  while(list.length<4){
+    const k=pick(["color","label","both","bat","vowel"]),r={k,a:pick(["tap","hold"])};
+    if(k==="color"||k==="both")r.c=pick(BTN_COLORS);
+    if(k==="label"||k==="both")r.l=pick(BTN_LABELS);
+    if(k==="bat")r.n=pick([1,2,3]);
+    const key=JSON.stringify([r.k,r.c,r.l,r.n]);
+    if(used.has(key))continue;used.add(key);list.push(r);
+  }
+  const digs=shuffle([0,1,2,3,4,5,6,7,8,9]).slice(0,4),strip={};
+  BTN_COLORS.forEach((c,i)=>strip[c]=digs[i]);
+  return{rules:list,def:pick(["tap","hold"]),strip};
+}
+function bCondTrue(r,f,bomb){
+  switch(r.k){case"color":return f.color===r.c;case"label":return f.label===r.l;case"both":return f.color===r.c&&f.label===r.l;case"bat":return bomb.bat>=r.n;case"vowel":return bomb.vowel}
+  return false;
+}
+function btnNeed(R,f,bomb){for(const r of R.rules)if(bCondTrue(r,f,bomb))return r.a;return R.def}
+function bCond(r){switch(r.k){case"color":return`the button is ${r.c}`;case"label":return`the button says ${r.l}`;case"both":return`the button is ${r.c} and says ${r.l}`;case"bat":return`the bomb has ${r.n} or more batteries`;case"vowel":return"the serial number contains a vowel"}return""}
+/* symbols */
+function genSymRules(){return{cols:Array.from({length:5},()=>sample(SYMS,7))}}
+function genSymInstance(cols){
+  for(let t=0;t<300;t++){
+    const ci=ri(0,cols.length-1),idx=sample([0,1,2,3,4,5,6],4).sort((a,b)=>a-b),syms=idx.map(i=>cols[ci][i]);
+    if(cols.filter(c=>syms.every(s=>c.includes(s))).length===1)return{col:ci,order:syms.slice(),show:shuffle(syms.slice())};
+  }
+  return null;
+}
+/* lamp sequence */
+function genLampRules(){
+  return[0,1].map(()=>[0,1,2].map(()=>{const p=shuffle(LAMP_COLORS.slice()),o={};LAMP_COLORS.forEach((c,i)=>o[c]=p[i]);return o}));
+}
+/* memory */
+function randMemRule(s){
+  const k=pick(s===0?["pos","label"]:["pos","label","prevPos","prevLabel"]);
+  return k==="pos"||k==="label"?{k,v:ri(1,4)}:{k,s:ri(0,s-1)};
+}
+function genMemRules(){return[0,1,2].map(s=>{const row={};for(let d=1;d<=4;d++)row[d]=randMemRule(s);return row})}
+const memSeq=()=>[0,1,2].map(()=>({d:ri(1,4),labels:shuffle([1,2,3,4])}));
+function memPos(r,face,hist){
+  switch(r.k){case"pos":return r.v-1;case"label":return face.labels.indexOf(r.v);case"prevPos":return hist[r.s].pos;case"prevLabel":return face.labels.indexOf(hist[r.s].label)}
+  return -1;
+}
+function memTxt(r){
+  switch(r.k){
+    case"pos":return`press the button in position ${r.v}`;
+    case"label":return`press the button labeled ${r.v}`;
+    case"prevPos":return`press the button in the same position you pressed in stage ${r.s+1}`;
+    case"prevLabel":return`press the button with the same label you pressed in stage ${r.s+1}`;
+  }
+  return"";
+}
+/* switches */
+function genSwRules(){return{acts:{red:pick(SWA),green:pick(SWA),blue:pick(SWA)},mod:pick([{k:"odd"},{k:"vowel"},{k:"bat",n:2}])}}
+function swTarget(R,leds,bomb){
+  const inv=R.mod.k==="odd"?bomb.odd:R.mod.k==="vowel"?bomb.vowel:bomb.bat>=R.mod.n;
+  return leds.map((c,i)=>{
+    const a=R.acts[c],pos=i+1;
+    const up=a==="up"||(a==="upOdd"&&pos%2===1)||(a==="downOdd"&&pos%2===0);
+    return inv?!up:up;
+  });
+}
+const swAct=a=>({up:"switch UP",down:"switch DOWN",upOdd:"UP if the position is odd (1, 3, 5), otherwise DOWN",downOdd:"DOWN if the position is odd (1, 3, 5), otherwise UP"}[a]);
+const swMod=m=>m.k==="odd"?"the serial number ends in an odd digit":m.k==="vowel"?"the serial number contains a vowel":`the bomb has ${m.n} or more batteries`;
+const genLeds=()=>{let l;do{l=Array.from({length:5},()=>pick(SW_LEDS))}while(new Set(l).size<3);return l};
+
+/* ---------- a whole bomb and its manual ---------- */
+function genRules(){return{wires:genWireRules(),button:genButtonRules(),symbols:genSymRules(),lamps:genLampRules(),memory:genMemRules(),switches:genSwRules()}}
+function makeModule(type,R){
+  const m={type,solved:false,fl:0,f:{},st:{}};
+  switch(type){
+    case"wires":{const n=ri(3,6);m.f.wires=Array.from({length:n},()=>pick(WIRE_COLORS));m.st.cut=Array(n).fill(false);break}
+    case"button":m.f={color:pick(BTN_COLORS),label:pick(BTN_LABELS),strip:pick(BTN_COLORS)};m.st={held:false,t:0};break;
+    case"symbols":{const g=genSymInstance(R.symbols.cols);if(!g)return null;m.f=g;m.st={n:0,done:[false,false,false,false]};break}
+    case"lamps":m.f.seq=Array.from({length:3},()=>pick(LAMP_COLORS));m.st.i=0;break;
+    case"memory":m.f.seq=memSeq();m.st={stage:0,hist:[]};break;
+    case"switches":m.f.leds=genLeds();m.st.sw=Array.from({length:5},()=>Math.random()<.5);break;
+  }
+  return m;
+}
+function buildGame(n){
+  for(let tries=0;tries<60;tries++){
+    const bomb=genBomb(),rules=genRules(),mods=[];let ok=true;
+    for(const t of sample(MOD_TYPES,n)){const m=makeModule(t,rules);if(!m){ok=false;break}mods.push(m)}
+    if(ok)return{bomb,rules,mods};
+  }
+  throw new Error("could not build a bomb");
+}
+// What the Defuser sees on each module. The rules are never included.
+function modView(m){
+  const o={type:m.type,solved:m.solved,fl:m.fl};
+  switch(m.type){
+    case"wires":o.wires=m.f.wires;o.cut=m.st.cut;break;
+    case"button":o.color=m.f.color;o.label=m.f.label;o.held=m.st.held;o.strip=m.st.held?m.f.strip:null;break;
+    case"symbols":o.show=m.f.show;o.done=m.st.done;break;
+    case"lamps":o.seq=m.f.seq;o.i=m.st.i;break;
+    case"memory":{const f=m.f.seq[Math.min(m.st.stage,2)];o.stage=Math.min(m.st.stage+1,3);o.d=f.d;o.labels=f.labels;break}
+    case"switches":o.leds=m.f.leds;o.sw=m.st.sw;break;
+  }
+  return o;
+}
+
+/* =====================================================================
+   ROOM (the referee)
+===================================================================== */
+class Room{
+  constructor(send,s){
+    this.send=send;
+    this.s=Object.assign({mode:3,mods:4,time:600,pop:true},s||{});
+    this.humans=new Map();this.nextId=1;this.popN=0;
+    this.reset();
+  }
+  reset(){
+    this.phase="lobby";this.bomb=null;this.rules=null;this.mods=[];this.strikes=0;this.rem=0;this.last=0;this.lastSync=0;
+    this.ready=new Set();this.popup=null;this.nextPop=0;this.over=null;this.dirty=true;
+  }
+  need(){return seatsFor(this.s.mode)}
+  holder(role){return[...this.humans.values()].find(h=>h.seat===role)}
+  rate(){return 1+.25*this.strikes}
+  setSettings(s){
+    if(this.phase!=="lobby")return;
+    Object.assign(this.s,s);
+    this.s.mode=+this.s.mode===2?2:3;
+    for(const h of this.humans.values())if(h.seat&&!this.need().includes(h.seat))h.seat=null;
+    this.dirty=true;
+  }
+  check(){
+    const n=this.need(),count=this.humans.size;
+    if(count<n.length)return`Waiting for players (${count} of ${n.length} here).`;
+    if(count>n.length)return`Too many people for a ${n.length}-player game. Remove someone or switch to 3 players.`;
+    const empty=n.filter(r=>!this.holder(r));
+    if(empty.length)return`Every seat needs a player. Still empty: ${empty.map(r=>ROLES[r].name).join(", ")}.`;
+    return"";
+  }
+  seatsView(){const o={};for(const r of this.need()){const h=this.holder(r);o[r]=h?{id:h.id,name:h.name}:null}return o}
+
+  /* ---------- people ---------- */
+  addHuman(name){
+    if(this.humans.size>=3)return null;
+    const id=this.nextId++;
+    this.humans.set(id,{id,name,seat:null});
+    this.send(id,{t:"welcome",id});
+    this.dirty=true;return id;
+  }
+  removeHuman(id){
+    const h=this.humans.get(id);if(!h)return;
+    this.humans.delete(id);
+    if(this.popup&&this.popup.target===id)this.popup=null;
+    if(["brief","play"].includes(this.phase))this.end("abort",`${h.name} (${ROLES[h.seat]?ROLES[h.seat].name:"player"}) left, so the game was stopped.`);
+    this.ready.delete(h.seat);
+    this.dirty=true;
+  }
+  sys(text,cls){for(const h of this.humans.values())this.send(h.id,{t:"sys",text,cls:cls||""})}
+
+  /* ---------- flow ---------- */
+  start(){
+    if(this.phase!=="lobby")return"The game is already running.";
+    const e=this.check();if(e)return e;
+    const g=buildGame(+this.s.mods);
+    this.bomb=g.bomb;this.rules=g.rules;this.mods=g.mods;
+    this.strikes=0;this.rem=+this.s.time;this.ready=new Set();this.over=null;this.popup=null;this.nextPop=0;this.last=0;
+    this.phase="brief";
+    for(const h of this.humans.values())this.send(h.id,{t:"begin"});
+    const hh=this.holder("handler");
+    if(hh)this.send(hh.id,{t:"manual",rules:this.rules,mode:this.s.mode});
+    this.dirty=true;return null;
+  }
+  toLobby(){if(this.phase==="lobby")return;this.reset();for(const h of this.humans.values())this.send(h.id,{t:"toLobby"})}
+  startClock(){
+    if(this.phase!=="brief")return;
+    this.phase="play";this.last=Date.now();this.lastSync=0;this.nextPop=0;
+    this.sys("The clock is running.");this.dirty=true;
+  }
+  force(){if(this.phase==="brief")this.startClock()}
+  end(win,text){
+    if(this.phase==="over"||this.phase==="lobby")return;
+    this.phase="over";this.popup=null;
+    this.over={win,t:win==="win"?"Bomb defused!":win==="boom"?"BOOM.":"Game stopped",d:text};
+    this.sys(text,win==="win"?"":"bad");this.dirty=true;
+  }
+  strike(mod,why){
+    this.strikes++;mod.fl++;
+    this.sys(`Strike ${this.strikes} of ${MAX_STRIKES}. The clock runs faster now.`,"bad");
+    if(this.strikes>=MAX_STRIKES)this.end("boom","Three strikes. The bomb went off.");
+    this.dirty=true;
+  }
+  solve(mod){
+    mod.solved=true;
+    const n=this.mods.filter(m=>m.solved).length;
+    this.sys(`A module was defused (${n} of ${this.mods.length}).`);
+    if(n===this.mods.length)this.end("win",`Every module is defused with ${fmt(this.rem)} left.`);
+    this.dirty=true;
+  }
+  tick(){
+    const now=Date.now();
+    if(this.phase==="play"){
+      const dt=Math.min(1,(now-(this.last||now))/1000);this.last=now;
+      this.rem-=dt*this.rate();
+      if(this.rem<=0){this.rem=0;this.end("boom","The clock ran out. The bomb went off.")}
+      else this.popups(now);
+    }
+    if(this.dirty||(this.phase==="play"&&now-this.lastSync>2000)){
+      this.dirty=false;this.lastSync=now;
+      for(const h of this.humans.values())this.send(h.id,this.view(h.id));
+    }
+  }
+  // Interruptions land on the Middleman, or on the Defuser when there is no Middleman.
+  popups(now){
+    if(!this.s.pop||this.popup)return;
+    if(!this.nextPop){this.nextPop=now+ri(15,25)*1000;return}
+    if(now<this.nextPop)return;
+    const h=this.holder(this.s.mode===3?"middle":"defuser");if(!h)return;
+    this.popup={id:++this.popN,target:h.id};
+    this.send(h.id,{t:"popup",id:this.popup.id,kind:pick(["ad","grid","text"])});
+  }
+
+  /* ---------- messages ---------- */
+  onMsg(id,m){
+    const h=this.humans.get(id);if(!h||!m)return;
+    if(m.t==="seat"&&this.phase==="lobby"){
+      if(m.role===null||m.role===""){h.seat=null}
+      else if(this.need().includes(m.role)&&!this.holder(m.role)){h.seat=m.role}
+      this.dirty=true;return;
+    }
+    if(m.t==="ready"&&this.phase==="brief"&&h.seat){
+      this.ready.add(h.seat);this.dirty=true;
+      if(this.need().every(r=>this.ready.has(r)))this.startClock();
+      return;
+    }
+    if(m.t==="chat")return this.chat(h,m);
+    if(m.t==="popupDone"){
+      if(this.popup&&this.popup.id===m.id&&this.popup.target===id){
+        this.popup=null;this.nextPop=Date.now()+ri(25,45)*1000/(1+.3*this.strikes);
+      }
+      return;
+    }
+    if(m.t==="act"&&this.phase==="play"&&h.seat==="defuser")return this.act(m);
+  }
+  chat(h,m){
+    if(!["brief","play","over"].includes(this.phase)||!h.seat)return;
+    if(!peers(h.seat,this.s.mode).includes(m.to))return;
+    const to=this.holder(m.to);if(!to)return;
+    const text=String(m.text||"").replace(/\s+/g," ").trim().slice(0,MAX_TEXT);if(!text)return;
+    const msg={t:"msg",from:h.seat,to:m.to,name:h.name,text,ts:Date.now()};
+    this.send(h.id,msg);this.send(to.id,msg);
+  }
+  act(m){
+    const mod=this.mods[m.m|0];if(!mod||mod.solved)return;
+    const bomb=this.bomb,R=this.rules,a=m.a,i=m.i|0;
+    switch(mod.type){
+      case"wires":{
+        if(a!=="cut"||i<0||i>=mod.f.wires.length||mod.st.cut[i])return;
+        mod.st.cut[i]=true;
+        if(i===wireSolve(R.wires,mod.f.wires,bomb))this.solve(mod);else this.strike(mod);
+        break;
+      }
+      case"button":{
+        if(a==="press"){if(!mod.st.held){mod.st.held=true;mod.st.t=Date.now()}}
+        else if(a==="release"&&mod.st.held){
+          mod.st.held=false;
+          const dur=Date.now()-mod.st.t,need=btnNeed(R.button,mod.f,bomb);
+          let ok=false;
+          if(need==="tap")ok=dur<TAP_MS;
+          else if(dur>=TAP_MS){
+            const d=String(R.button.strip[mod.f.strip]),s=Math.ceil(this.rem);
+            ok=[s,s+1].some(x=>timeDigits(x).includes(d));
+          }
+          if(ok)this.solve(mod);else this.strike(mod);
+        }
+        break;
+      }
+      case"symbols":{
+        if(a!=="press"||i<0||i>3||mod.st.done[i])return;
+        if(mod.f.show[i]===mod.f.order[mod.st.n]){mod.st.done[i]=true;mod.st.n++;if(mod.st.n>=4)this.solve(mod)}
+        else this.strike(mod);
+        break;
+      }
+      case"lamps":{
+        const c=LAMP_COLORS[i];if(a!=="press"||!c)return;
+        const need=R.lamps[bomb.vowel?1:0][Math.min(2,this.strikes)][mod.f.seq[mod.st.i]];
+        if(c===need){mod.st.i++;if(mod.st.i>=mod.f.seq.length)this.solve(mod)}else this.strike(mod);
+        break;
+      }
+      case"memory":{
+        if(a!=="press"||i<0||i>3)return;
+        const s=mod.st.stage,face=mod.f.seq[s],need=memPos(R.memory[s][face.d],face,mod.st.hist);
+        if(i===need){mod.st.hist.push({pos:i,label:face.labels[i]});mod.st.stage++;if(mod.st.stage>=3)this.solve(mod)}
+        else{this.strike(mod);if(this.phase==="play"){mod.f.seq=memSeq();mod.st.stage=0;mod.st.hist=[]}}
+        break;
+      }
+      case"switches":{
+        if(a==="flip"){if(i<0||i>4)return;mod.st.sw[i]=!mod.st.sw[i]}
+        else if(a==="confirm"){
+          const t=swTarget(R.switches,mod.f.leds,bomb);
+          if(t.every((x,k)=>x===mod.st.sw[k]))this.solve(mod);else this.strike(mod);
+        }
+        break;
+      }
+    }
+    this.dirty=true;
+  }
+
+  /* ---------- what each seat may see ---------- */
+  view(id){
+    const h=this.humans.get(id)||{};
+    const v={t:"view",phase:this.phase,id,mode:this.s.mode,s:this.s,seats:this.seatsView(),me:h.seat||null};
+    if(this.phase==="lobby"){
+      v.err=this.check();
+      v.people=[...this.humans.values()].map(x=>({id:x.id,name:x.name,seat:x.seat}));
+      return v;
+    }
+    v.rem=this.rem;v.rate=this.rate();v.strikes=this.strikes;v.total=this.mods.length;
+    v.solved=this.mods.filter(m=>m.solved).length;v.ready=[...this.ready];
+    if(h.seat==="defuser"||this.phase==="over")v.bomb={serial:this.bomb.serial,bat:this.bomb.bat,mods:this.mods.map(modView)};
+    if(this.over)v.over=this.over;
+    return v;
+  }
+}
+/*LOGIC_END*/
+
+/* =====================================================================
+   CLIENT
+===================================================================== */
+const $=id=>document.getElementById(id);
+let C=null,curScr="menu",flip=false,hold=null,lastBombJson="",lastFl=[],manTab="overview",popupOpen=false;
+const ROLE_TEXT={
+  handler:m=>`You have the manual and you cannot see the bomb. ${m===3?"Ask the Middleman what is on the bomb, find the matching page, and send back exact instructions.":"Ask the Defuser what is on the bomb, find the matching page, and send back exact instructions."}`,
+  middle:()=>"You can see neither the bomb nor the manual. You are the only link between the Handler and the Defuser. Pass things along clearly, and close pop-ups fast.",
+  defuser:m=>`You can see the bomb, and nobody else can. Describe what you see to ${m===3?"the Middleman":"the Handler"}, then do exactly what comes back. Turn the bomb over to read the serial number.`
+};
+const roleIcon=r=>({
+  handler:'<svg class="ic" viewBox="0 0 54 54"><rect x="10" y="8" width="34" height="38" rx="3" fill="#123a63" stroke="#7fb3e6" stroke-width="2"/><path d="M16 18h22M16 25h22M16 32h14" stroke="#7fb3e6" stroke-width="2"/></svg>',
+  middle:'<svg class="ic" viewBox="0 0 54 54"><rect x="14" y="14" width="26" height="30" rx="5" fill="#1d3a33" stroke="#46d19b" stroke-width="2"/><path d="M27 14V6" stroke="#46d19b" stroke-width="3"/><circle cx="27" cy="29" r="7" fill="none" stroke="#46d19b" stroke-width="2"/></svg>',
+  defuser:'<svg class="ic" viewBox="0 0 54 54"><circle cx="25" cy="31" r="15" fill="#23282c" stroke="#f0b429" stroke-width="2"/><path d="M34 19Q40 10 47 13" stroke="#f0b429" stroke-width="3" fill="none"/><circle cx="48" cy="12" r="3" fill="#ff5a3c"/></svg>'
+}[r]);
+const roleDesc=(r,mode)=>({
+  handler:mode===3?"Holds the manual. Cannot see the bomb. Talks only to the Middleman.":"Holds the manual. Cannot see the bomb. Talks only to the Defuser.",
+  middle:"Sees neither bomb nor manual. Relays between the other two and handles the pop-ups.",
+  defuser:mode===3?"Sees the bomb and defuses it. Talks only to the Middleman.":"Sees the bomb and defuses it. Talks only to the Handler."
+}[r]);
+
+function toast(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
+const cleanName=s=>String(s||"").replace(/[\u0000-\u001f<>]/g,"").replace(/\s+/g," ").trim().slice(0,16);
+function show(id){
+  curScr=id;
+  document.querySelectorAll(".scr").forEach(s=>s.hidden=s.id!==id);
+  $("leaveBtn").hidden=!["lobbyScr","gameScr"].includes(id);
+  document.querySelectorAll(".hostonly").forEach(e=>e.hidden=!(Hub.room&&id==="lobbyScr"));
+}
+
+/* ---------- client object: keeps the latest view and the chat threads ---------- */
+function newClient(send){
+  return{send,st:null,recv:0,man:null,threads:{handler:[],middle:[],defuser:[]},
+    onMsg(m){
+      switch(m.t){
+        case"view":this.st=m;this.recv=Date.now();render();break;
+        case"begin":this.gen=(this.gen||0)+1;this.man=null;this.threads={handler:[],middle:[],defuser:[]};lastBombJson="";lastFl=[];manTab="overview";flip=false;closePopup();break;
+        case"toLobby":closePopup();break;
+        case"manual":this.man=m;if(this.st&&this.st.phase!=="lobby")renderManual();break;
+        case"msg":{
+          const mine=this.st&&m.from===this.st.me;
+          const partner=mine?m.to:m.from;
+          this.threads[partner].push({...m,mine});
+          if(this.st&&this.st.phase!=="lobby")renderChats();
+          break;
+        }
+        case"sys":
+          for(const k in this.threads)this.threads[k].push({sys:true,text:m.text,cls:m.cls});
+          if(this.st&&this.st.phase!=="lobby")renderChats();
+          break;
+        case"popup":openPopup(m);break;
+      }
+    }};
+}
+function render(){
+  const st=C&&C.st;if(!st)return;
+  if(st.phase==="lobby"){if(curScr!=="lobbyScr")show("lobbyScr");renderLobby(st);return}
+  if(curScr!=="gameScr"){show("gameScr")}
+  renderGame(st);
+}
+
+/* ---------- lobby ---------- */
+function renderLobby(st){
+  const me=st.me,mode=st.mode;
+  $("who").textContent=cleanName($("mName").value);
+  $("seats").innerHTML=seatsFor(mode).map(r=>{
+    const h=st.seats[r],mine=h&&h.id===st.id;
+    const btn=mine?`<button class="ghost small" data-seat="">Leave seat</button>`:h?"":`<button class="small" data-seat="${r}">${me?"Move here":"Take seat"}</button>`;
+    return`<div class="seat${mine?" mine":""}" style="--rc:${ROLES[r].color}">${roleIcon(r)}<div><b>${ROLES[r].name}</b><div class="who">${esc(roleDesc(r,mode))}</div><div class="who">${h?`<b style="color:${ROLES[r].color}">${esc(h.name)}${mine?" (you)":""}</b>`:"Empty"}</div></div><div>${btn}</div></div>`;
+  }).join("");
+  $("people").innerHTML=st.people.map(p=>`<span class="chip">${esc(p.name)}${p.seat?" · "+ROLES[p.seat].name:""}</span>`).join("");
+  $("lErr").textContent=st.err||"";
+  $("hostStart").hidden=!Hub.room;$("lWait").hidden=!!Hub.room;
+  $("startBtn").disabled=!!st.err;
+  $("lHow").textContent=mode===3?"Chain: Handler ⇄ Middleman ⇄ Defuser. Nobody can message someone who is not next to them in the chain.":"Handler ⇄ Defuser. Two-player mode: the pop-ups land on the Defuser instead.";
+  if(Hub.room){
+    $("sMode").value=String(st.s.mode);$("sMods").value=String(st.s.mods);$("sTime").value=String(st.s.time);$("sPop").value=st.s.pop?"1":"0";
+    $("popNote").textContent=st.s.pop?`Fake ads and captchas will interrupt the ${st.mode===3?"Middleman":"Defuser"} during the game.`:"No interruptions.";
+    renderPeopleKick(st);
+  }
+}
+function renderPeopleKick(st){
+  $("people").innerHTML=st.people.map(p=>`<span class="chip">${esc(p.name)}${p.seat?" · "+ROLES[p.seat].name:""}${p.id!==st.id?` <button class="ghost small" data-kick="${p.id}" style="padding:0 6px">✕</button>`:""}</span>`).join("");
+}
+$("seats").onclick=e=>{const b=e.target.closest("button[data-seat]");if(b&&C)C.send({t:"seat",role:b.dataset.seat||null})};
+$("people").onclick=e=>{const b=e.target.closest("button[data-kick]");if(!b)return;const l=Hub.invites.find(i=>i.pid===+b.dataset.kick);if(l)dropInvite(l,"removed by host")};
+
+/* ---------- game screen ---------- */
+function renderGame(st){
+  const me=st.me,mode=st.mode,isDef=me==="defuser";
+  $("who").textContent=cleanName($("mName").value);
+  // clock + strikes
+  $("hud").hidden=isDef;
+  $("hudBulbs").innerHTML=Array.from({length:MAX_STRIKES},(_,i)=>`<i class="${i<st.strikes?"on":""}"></i>`).join("");
+  $("hudSolved").textContent=`${st.solved}/${st.total}`;
+  $("hudRole").textContent=me?ROLES[me].name:"";
+  $("hudNote").textContent=st.phase==="brief"?"Clock starts when everyone is ready":st.strikes?`Clock runs ${st.rate.toFixed(2)}x faster`:"";
+  updateTimer();
+  // briefing
+  const brief=$("brief");
+  if(st.phase==="brief"){
+    const ready=st.ready.includes(me);
+    brief.hidden=false;
+    brief.innerHTML=`<h2>You are the ${ROLES[me].name}</h2><p>${esc(ROLE_TEXT[me](mode))}</p><p class="mut">${st.ready.length} of ${seatsFor(mode).length} ready. The clock has not started.</p><div class="row" style="margin-top:8px"><button id="readyBtn" ${ready?"disabled":""}>${ready?"Ready. Waiting for the others":"I am ready"}</button>${Hub.room?'<button id="skipBtn" class="ghost">Start the clock now</button>':""}</div>`;
+    $("readyBtn").onclick=()=>C.send({t:"ready"});
+    if($("skipBtn"))$("skipBtn").onclick=()=>Hub.room.force();
+  }else brief.hidden=true;
+  // game over
+  const over=$("over");
+  if(st.phase==="over"&&st.over){
+    over.hidden=false;$("overT").textContent=st.over.t;$("overD").textContent=st.over.d;
+    $("overBtns").innerHTML=Hub.room?'<button id="againBtn">Back to the lobby</button>':'<span class="mut">Waiting for the host to go back to the lobby.</span>';
+    if($("againBtn"))$("againBtn").onclick=()=>Hub.room.toLobby();
+    closePopup();
+  }else over.hidden=true;
+  // layout per seat
+  $("stage").className="stage"+(me==="middle"?" relay":"");
+  $("bombBox").hidden=!st.bomb;
+  $("manualBox").hidden=!(me==="handler"&&C.man);
+  $("mainCol").hidden=me==="middle";
+  if(st.bomb)renderBomb(st);
+  if(me==="handler"&&C.man&&!$("manual"))renderManual();
+  renderChats();
+}
+
+/* ---------- chat ---------- */
+function partners(){const st=C.st;return peers(st.me,st.mode)}
+function renderChats(){
+  const st=C&&C.st;if(!st||!st.me)return;
+  const ps=partners(),panels=[$("chatA"),$("chatB")];
+  panels.forEach((p,i)=>{
+    const role=ps[i];p.hidden=!role;if(!role)return;
+    p.style.setProperty("--rc",ROLES[role].color);
+    const holder=st.seats[role];
+    p.querySelector("header b").textContent=`${ROLES[role].name}`;
+    p.querySelector("header span").textContent=holder?holder.name:"";
+    p.dataset.role=role;
+    const log=p.querySelector(".log"),stick=log.scrollTop+log.clientHeight>=log.scrollHeight-40,key=(C.gen||0)+":"+C.threads[role].length+":"+st.phase;
+    if(p.dataset.key!==key){
+      p.dataset.key=key;
+      const other=ps.find(x=>x!==role);
+      log.innerHTML=C.threads[role].map((m,idx)=>{
+        if(m.sys)return`<div class="sys ${m.cls||""}">${esc(m.text)}</div>`;
+        const pass=(st.me==="middle"&&!m.mine&&other)?`<button class="ghost pass" data-pass="${idx}" data-from="${role}">pass it on to ${ROLES[other].name}</button>`:"";
+        return`<div class="msg${m.mine?" mine":""}" style="--rc:${ROLES[m.from].color}"><small>${esc(m.mine?"You":m.name)}</small>${esc(m.text)}${pass}</div>`;
+      }).join("");
+      if(stick)log.scrollTop=log.scrollHeight;
+    }
+  });
+}
+for(const id of["chatA","chatB"]){
+  $(id).querySelector("form").onsubmit=e=>{
+    e.preventDefault();
+    const p=$(id),inp=p.querySelector("input"),t=inp.value.trim();
+    if(!t||!C)return;
+    C.send({t:"chat",to:p.dataset.role,text:t});inp.value="";
+  };
+  $(id).querySelector(".log").onclick=e=>{
+    const b=e.target.closest("button[data-pass]");if(!b)return;
+    const from=b.dataset.from,msg=C.threads[from][+b.dataset.pass],to=partners().find(x=>x!==from);
+    if(msg&&to)C.send({t:"chat",to,text:msg.text});
+  };
+}
+
+/* ---------- timer ---------- */
+function updateTimer(){
+  const st=C&&C.st;
+  let txt="0:00",low=false;
+  if(st&&st.rem!==undefined&&st.phase!=="lobby"){
+    let r=st.rem;if(st.phase==="play")r-=(Date.now()-C.recv)/1000*st.rate;
+    r=Math.max(0,r);txt=fmt(r);low=st.phase==="play"&&r<=30;
+  }
+  document.querySelectorAll(".tm").forEach(e=>{e.textContent=txt;e.classList.toggle("low",low)});
+}
+setInterval(updateTimer,250);
+
+/* ---------- the bomb ---------- */
+const tntSvg=`<svg class="tnt" viewBox="0 0 640 96" aria-hidden="true">
+<defs><linearGradient id="dyn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8574a"/><stop offset="1" stop-color="#9c231b"/></linearGradient></defs>
+${[0,1,2].map(i=>`<g transform="translate(${14+i*206},26)"><rect width="190" height="58" rx="10" fill="url(#dyn)" stroke="#000" stroke-width="3"/><rect x="64" width="62" height="58" fill="#e7dfc2" stroke="#000" stroke-width="3"/><text x="95" y="38" text-anchor="middle" font-family="Arial Black,Arial" font-size="20" fill="#1d1a10">TNT</text><rect x="-3" y="14" width="196" height="9" fill="#2b2b2b" opacity=".85"/></g>`).join("")}
+<path d="M110 26 C110 6 250 6 316 26 M316 26 C316 4 330 4 330 26 M524 26 C524 6 400 6 330 26" stroke="#111" stroke-width="4" fill="none"/>
+<path d="M205 26 C205 12 300 12 322 26" stroke="#e2483d" stroke-width="3" fill="none"/>
+<path d="M435 26 C435 12 350 12 328 26" stroke="#3b82f6" stroke-width="3" fill="none"/>
+</svg>`;
+function modHTML(m,i){
+  const dis=m.solved?"disabled":"";
+  let body="";
+  switch(m.type){
+    case"wires":body=m.wires.map((c,k)=>`<button class="wire c-${c}${m.cut[k]?" cut":""}" aria-label="Wire ${k+1}, ${c}" data-m="${i}" data-a="cut" data-i="${k}" ${m.cut[k]||m.solved?"disabled":""}><span class="t"></span><i></i><span class="t"></span></button>`).join("");break;
+    case"button":body=`<div class="bstrip${m.strip?" c-"+m.strip:""}"></div><button class="bigbtn c-${m.color}" data-m="${i}" data-hold="1" ${dis}>${m.label}</button>`;break;
+    case"symbols":body=`<div class="symgrid">${m.show.map((s,k)=>`<button class="sym${m.done[k]?" done":""}" data-m="${i}" data-a="press" data-i="${k}" ${m.done[k]||m.solved?"disabled":""}>${s}</button>`).join("")}</div>`;break;
+    case"lamps":body=`<div class="lamps">${m.seq.map((c,k)=>`<span class="lamp c-${c}${k<m.i?" used":""}" title="${c}"></span>`).join("")}</div><div class="rbtns">${LAMP_COLORS.map((c,k)=>`<button class="rb c-${c}" aria-label="${c}" data-m="${i}" data-a="press" data-i="${k}" ${dis}>${c[0].toUpperCase()}</button>`).join("")}</div>`;break;
+    case"memory":body=`<div class="mdisp">${m.d}</div><div class="mstage">Stage ${m.stage} of 3</div><div class="mbtns">${m.labels.map((l,k)=>`<button class="mb" data-m="${i}" data-a="press" data-i="${k}" ${dis}>${l}</button>`).join("")}</div>`;break;
+    case"switches":body=`<div class="leds">${m.leds.map(c=>`<span class="lamp c-${c}" title="${c}"></span>`).join("")}</div><div class="sws">${m.sw.map((u,k)=>`<button class="sw ${u?"up":""}" data-m="${i}" data-a="flip" data-i="${k}" ${dis}><span>${k+1}</span>${u?"▲":"▼"}</button>`).join("")}</div><button class="conf" data-m="${i}" data-a="confirm" ${dis}>Confirm</button>`;break;
+  }
+  return`<div class="mod${m.solved?" done":""}" data-mod="${i}"><span class="led"></span><h4>${MOD_NAMES[m.type]}</h4>${body}</div>`;
+}
+function backHTML(b){
+  const cells=Array.from({length:4},(_,i)=>`<div class="cell${i<b.bat?"":" empty"}">${i<b.bat?"AA":""}</div>`).join("");
+  return`<div class="back"><div class="sticker">SERIAL NUMBER<b>${esc(b.serial)}</b></div><div><div class="mut" style="margin-bottom:6px">Battery holder: ${b.bat} ${b.bat===1?"battery":"batteries"} inside</div><div class="cells">${cells}</div></div></div>`;
+}
+function renderBomb(st){
+  const me=st.me,b=st.bomb,box=$("bombBox");
+  const json=JSON.stringify([b,flip]);
+  if(json!==lastBombJson){
+    lastBombJson=json;
+    box.innerHTML=`<div class="bomb">${tntSvg}<div class="deck"><div class="lcd tm">0:00</div><div class="bulbs">${Array.from({length:MAX_STRIKES},(_,i)=>`<i class="${i<st.strikes?"on":""}"></i>`).join("")}</div><div class="stat"><b>${st.solved}/${st.total}</b>defused</div></div>
+    <div class="flipbar"><b style="color:#1c1606">${flip?"Back of the bomb":"Front of the bomb"}</b><button id="flipBtn">${flip?"Turn to the front":"Turn it over"}</button></div>
+    <div class="face ${me==="defuser"&&st.phase==="play"?"":"ro"}">${flip?backHTML(b):`<div class="mods">${b.mods.map(modHTML).join("")}</div>`}</div></div>`;
+    $("flipBtn").onclick=()=>{flip=!flip;if(C&&C.st)renderBomb(C.st)};
+    b.mods.forEach((m,i)=>{if((lastFl[i]||0)<m.fl){const el=box.querySelector(`[data-mod="${i}"]`);if(el)el.classList.add("shake")}lastFl[i]=m.fl});
+    updateTimer();
+  }
+}
+function canAct(){const s=C&&C.st;return!!(s&&s.phase==="play"&&s.me==="defuser"&&!popupOpen)}
+$("bombBox").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b||b.disabled||!canAct())return;
+  C.send({t:"act",m:+b.dataset.m,a:b.dataset.a,i:+(b.dataset.i||0)});
+});
+$("bombBox").addEventListener("pointerdown",e=>{
+  const b=e.target.closest("button[data-hold]");if(!b||b.disabled||!canAct())return;
+  e.preventDefault();hold=+b.dataset.m;C.send({t:"act",m:hold,a:"press"});
+});
+function releaseHold(){if(hold!==null){const m=hold;hold=null;if(C)C.send({t:"act",m,a:"release"})}}
+window.addEventListener("pointerup",releaseHold);
+window.addEventListener("pointercancel",releaseHold);
+
+/* ---------- the manual ---------- */
+const cw=c=>`<span class="cw c-${c}">${c}</span>`;
+function manualPages(R,mode){
+  const P={};
+  const other=mode===3?"the Middleman":"the Defuser";
+  P.overview=`<h3>Field Manual</h3>
+<p>You cannot see the bomb. ${esc(cap(other))} cannot see this manual. Everything you learn comes through chat, so ask clear questions and give exact answers.</p>
+<h4>Start here</h4>
+<ul><li>Ask which modules are on the bomb. A bomb carries only some of the six types.</li>
+<li>Ask for the <b>serial number</b> and the <b>number of batteries</b> early. They are on the back of the bomb and many rules use them.</li>
+<li>One module at a time keeps things calm.</li></ul>
+<h4>Serial number terms</h4>
+<ul><li><b>Odd digit:</b> the last character is 1, 3, 5, 7 or 9.</li><li><b>Vowel:</b> any of A, E, I, O, U appears in the serial number.</li></ul>
+<h4>Strikes and the clock</h4>
+<ul><li>Three strikes and the bomb explodes.</li><li>Each strike makes the clock run 25% faster.</li><li>Some rules depend on the strikes the bomb has right now.</li></ul>
+<h4>Messages</h4><ul><li>Keep messages short. Say positions as "top to bottom" or "left to right".</li><li>Repeat important numbers back before anyone presses anything.</li></ul>`;
+  let h=`<h3>Wires</h3><p>Count the wires. Find that list. Count top to bottom. Use the <b>first</b> rule that is true.</p>`;
+  for(let n=3;n<=6;n++){const T=R.wires[n];h+=`<h4>${n} wires</h4><ol>${T.rules.map(r=>`<li>If ${esc(wCond(r))}, cut ${esc(wTgt(r.t))}.</li>`).join("")}<li>Otherwise, cut ${esc(wTgt(T.def))}.</li></ol>`}
+  P.wires=h;
+  const B=R.button,act=a=>a==="tap"?"<b>tap</b> it (press and release at once).":"<b>hold</b> it down.";
+  P.button=`<h3>Big Button</h3><p>Use the <b>first</b> rule that is true.</p><ol>${B.rules.map(r=>`<li>If ${esc(bCond(r))}: ${act(r.a)}</li>`).join("")}<li>Otherwise: ${act(B.def)}</li></ol>
+<h4>Holding</h4><p>While held, a colored strip lights up. Release when <b>any digit</b> of the countdown clock matches the strip color (7:05 has the digits 7, 0 and 5):</p><table>${BTN_COLORS.map(c=>`<tr><td>${cw(c)}</td><td>digit <b>${B.strip[c]}</b></td></tr>`).join("")}</table><p>A tap is shorter than one second.</p>`;
+  P.symbols=`<h3>Symbol Pad</h3><p>The pad shows four symbols. Exactly one column below contains all four. Press them in the order they appear in that column, <b>top to bottom</b>.</p><div class="cols5">${R.symbols.cols.map((c,i)=>`<div class="col"><b>Col ${i+1}</b>${c.map(s=>`<span>${s}</span>`).join("")}</div>`).join("")}</div>`;
+  const lt=v=>`<table><tr><th>Strikes</th>${LAMP_COLORS.map(c=>`<th>${cw(c)}</th>`).join("")}</tr>${[0,1,2].map(s=>`<tr><td>${s}</td>${LAMP_COLORS.map(c=>`<td>${cw(R.lamps[v][s][c])}</td>`).join("")}</tr>`).join("")}</table>`;
+  P.lamps=`<h3>Lamp Sequence</h3><p>Three colored lamps are lit in order. The Defuser presses colored buttons in that same order, but each lamp has to be <b>translated</b>: the column is the lamp color, the cell is the button to press. Use the row for the strikes the bomb has <i>right now</i>. Use the first table if the serial number contains a vowel, otherwise the second.</p><h4>Serial has a vowel</h4>${lt(1)}<h4>No vowel in the serial</h4>${lt(0)}`;
+  P.memory=`<h3>Memory</h3><p>Three stages. Each shows a number on the display and four buttons with labels. Positions count left to right: 1 to 4. Keep track of what was pressed: later stages refer back. A strike sends the Defuser back to stage 1 with new numbers.</p>${[0,1,2].map(s=>`<h4>Stage ${s+1}</h4><table>${[1,2,3,4].map(d=>`<tr><td>Display ${d}</td><td>${esc(cap(memTxt(R.memory[s][d])))}.</td></tr>`).join("")}</table>`).join("")}`;
+  const S=R.switches;
+  P.switches=`<h3>Switch Bank</h3><p>Five switches, numbered 1 to 5 from the left. The lamp above each switch says how it must be set. Switches can be flipped freely, then Confirm is pressed.</p><table>${SW_LEDS.map(c=>`<tr><td>${cw(c)}</td><td>${esc(cap(swAct(S.acts[c])))}.</td></tr>`).join("")}</table><p><b>Then:</b> if ${esc(swMod(S.mod))}, <b>invert every switch</b> (UP becomes DOWN, DOWN becomes UP).</p>`;
+  return P;
+}
+function renderManual(){
+  const box=$("manualBox"),man=C&&C.man;
+  if(!man){box.innerHTML="";return}
+  const pages=manualPages(man.rules,man.mode),names={overview:"Overview",...MOD_NAMES};
+  if(!pages[manTab])manTab="overview";
+  box.innerHTML=`<div class="mtabs" id="mtabs">${Object.keys(names).map(k=>`<button data-mt="${k}" class="${manTab===k?"on":""}">${cap(names[k].toLowerCase())}</button>`).join("")}</div><div class="bp" id="manual">${pages[manTab]}</div>`;
+  $("mtabs").onclick=e=>{const b=e.target.closest("button[data-mt]");if(b){manTab=b.dataset.mt;renderManual()}};
+}
+
+/* ---------- pop-up interruptions ---------- */
+const ADS=[
+  ["YOUR FUSE IS OUT OF DATE","Upgrade to Fuse Pro Max and burn 40% brighter!"],
+  ["HOT DEALS ON WIRE CUTTERS NEAR YOU","Local retailers HATE this one weird snipping trick."],
+  ["CONGRATULATIONS!","You are the 1,000,000th person to be near a bomb. Claim your free cushion."],
+  ["TIRED OF EXPLOSIONS?","Try new Calm Water™. Now with 3% more water."],
+  ["DOWNLOAD MORE TIME","Get 10 extra seconds. No credit card needed. (Credit card needed.)"]
+];
+const SHAPES={
+  circle:c=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="${c}"/></svg>`,
+  square:c=>`<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" fill="${c}"/></svg>`,
+  triangle:c=>`<svg viewBox="0 0 40 40"><path d="M20 5L36 34H4Z" fill="${c}"/></svg>`
+};
+const SHAPE_COLORS={red:"#d8352a",blue:"#2563eb",green:"#16a34a",orange:"#f59e0b"};
+const POP={
+  ad(body,done){
+    const [h,s]=pick(ADS);let left=5,timer=null;
+    body.innerHTML=`<div class="big">${esc(h)}</div><p>${esc(s)}</p><button class="ad-btn" data-decoy>CLAIM NOW</button><button class="ad-btn" data-decoy>DOWNLOAD (FREE)</button><div class="small" id="adL"></div><button class="ad-btn skip" id="adClose" hidden>Close ✕</button>`;
+    const L=body.querySelector("#adL"),X=body.querySelector("#adClose");
+    const tick=()=>{if(left>0){L.textContent=`You can close this ad in ${left}…`;X.hidden=true;left--}else{L.textContent="";X.hidden=false;clearInterval(timer)}};
+    const start=()=>{left=5;clearInterval(timer);tick();timer=setInterval(tick,1000)};
+    start();
+    body.querySelectorAll("[data-decoy]").forEach(b=>b.onclick=()=>{toast("That was not the close button. Timer restarted.");start()});
+    X.onclick=()=>{clearInterval(timer);done()};
+  },
+  grid(body,done){
+    const colors=Object.keys(SHAPE_COLORS),shapes=Object.keys(SHAPES);
+    const make=()=>{
+      const tc=pick(colors),ts=pick(shapes);let tiles;
+      do{tiles=Array.from({length:9},()=>({c:pick(colors),s:pick(shapes)}))}while(tiles.filter(t=>t.c===tc&&t.s===ts).length<2||tiles.filter(t=>t.c===tc&&t.s===ts).length>5);
+      return{tc,ts,tiles};
+    };
+    let g=make();const sel=new Set();
+    const draw=()=>{
+      body.innerHTML=`<p><b>Prove you are not a robot.</b></p><p>Select all <b>${g.tc} ${g.ts}s</b>.</p><div class="tiles">${g.tiles.map((t,i)=>`<div class="tile${sel.has(i)?" on":""}" data-i="${i}" role="button" tabindex="0">${SHAPES[t.s](SHAPE_COLORS[t.c])}</div>`).join("")}</div><button id="vf">Verify</button>`;
+      body.querySelectorAll(".tile").forEach(el=>{const f=()=>{const i=+el.dataset.i;sel.has(i)?sel.delete(i):sel.add(i);draw()};el.onclick=f;el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}}});
+      body.querySelector("#vf").onclick=()=>{
+        const want=g.tiles.map((t,i)=>t.c===g.tc&&t.s===g.ts?i:-1).filter(i=>i>=0);
+        if(want.length===sel.size&&want.every(i=>sel.has(i)))done();
+        else{toast("Wrong. Here is a new puzzle.");sel.clear();g=make();draw()}
+      };
+    };
+    draw();
+  },
+  text(body,done){
+    const ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const make=()=>Array.from({length:5},()=>pick(ch.split(""))).join("");
+    let word=make();
+    const draw=()=>{
+      body.innerHTML=`<p><b>Type the characters you see.</b></p><div class="cap" aria-label="Captcha">${word.split("").map(c=>`<span style="transform:rotate(${ri(-18,18)}deg) translateY(${ri(-4,4)}px);color:hsl(${ri(0,360)} 40% 30%)">${c}</span>`).join("")}</div><input type="text" id="cin" autocomplete="off" maxlength="5" placeholder="Characters"><button id="vf">Verify</button>`;
+      const i=body.querySelector("#cin");i.focus();
+      const go=()=>{if(i.value.trim().toUpperCase()===word)done();else{toast("Wrong. New characters.");word=make();draw()}};
+      body.querySelector("#vf").onclick=go;i.onkeydown=e=>{if(e.key==="Enter")go()};
+    };
+    draw();
+  }
+};
+function openPopup(m){
+  const box=$("pop");
+  popupOpen=true;box.hidden=false;
+  box.innerHTML=`<div class="pwin" role="dialog" aria-modal="true"><div class="pbar"><span>${m.kind==="ad"?"Advertisement":"Security check"}</span></div><div class="pbody"></div></div>`;
+  POP[m.kind](box.querySelector(".pbody"),()=>{closePopup();if(C)C.send({t:"popupDone",id:m.id})});
+}
+function closePopup(){popupOpen=false;const box=$("pop");box.hidden=true;box.innerHTML=""}
+
+/* =====================================================================
+   NETWORK: peer-to-peer rooms with pasted codes, no server.
+   The host's browser is the referee. Each guest connects to the host
+   through one WebRTC data channel, set up by swapping two codes.
+===================================================================== */
+const TAG="DR1";
+const toB64=u=>{let s="";for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+const fromB64=t=>{t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+const pipe=async(bytes,stream)=>new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function encodeCode(obj){
+  const raw=new TextEncoder().encode(JSON.stringify(obj));
+  if(window.CompressionStream)return TAG+"z."+toB64(await pipe(raw,new CompressionStream("deflate-raw")));
+  return TAG+"p."+toB64(raw);
+}
+async function decodeCode(text){
+  const m=String(text).replace(/\s+/g,"").match(new RegExp(TAG+"([zp])\\.([A-Za-z0-9_-]+)"));
+  if(!m)throw new Error("format");
+  const bytes=fromB64(m[2]);
+  if(m[1]==="p")return JSON.parse(new TextDecoder().decode(bytes));
+  if(!window.DecompressionStream)throw new Error("nodecompress");
+  return JSON.parse(new TextDecoder().decode(await pipe(bytes,new DecompressionStream("deflate-raw"))));
+}
+const rtcCfg=()=>({iceServers:$("mNet").checked?[{urls:"stun:stun.l.google.com:19302"}]:[]});
+function waitIce(pc){
+  return new Promise(res=>{
+    if(pc.iceGatheringState==="complete")return res();
+    let quiet=null;
+    const finish=()=>{clearTimeout(quiet);clearTimeout(cap);pc.removeEventListener("icecandidate",onC);pc.removeEventListener("icegatheringstatechange",onS);res()};
+    const onC=e=>{if(!e.candidate)return finish();clearTimeout(quiet);quiet=setTimeout(finish,700)};
+    const onS=()=>{if(pc.iceGatheringState==="complete")finish()};
+    const cap=setTimeout(finish,4000);
+    pc.addEventListener("icecandidate",onC);pc.addEventListener("icegatheringstatechange",onS);
+  });
+}
+// A worker keeps ticking when the host's tab is in the background.
+function bgTicker(fn,ms){
+  try{const w=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),"+ms+")"])));w.onmessage=fn;return()=>w.terminate()}
+  catch(e){const i=setInterval(fn,ms);return()=>clearInterval(i)}
+}
+async function copyBox(t){if(!t.value)return;t.select();try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}toast("Copied.")}
+
+/* ---------- host side ---------- */
+const Hub={room:null,links:new Map(),invites:[],n:0,stop:null,hb:null,localId:-1};
+function startHosting(){
+  const name=cleanName($("mName").value);if(!name){$("mErr").textContent="Enter your name first.";return}
+  $("mErr").textContent="";try{localStorage.setItem("defuseRelay:name",name)}catch(e){}
+  Hub.invites=[];Hub.n=0;Hub.links=new Map();
+  Hub.room=new Room((id,m)=>{const f=Hub.links.get(id);if(f)f(m)},readSettings());
+  Hub.stop=bgTicker(()=>Hub.room&&Hub.room.tick(),100);
+  Hub.hb=setInterval(()=>{const now=Date.now();for(const l of Hub.invites.slice()){if(l.pid==null)continue;l.send({t:"hb"});if(now-l.seen>15000)dropInvite(l,"timed out")}},2000);
+  // the host's own seat talks to the room through a loopback instead of WebRTC
+  const id=Hub.room.nextId;
+  C=newClient(m=>Hub.room&&Hub.room.onMsg(id,m));
+  Hub.links.set(id,m=>queueMicrotask(()=>C&&C.onMsg(m)));
+  Hub.room.addHuman(name);Hub.localId=id;
+  $("invites").innerHTML="";
+  show("lobbyScr");
+  if(window.RTCPeerConnection)newInvite();
+}
+function stopHosting(){
+  if(!Hub.room)return;
+  for(const f of Hub.links.values())try{f({t:"bye"})}catch(e){}
+  for(const l of Hub.invites)try{l.pc.close()}catch(e){}
+  clearInterval(Hub.hb);if(Hub.stop)Hub.stop();
+  Hub.room=null;Hub.invites=[];Hub.links=new Map();C=null;closePopup();
+}
+function readSettings(){return{mode:+$("sMode").value,mods:+$("sMods").value,time:+$("sTime").value,pop:$("sPop").value==="1"}}
+["sMode","sMods","sTime","sPop"].forEach(id=>$(id).onchange=()=>{if(Hub.room){Hub.room.setSettings(readSettings())}});
+$("startBtn").onclick=()=>{Hub.room.setSettings(readSettings());const e=Hub.room.start();if(e)toast(e)};
+$("invAdd").onclick=()=>{if(window.RTCPeerConnection)newInvite();else toast("This browser has no WebRTC support.")};
+
+async function newInvite(){
+  const l={n:++Hub.n,pc:new RTCPeerConnection(rtcCfg()),pid:null,seen:Date.now(),state:"waiting"};
+  Hub.invites.push(l);
+  const el=document.createElement("div");el.className="invite";
+  el.innerHTML=`<div class="st"><span>Invite ${l.n}</span><b>Making code…</b></div><div class="codes"><textarea readonly rows="2" aria-label="Invite code"></textarea><div class="row" style="margin:6px 0"><button class="ghost small copy">Copy code</button></div><textarea class="reply" rows="2" placeholder="Paste their reply code here" aria-label="Reply code"></textarea><div class="row" style="margin-top:6px"><button class="small conn">Connect</button><button class="ghost small rm">Remove</button></div></div><div class="err"></div>`;
+  $("invites").appendChild(el);l.el=el;
+  const q=s=>el.querySelector(s);
+  l.status=t=>{q(".st b").textContent=t};
+  l.send=m=>{if(l.ch&&l.ch.readyState==="open")l.ch.send(JSON.stringify(m))};
+  l.ch=l.pc.createDataChannel("room");
+  l.ch.onopen=()=>{if(l.state==="waiting"){l.state="open";l.status("Connected, waiting for hello");l.seen=Date.now()}};
+  l.ch.onmessage=e=>onGuestMsg(l,e.data);
+  l.ch.onclose=()=>dropInvite(l,"left");
+  l.pc.onconnectionstatechange=()=>{if(l.pc.connectionState==="failed")dropInvite(l,"connection failed")};
+  q(".copy").onclick=()=>copyBox(q("textarea"));
+  q(".rm").onclick=()=>{dropInvite(l,"removed");el.remove()};
+  q(".conn").onclick=async()=>{
+    try{
+      const o=await decodeCode(q(".reply").value);
+      if(o.k!=="answer")throw new Error("wrongside");
+      await l.pc.setRemoteDescription({type:"answer",sdp:o.sdp});
+      l.status("Connecting…");q(".err").textContent="";
+    }catch(e){q(".err").textContent=e.message==="wrongside"?"That is a host code. Paste the reply from your friend.":"That code isn't valid. Copy it again in full."}
+  };
+  await l.pc.setLocalDescription(await l.pc.createOffer());
+  await waitIce(l.pc);
+  q("textarea").value=await encodeCode({k:"offer",sdp:l.pc.localDescription.sdp});
+  l.status("Waiting for their reply");
+}
+function onGuestMsg(l,data){
+  let m;try{m=JSON.parse(data)}catch(e){return}
+  if(!m||!Hub.room)return;
+  l.seen=Date.now();
+  if(m.t==="hello"){
+    if(l.pid!=null)return;
+    let name=cleanName(m.name)||"Player";
+    const taken=n=>[...Hub.room.humans.values()].some(p=>p.name.toLowerCase()===n.toLowerCase());
+    if(taken(name)){let i=2;while(taken(name.slice(0,13)+" "+i))i++;name=name.slice(0,13)+" "+i}
+    if(Hub.room.humans.size>=3||Hub.room.phase!=="lobby"){l.send({t:"full"});setTimeout(()=>dropInvite(l,"room closed to new players"),300);return}
+    const id=Hub.room.nextId;l.pid=id;Hub.links.set(id,l.send);
+    Hub.room.addHuman(name);
+    l.state="connected";l.status("Connected: "+name);l.el.querySelector(".codes").hidden=true;
+    return;
+  }
+  if(l.pid==null||m.t==="hb")return;
+  if(m.t==="bye"){dropInvite(l,"left");return}
+  if(["seat","ready","chat","act","popupDone"].includes(m.t))Hub.room.onMsg(l.pid,m);
+}
+function dropInvite(l,why){
+  if(l.state==="closed")return;
+  l.state="closed";
+  if(l.pid!=null&&Hub.room){l.send({t:"bye"});Hub.room.removeHuman(l.pid);Hub.links.delete(l.pid)}
+  try{l.pc.close()}catch(e){}
+  Hub.invites=Hub.invites.filter(i=>i!==l);
+  if(l.el){l.status("Disconnected ("+why+")");l.el.querySelector(".codes").hidden=true;setTimeout(()=>l.el&&l.el.remove(),4000)}
+}
+
+/* ---------- guest side ---------- */
+const G={pc:null,ch:null,seen:0,hb:null,open:false,name:""};
+const gSend=m=>{if(G.ch&&G.ch.readyState==="open")G.ch.send(JSON.stringify(m))};
+function leaveRoom(msg){
+  if(G.hb)clearInterval(G.hb);G.hb=null;
+  if(G.open)gSend({t:"bye"});
+  try{if(G.pc)G.pc.close()}catch(e){}
+  G.pc=G.ch=null;G.open=false;
+  if(Hub.room)stopHosting();
+  C=null;closePopup();show("menu");if(msg)toast(msg);
+}
+async function makeReply(){
+  const note=$("jNote");
+  try{
+    const o=await decodeCode($("jIn").value);
+    if(o.k!=="offer")throw new Error("wrongside");
+    try{if(G.pc&&!G.open)G.pc.close()}catch(e){}
+    const pc=G.pc=new RTCPeerConnection(rtcCfg());
+    pc.ondatachannel=e=>{
+      G.ch=e.channel;
+      e.channel.onmessage=ev=>onHostMsg(ev.data);
+      e.channel.onclose=()=>{if(G.open)leaveRoom("The host closed the room.")};
+      e.channel.onopen=()=>{if(!G.open)guestOpen()};
+      if(e.channel.readyState==="open"&&!G.open)guestOpen();
+    };
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==="failed"&&G.open)leaveRoom("Connection to the host failed.")};
+    await pc.setRemoteDescription({type:"offer",sdp:o.sdp});
+    await pc.setLocalDescription(await pc.createAnswer());
+    note.textContent="Making your reply…";
+    await waitIce(pc);
+    $("jOut").value=await encodeCode({k:"answer",sdp:pc.localDescription.sdp});
+    note.textContent="Send this reply to the host. The lobby opens when they connect.";
+  }catch(e){note.textContent=e.message==="wrongside"?"That is a reply code. Paste the host's first code here.":"That code isn't valid. Copy it again in full."}
+}
+function guestOpen(){
+  G.open=true;G.seen=Date.now();
+  gSend({t:"hello",name:G.name});
+  G.hb=setInterval(()=>{gSend({t:"hb"});if(Date.now()-G.seen>15000)leaveRoom("Lost connection to the host.")},2000);
+}
+function onHostMsg(data){
+  let m;try{m=JSON.parse(data)}catch(e){return}
+  if(!m)return;
+  G.seen=Date.now();
+  if(m.t==="hb")return;
+  if(m.t==="bye"){leaveRoom("The host closed the room.");return}
+  if(m.t==="full"){leaveRoom("That room is full or already playing.");return}
+  if(m.t==="welcome"&&!C)C=newClient(gSend);
+  if(C)C.onMsg(m);
+}
+
+/* ---------- buttons ---------- */
+$("mHost").onclick=startHosting;
+$("mJoin").onclick=()=>{
+  const n=cleanName($("mName").value);if(!n){$("mErr").textContent="Enter your name first.";return}
+  $("mErr").textContent="";G.name=n;try{localStorage.setItem("defuseRelay:name",n)}catch(e){}
+  $("jIn").value="";$("jOut").value="";$("jNote").textContent="";show("joinScr");
+};
+$("jMake").onclick=makeReply;
+$("jCopy").onclick=()=>copyBox($("jOut"));
+$("jBack").onclick=()=>{try{if(G.pc&&!G.open)G.pc.close()}catch(e){}show("menu")};
+$("leaveBtn").onclick=()=>{
+  if(Hub.room){if(confirm("Close the room for everyone?"))leaveRoom()}
+  else leaveRoom("You left the room.");
+};
+window.addEventListener("pagehide",()=>{if(G.open)gSend({t:"bye"});if(Hub.room)for(const f of Hub.links.values())try{f({t:"bye"})}catch(e){}});
+try{$("mName").value=localStorage.getItem("defuseRelay:name")||""}catch(e){}
+if(!window.RTCPeerConnection)$("mErr").textContent="This browser has no WebRTC support, so it cannot host or join rooms.";
+show("menu");
+</script>
+</body>
+</html>
