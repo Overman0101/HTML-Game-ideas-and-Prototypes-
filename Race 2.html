@@ -6,7 +6,7 @@
 <script data-older>/* for Safari before 16.4, see older.js */try{RegExp('(?<=a)b');Path2D.prototype.roundRect.call}catch(e){document.write('<script src="../older.js"><\/script>')}</script>
 <script src="../quiet.js"></script>
 <title>Racing Game — Time Trials with Jumps, Loops, Medals & Track Builder | Loose Chippings</title>
-<meta name="description" content="A free arcade racing game in your browser, in the spirit of Trackmania: 25 short roads with jumps, loops, gravel and ice, medals and ghosts to beat, seven rivals, a new road every day and a track builder. Keyboard, gamepad or touch.">
+<meta name="description" content="A free arcade racing game in your browser, in the spirit of Trackmania: 25 short roads with jumps, loops, gravel and ice, medals and ghosts to beat, seven rivals, head-to-head races against a CPU driver, a new road every day and a track builder. Keyboard, gamepad or touch.">
 <link rel="canonical" href="https://www.gptgames.dev/games/blind_crest.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Loose Chippings — a racing game against the clock">
@@ -69,7 +69,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .goal td { padding: 1.5px 0 0; } .goal td:last-child { text-align: right; } .goal .medal { width: 21px; vertical-align: -5px; margin-right: 8px; } .goal tr.me td { border-top: 2.5px solid var(--ink); padding-top: 5px; font-weight: 900; font-size: 18px; } .goal .medal.no { opacity: .9; }
 .drive { background: var(--red); color: #fff; font-size: 29px; font-weight: 900; border-radius: 12px; padding: 12px 20px 8px; box-shadow: inset 0 0 0 3px var(--red), inset 0 0 0 5.5px #fff, 0 3px 0 #7c0b17, 0 12px 26px rgb(20 10 30 / .35); transition: transform .12s, filter .12s; }
 .drive:hover { filter: brightness(1.08); } .drive:active { transform: translateY(2px); }
-.more { display: flex; gap: 8px; }
+.more { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---- driving */
 #hud { position: fixed; inset: 0; pointer-events: none; color: #fff; }
@@ -172,6 +172,12 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
   #edit { padding: calc(8px + var(--st)) calc(10px + var(--sr)) calc(8px + var(--sb)) calc(10px + var(--sl)); } #edit .key { height: 40px; } #eName { height: 40px; } .emap { top: calc(56px + var(--st)); width: 104px; padding: 8px; } .epal { grid-template-columns: repeat(14, 1fr); gap: 4px; } .tool { height: 50px; font-size: 10.5px; gap: 2px; } .tool svg { width: 21px; height: 21px; } .ebox { gap: 6px; } .eopts { padding: 4px 10px; gap: 4px 10px; } .rng { width: 112px; font-size: 12px; } .eopts .seg button { min-height: 36px; font-size: 13px; padding: 3px 8px 0; } .enotes { display: none; } .eopts { background: none; padding: 0; } .grp { gap: 4px 10px; padding: 4px 10px; border-radius: 10px; background: rgb(21 22 26 / .78); } .country:not(.open) { display: none; } .land { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 3px 12px 0; border-radius: 9px; background: rgb(21 22 26 / .78); font-weight: 800; font-size: 14px; } .land i { width: 14px; height: 14px; border-radius: 50%; margin-top: -3px; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .7); }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .ask { outline: 4px solid #ffc50c; } }
+/* ---- race a CPU, and the save box */
+.more .duel { flex: 1 1 100%; justify-content: center; } .key.duel b { margin-left: 6px; font-weight: 900; opacity: .85; } .key small { font-size: 12px; font-weight: 700; opacity: .8; }
+.btns.col .key.big { justify-content: flex-start; } .btns.col .key.big small { margin-left: auto; padding-left: 12px; font-size: 14px; }
+.aims small { font-size: 12px; opacity: .7; } .aims .up { color: var(--green); } .aims .dn { color: var(--red); } #dPos { min-width: 3.2em; }
+#result.mid { background: rgb(24 14 32 / .8); } #result.mid .key.big:not(.hot) { background: #15161a; }
+.saveinfo { font-size: 14px; line-height: 1.45; margin: 0 0 4px; } .saveinfo span:empty { display: none; }
 </style>
 </head>
 <body>
@@ -181,7 +187,7 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
 <main id="menu" hidden>
   <div class="top" id="mTop">
     <div class="brand"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 94 83H6Z" fill="#fff" stroke="#d0182a" stroke-width="11" stroke-linejoin="round"/><g transform="translate(2 7.7) scale(.9)" fill="#15161a"><path d="M37 66v-7q0-3 4-4l3-1 5-8q1-2 4-2h7q3 0 5 3l5 7q6 1 6 5v7h-3a5.5 5.5 0 0 0-11 0h-9a5.5 5.5 0 0 0-11 0ZM51 53h6v-6h-3q-1 0-2 2Zm9 0h7l-3-5q-1-1-2-1h-2Z" fill-rule="evenodd"/><circle cx="47.5" cy="67" r="4.2"/><circle cx="67.5" cy="67" r="4.2"/><path d="m31 62 4 1-1 4-4-1zM26 67l4 1-2 4-4-1zM32 53l3 2-2 3-3-2zM35 69l3 1-1 3-4-1z"/></g></svg>
-      <div><h1><span class="sr">Racing game: </span><b>LOOSE <br>CHIPPINGS</b><span class="sr"> - time trials against the clock, medals and ghosts</span></h1><span>Learn the road, beat the clock.</span></div></div>
+      <div><h1><span class="sr">Racing game: </span><b>LOOSE <br>CHIPPINGS</b><span class="sr"> - time trials against the clock, races against a CPU driver, medals and ghosts</span></h1><span>Learn the road, beat the clock, beat the CPU.</span></div></div>
     <div class="tools"><button class="icon" id="mSound" aria-label="Sound"></button><button class="icon" id="mSet" aria-label="Settings and garage"></button></div>
   </div>
   <div class="pick" id="mPick">
@@ -222,6 +228,7 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
 </div>
 
 <div id="curtain" hidden><div class="sign" id="cSign"></div></div>
+<input type="file" id="sFile" accept="application/json,.json" hidden aria-hidden="true">
 <div id="toast" role="status"></div>
 <script id="core">
 // The roads, the car, the bot drivers and the medals. No DOM in here: test/blind_crest.mjs runs this block in Node.
@@ -1672,15 +1679,16 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 // Read again before each change: another tab may have driven a better time meanwhile.
 // the game was called Blind Crest until the end of 2026: its address and these keys keep that name, so links and saves live on
 const KEY = 'blind_crest.v3', TAPE = 'blind_crest.tape.';
-const fresh = () => ({v: 3, r: {}, cup: {}, run: null, set: {sound: true, ghosts: 'next', cam: 0, steer: 'direct', unit: 'km/h', paint: 0}, own: [], days: {}, fit: {}, seen: {}, last: 'b1', draft: null});
+const fresh = () => ({v: 3, r: {}, cup: {}, run: null, set: {sound: true, ghosts: 'next', cam: 0, steer: 'direct', unit: 'km/h', paint: 0, cpu: 1}, own: [], days: {}, fit: {}, seen: {}, last: 'b1', draft: null, duel: {w: 0, l: 0, streak: 0, best: 0, roads: {}}, at: 0, backup: 0});
 const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 function read() {
-    const f = fresh(); let o; try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) { o = null; }
+    const f = fresh(); let o, raw = null; try { raw = localStorage.getItem(KEY); o = JSON.parse(raw); } catch (e) { o = null; rescue(raw); }
     if (!o || o.v !== 3) { const old = migrate(); return old ? Object.assign(f, old) : f; }
     for (const k of ['r', 'cup', 'days', 'fit', 'seen']) o[k] = obj(o[k]);
     for (const k in o.r) if (!o.r[k] || !(o.r[k].t > 0)) delete o.r[k];
     o.set = Object.assign(f.set, obj(o.set)); o.own = (Array.isArray(o.own) ? o.own : []).filter(x => x && typeof x.notes === 'string'); if (typeof o.last !== 'string') o.last = 'b1';
     if (o.run && !(o.run.s && Array.isArray(o.run.done))) o.run = null; if (o.draft && !Array.isArray(o.draft.steps)) o.draft = null;
+    { const d = obj(o.duel), D = f.duel; for (const k of ['w', 'l', 'streak', 'best']) D[k] = d[k] > 0 ? Math.floor(d[k]) : 0; for (const id in obj(d.roads)) { const a = d.roads[id]; if (Array.isArray(a) && a.length === 4 && a.every(q => Array.isArray(q) && q.length === 2)) D.roads[id] = a.map(q => [Math.max(0, q[0] | 0), Math.max(0, q[1] | 0)]); } o.duel = D; o.at = +o.at > 0 ? +o.at : 0; o.backup = +o.backup > 0 ? +o.backup : 0; o.set.cpu = Math.max(0, Math.min(3, o.set.cpu | 0)); }
     return Object.assign(f, o);
 }
 // The six circuits of the game that stood here before: their records stay on show in the garage, and whoever drove them keeps the old red
@@ -1691,9 +1699,71 @@ function migrate() {
 }
 const OLD = {pine: 'Pine Loop', lake: 'Lakeside', quarry: 'Quarry Run', ridge: 'Ridge Road', gloam: 'Gloaming', night: 'Night Circuit'};
 let save = read();
-function keep(change) { save = read(); change(save); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+// A save that cannot be read is put aside instead of being written over, and a save that cannot be written says so.
+function rescue(raw) { try { if (raw && !localStorage.getItem(KEY + '.broken')) localStorage.setItem(KEY + '.broken', raw); read.rescued = true; } catch (e) {} }
+function warnFull() { if (warnFull.told) return; warnFull.told = 1; setTimeout(() => toast("Couldn't save in this browser. Export your save from Settings."), 0); }
+function keep(change) { save = read(); change(save); save.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { warnFull(); } }
 const getTape = id => { try { const s = localStorage.getItem(TAPE + id); return s ? BC.unpackTape(s) : null; } catch (e) { return null; } };
-const putTape = (id, R) => { try { localStorage.setItem(TAPE + id, BC.packTape(R)); } catch (e) {} };
+const putTape = (id, R) => { let v; try { v = BC.packTape(R); } catch (e) { return; } try { localStorage.setItem(TAPE + id, v); } catch (e) { tidy(true); try { localStorage.setItem(TAPE + id, v); } catch (e2) { warnFull(); } } };
+// the drives of old roads of the day are the only ones nobody comes back to: they go first when room is short
+function tidy(hard) { try { const old = dayNo() - (hard ? 3 : 21), gone = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i), m = k && k.startsWith(TAPE) && /^d(\d+)$/.exec(k.slice(TAPE.length)); if (m && +m[1] < old) gone.push(k); } gone.forEach(k => localStorage.removeItem(k)); } catch (e) {} }
+// ask the browser not to clear the save when the device runs low on space
+function askPersist() { try { if (!askPersist.done && navigator.storage && navigator.storage.persist) { askPersist.done = 1; navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } } catch (e) {} }
+function exportSave() {
+    const tapes = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(TAPE)) tapes[k.slice(TAPE.length)] = localStorage.getItem(k); } } catch (e) {}
+    keep(s => s.backup = Date.now());
+    const data = {game: 'Loose Chippings', format: 1, exported: new Date().toISOString(), save: read(), tapes};
+    try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'})); a.download = 'loose-chippings-save-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Save exported. Keep the file somewhere safe.'); }
+    catch (e) { toast("Couldn't export the save here."); }
+}
+// Importing only ever adds: the better time of each road wins, roads and wins are not lost, settings stay as they are.
+function mergeSave(inc, tapes) {
+    let n = 0; const num = v => typeof v === 'number' && isFinite(v);
+    keep(s => {
+        const R = obj(inc.r);
+        for (const id in R) {
+            const x = obj(R[id]), y = s.r[id]; if (!/^(?:[a-z]\d{1,6}|x\w{1,12})$/.test(id) || !(x.t > 0 && x.t < 36e5)) continue;
+            if (!y || x.t < y.t) { s.r[id] = {t: Math.round(x.t), s: (Array.isArray(x.s) ? x.s : []).filter(num).slice(0, 40), n: Math.max(+x.n | 0, y ? y.n | 0 : 0)}; n++; const tp = tapes[id]; if (typeof tp === 'string' && tp.length < 4e5 && /^[A-Za-z0-9+\/=]*$/.test(tp)) { try { localStorage.setItem(TAPE + id, tp); } catch (e) { warnFull(); } } }
+            else if (+x.n > (y.n | 0)) y.n = +x.n | 0;
+        }
+        const D = obj(inc.days); for (const k in D) { const x = obj(D[k]), y = s.days[k]; if (!/^\d{4}-\d\d-\d\d$/.test(k) || !(x.t > 0 && x.t < 36e5)) continue; if (!y) { s.days[k] = {t: Math.round(x.t), m: x.m | 0, on: x.on ? 1 : 0}; n++; } else { if (x.t < y.t) { y.t = Math.round(x.t); y.m = x.m | 0; n++; } if (x.on && !y.on) y.on = 1; } }
+        const C = obj(inc.cup); for (const k in C) if (BC.SERIES.some(q => q.id === k) && C[k] > 0 && C[k] <= 8 && (!s.cup[k] || C[k] < s.cup[k])) { s.cup[k] = C[k] | 0; n++; }
+        for (const k in obj(inc.seen)) if (inc.seen[k] && /^\w{1,12}$/.test(k)) s.seen[k] = 1;
+        for (const o of Array.isArray(inc.own) ? inc.own : []) {
+            if (!o || typeof o.notes !== 'string' || o.notes.length > 1500) continue; try { if (BC.parse(o.notes).length > 90) continue; BC.buildRoad(o.notes); } catch (e) { continue; }
+            const item = {uid: uid(), name: String(o.name || '').slice(0, 24), notes: o.notes, look: LOOKS[o.look] ? o.look : 'dawn', seed: (o.seed & 0xffff) || 7, at: o.at > 0 && o.at < 1e9 ? Math.round(o.at) : 0};
+            if (!s.own.some(q => ownRoad(q).id === ownRoad(item).id)) { s.own.push(item); n++; }
+        }
+        s.own = s.own.slice(0, 40);
+        const A = obj(inc.duel), tot = q => (q.w | 0) + (q.l | 0); if (tot(A) > tot(s.duel)) { s.duel = {w: A.w | 0, l: A.l | 0, streak: A.streak | 0, best: A.best | 0, roads: obj(A.roads)}; n++; }
+    });
+    return n;
+}
+async function importSave(file) {
+    if (!file) return; if (file.size > 8e6) return toast('That file is too big to be a save.');
+    let o; try { o = JSON.parse(await file.text()); } catch (e) { return toast('That file is not a save.'); }
+    const s = o && typeof o === 'object' && o.save; if (!s || typeof s !== 'object' || s.v !== 3) return toast('That is not a Loose Chippings save.');
+    let n = 0; try { n = mergeSave(s, obj(o.tapes)); } catch (e) { return toast('That save could not be read.'); }
+    save = read(); if (mode === 'menu') { paintMenu(); choose(chosen, true); if (open === 'sets') { const y = $('sets').scrollTop; settings(); $('sets').scrollTop = y; } }
+    toast(n ? `Merged ${n} ${n === 1 ? 'change' : 'changes'}. Your best times are kept.` : 'Nothing new in that file.');
+}
+function saveBox() {
+    const roads = Object.keys(save.r).length, home = mode === 'menu', when = t => t ? new Date(t).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : 'never';
+    let kb = 0; try { let c = (localStorage.getItem(KEY) || '').length; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(TAPE)) c += (localStorage.getItem(k) || '').length; } kb = Math.max(1, Math.round(c / 1024)); } catch (e) {}
+    return `<h2>Your save</h2><p class="saveinfo num" translate="no">${roads} ${roads === 1 ? 'road' : 'roads'} driven${kb ? `, ${kb} KB kept in this browser` : ''}.<br>Last exported: ${when(save.backup)}.<br><span id="sPers"></span></p><div class="btns"><button class="key" data-save="export">${icon('share')}<span>Export</span></button>${home ? `<button class="key" data-save="import">${icon('plus')}<span>Import</span></button><button class="key" data-save="reset">${icon('bin')}<span>Erase</span></button>` : ''}</div>${home ? '' : '<p class="saveinfo">Importing and erasing are in Settings on the menu.</p>'}`;
+}
+function savePers() { if (!$('sPers') || !(navigator.storage && navigator.storage.persisted)) return; navigator.storage.persisted().then(p => { const e = $('sPers'); if (e) e.textContent = p ? 'The browser will not clear it to free space.' : 'The browser may clear it if the device runs low on space, so export a copy now and then.'; }).catch(() => {}); }
+function saveAct(b) {
+    const k = b.dataset.save; Snd.click();
+    if (k === 'export') { exportSave(); const y = $('sets').scrollTop; settings(); $('sets').scrollTop = y; return; }
+    if (k === 'import') return $('sFile').click();
+    if (k === 'reset') {
+        if (!b.dataset.sure) { b.dataset.sure = 1; b.innerHTML = icon('bin') + '<span>Really erase?</span>'; return; }
+        try { const ks = []; for (let i = 0; i < localStorage.length; i++) { const q = localStorage.key(i); if (q === KEY || (q && q.startsWith(TAPE))) ks.push(q); } ks.forEach(q => localStorage.removeItem(q)); } catch (e) {}
+        save = read(); chosen = null; toMenu(); toast('Save erased');
+    }
+}
+$('sFile').addEventListener('change', e => { importSave(e.target.files && e.target.files[0]); e.target.value = ''; });
 addEventListener('storage', e => { if (e.key === KEY) { save = read(); if (mode === 'menu') paintMenu(); } });
 
 // ================================================================ workers
@@ -1747,7 +1817,7 @@ const mayPaint = i => !PAINTS[i] ? false : PAINTS[i].need === 'old' ? !!save.old
 const medal = (n, none) => none || !n ? '<svg class="medal no" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 4"/></svg>'
     : `<svg class="medal" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="${['', '#b8703a', '#a9b2bd', '#e9ac12', '#0e8a4f'][n]}"/><circle cx="16" cy="16" r="11.6" fill="none" stroke="#fff" stroke-width="1.6" opacity=".75"/><path d="M7.5 21c5 0 5-9 8.500-9s3.500 9 8.500 9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`;
 const ICON = {gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>', re: '<path d="M5 12a7.500 7.500 0 1 0 2.600-5.700"/><path d="M8.500 2.500 7 6.700l4.300 1"/>', flag: '<path d="M6 21V4h11l-2.500 4L17 12H6"/>', pause: '<path d="M8 5v14M16 5v14"/>',
-    day: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/>', on: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/>', back: '<path d="M14.500 5 7.500 12l7 7"/>', next: '<path d="m9.500 5 7 7-7 7"/>', share: '<path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v6.500h14V13"/>', undo: '<path d="M8 6 4 10l4 4"/><path d="M4 10h10a5.500 5.500 0 0 1 0 11h-3"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>', play: '<path d="M8 5v14l11-7Z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H4c0 4 1.500 5 3.500 5.500M17 5.500h3c0 4-1.500 5-3.500 5.500M12 14v4M8 20h8"/>', lock: '<rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19Z"/>'};
+    day: '<rect x="4" y="5.5" width="16" height="14.5" rx="2"/><path d="M4 10.500h16M8.500 3v4M15.500 3v4"/>', on: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>', off: '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path d="m16 9.500 5 5M21 9.500l-5 5"/>', back: '<path d="M14.500 5 7.500 12l7 7"/>', next: '<path d="m9.500 5 7 7-7 7"/>', share: '<path d="M12 15V4M8 7.500 12 3.500l4 4M5 13v6.500h14V13"/>', undo: '<path d="M8 6 4 10l4 4"/><path d="M4 10h10a5.500 5.500 0 0 1 0 11h-3"/>', bin: '<path d="M5 7h14M10 7V4.500h4V7M7 7l1 13h8l1-13"/>', play: '<path d="M8 5v14l11-7Z" fill="currentColor"/>', plus: '<path d="M12 5v14M5 12h14"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 5.500H4c0 4 1.500 5 3.500 5.500M17 5.500h3c0 4-1.500 5-3.500 5.500M12 14v4M8 20h8"/>', lock: '<rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.500 11V8a3.500 3.500 0 0 1 7 0v3"/>', edit: '<path d="M4 20l1-4L16 5l3 3L8 19Z"/>', race: '<path d="M6 21V3.500M6 4.500h12v9H6M10 4.500v9M14 4.500v9M6 9h12"/>'};
 const icon = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const key = (n, text, k) => icon(n) + `<span>${text}</span>` + (k ? `<kbd translate="no">${k}</kbd>` : '');
 // The road as a direction sign draws a junction: one thick line, seen from above, an arrow where it leaves
@@ -1959,10 +2029,10 @@ function project(x, y, z) { // world -> screen, or null behind the eye
 
 // ================================================================ a run
 const LAMPS = {first: 1.7, again: .85};
-let run = null, phase = 'load', left = 0, lampSet = 0, tapeNow = null, ghosts = [], cup = null, trial = null, after = 0, was = BC.newCar(), shown = BC.newCar(), rest = 0, stuck = 0, chipT = 0, chipAt = -1, fell = 0, token = 0, record = null, endT = 0;
+let run = null, phase = 'load', left = 0, lampSet = 0, tapeNow = null, ghosts = [], cup = null, trial = null, duel = null, after = 0, was = BC.newCar(), shown = BC.newCar(), rest = 0, stuck = 0, chipT = 0, chipAt = -1, fell = 0, token = 0, record = null, endT = 0;
 let trying = -1; const clock = {now: 0}, paint = () => { const p = PAINTS[trying >= 0 ? trying : mayPaint(save.set.paint) ? save.set.paint : 0]; return {c: p.c, d: p.d, style: p.s, no: '17', paint: lin(p.c), trim: lin(p.d), dirt: shown.dirt || 0}; };
 async function drive(r, o = {}) {
-    const my = ++token; cup = o.cup || null; trial = o.trial || null; Snd.click(); show(null); mode = 'run'; phase = 'load'; document.body.className = 'run'; $('menu').hidden = $('edit').hidden = true; curtain(r);
+    const my = ++token; cup = o.cup || null; trial = o.trial || null; duel = o.duel || null; Snd.click(); show(null); mode = 'run'; phase = 'load'; document.body.className = 'run'; $('menu').hidden = $('edit').hidden = true; curtain(r);
     if (r.id[0] !== 'x') keep(s => s.last = r.id);
     const ok = await bring(r); if (my !== token) return; if (!ok) { curtain(null); toast('That road would not load. Try again.'); return toMenu(); }
     $('hud').hidden = false; await haunt(r, my); if (my !== token) return; curtain(null); begin(true);
@@ -1970,7 +2040,7 @@ async function drive(r, o = {}) {
 }
 // who else is on the road
 async function haunt(r, my) {
-    ghosts = []; const mine = best(r), t = mine && getTape(r.id), g = save.set.ghosts, list = [];
+    ghosts = []; if (duel) return duelGhost(r, my); const mine = best(r), t = mine && getTape(r.id), g = save.set.ghosts, list = [];
     if (t && g !== 'none' && !cup) ghosts.push({tape: t, car: ghostCar(), name: 'You', col: '#ffffff', me: 1, splits: mine.s || []});
     if (r.t && g !== 'none') {
         const riv = rivals(r);
@@ -1987,7 +2057,7 @@ async function time(r) {
 }
 function begin(first) {
     if (!T) return; hands.letGo && first && held.clear();
-    run = BC.newRun(T); tapeNow = BC.newTape(); phase = 'count'; $('hud').classList.remove('going'); left = first ? LAMPS.first : LAMPS.again; lampSet = 0; rest = 0; stuck = 0; after = 0; fell = 0; record = null; BC.copyCar(run.car, was); BC.copyCar(run.car, shown); shown.roll = 0; shown.sp = null; shown.droop = 0; if (first) shown.dirt = 0; cam.cold = true; lines[0] = lines[1] = null; Snd.reset(); show(null); chips(null);
+    run = BC.newRun(T); tapeNow = BC.newTape(); phase = 'count'; $('hud').classList.remove('going'); left = first ? LAMPS.first : LAMPS.again; lampSet = 0; rest = 0; stuck = 0; after = 0; fell = 0; record = null; for (const g of ghosts) { g.done = false; g.behind = undefined; g.at = 0; } BC.copyCar(run.car, was); BC.copyCar(run.car, shown); shown.roll = 0; shown.sp = null; shown.droop = 0; if (first) shown.dirt = 0; cam.cold = true; lines[0] = lines[1] = null; Snd.reset(); show(null); chips(null);
     $('hud').hidden = false; $('hud').classList.remove('over'); aims(); lamps(0); if (cup) keep(s => { if (s.run) s.run.tries = cup.tries; });
 }
 function restart() {
@@ -2023,7 +2093,7 @@ const speedK = () => save.set.unit === 'mph' ? 2.237 : 3.6;
 const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function aims() { // what to beat: the next medal and one's own time
     const b = best(road), t = b && b.t, m = medalOf(road), M = road.a && BC.medalTimes(road.a), n = Math.min(4, m + 1); let h = '';
-    if (cup) h = `<div><span>Try ${cup.tries} of 3</span></div><div><span>Best here</span><span>${cup.best ? fmt(cup.best) : '-'}</span></div>`;
+    if (duel) h = duelAims(); else if (cup) h = `<div><span>Try ${cup.tries} of 3</span></div><div><span>Best here</span><span>${cup.best ? fmt(cup.best) : '-'}</span></div>`;
     else { if (M && m < 4) h += `<div>${medal(n)}<span>${MEDALS[n]}</span><span>${fmt([0, M.bronze, M.silver, M.gold, M.author][n])}</span></div>`; if (t) h += `<div>${m === 4 ? medal(4) : ''}<span>Best</span><span>${fmt(t)}</span></div>`; if (!h) h = `<div><span>${road.own ? 'Set the first time' : 'Timing the medals'}</span></div>`; }
     $('aims').innerHTML = h;
 }
@@ -2032,7 +2102,7 @@ function chips(list) { const s = $('splits'); if (!list) { s.innerHTML = ''; chi
 const rivalsHere = () => ghosts.filter(g => !g.me);
 function passed(i) {
     const t = run.splits[i], list = [], mine = best(road), g = rivalsHere();
-    if (mine && !cup && mine.s && mine.s[i]) list.push({n: 'Best', d: t - mine.s[i]});
+    if (mine && !cup && !duel && mine.s && mine.s[i]) list.push({n: 'Best', d: t - mine.s[i]});
     if (cup) { const pos = 1 + g.filter(x => x.splits[i] < t).length; const lead = g.map(x => x.splits[i]).sort((a, b) => a - b)[0]; if (lead) list.push({n: ordinal(pos), d: t - lead}); }
     else if (g.length) { const x = g.length === 1 ? g[0] : g.slice().sort((a, b) => a.time - b.time)[0]; if (x.splits[i]) list.push({n: x.name, d: t - x.splits[i]}); }
     chips(list.length ? list : null); Snd.gate(list.length ? list[0].d <= 0 : null); hint(null);
@@ -2065,7 +2135,7 @@ function curtain(r) { const c = $('curtain'); if (!r) { c.classList.remove('on')
 // ================================================================ the end of a run
 function finish() {
     const t = run.time, r = road, old = best(r), before = medalOf(r); hint(null); $('hud').classList.add('over');
-    record = {t, old: old && old.t, before, first: !old};
+    record = {t, old: old && old.t, before, first: !old}; if (duel) duelResult(t); askPersist();
     if (r.own && !r.a) { r.own.at = r.a = t; keep(s => { const o = s.own.find(x => ownRoad(x).id === r.id); if (o) o.at = t; }); record.signed = 1; }
     if (cup) cup.best = cup.best ? Math.min(cup.best, t) : t;
     if (!old || t < old.t) { keep(s => { const o = s.r[r.id]; if (!o || t < o.t) s.r[r.id] = {t, s: run.splits.slice(), n: (o ? o.n || 0 : 0) + 1}; }); putTape(r.id, tapeNow); if (old) record.better = 1; } else keep(s => { if (s.r[r.id]) s.r[r.id].n = (s.r[r.id].n || 0) + 1; });
@@ -2076,7 +2146,7 @@ function finish() {
 // eight names, one of them yours
 function table(rows, me) { return rows.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}</td><td translate="no">${x.me ? 'You' : esc(x.name)}</td><td class="num" translate="no">${x.v}</td></tr>`).join(''); }
 function report() {
-    if (cup) return cupReport(); if (trial) return trialReport();
+    if (cup) return cupReport(); if (trial) return trialReport(); if (duel) return duelReport();
     const r = road, R = record, m = medalOf(r), M = r.a ? BC.medalTimes(r.a) : null, next = Math.min(4, m + 1), goal = M && m < 4 ? [0, M.bronze, M.silver, M.gold, M.author][next] : 0;
     const riv = rivals(r), all = [...riv.map(x => ({name: x.name, t: x.t})), {me: 1, t: best(r).t}].sort((a, b) => a.t - b.t).map(x => ({...x, v: fmt(x.t)}));
     const line = R.signed ? 'Your road, your author time. Now it can be shared.' : R.better ? `${gap(R.t - R.old)} on your best` : R.first ? 'First time on the board' : `${gap(R.t - R.old)} on your best, ${fmt(R.old)}`;
@@ -2086,7 +2156,7 @@ function report() {
     buttons($('rBtns'), [['re', 'Again', 'R', restart, 1], r.series.id === 'd' || r.own ? ['share', 'Share', 'S', () => shareRun(r, R.t)] : after && ['next', 'Next road', 'N', () => drive(after)], ['back', 'Menu', 'Esc', toMenu]]);
     $('rRel').toggleAttribute('daily', r.id[0] === 'd'); show('result'); if (R.new && m) { setTimeout(() => { if (open === 'result') { Snd.stamp(); Snd.medal(m); } }, 320); } else Snd.medal(R.better || R.first ? 1 : 0);
 }
-function buttons(box, list) { box.textContent = ''; for (const b of list) { if (!b) continue; const e = document.createElement('button'); e.className = 'key big' + (b[4] ? ' hot' : ''); e.innerHTML = key(b[0], b[1], b[2]); e.onclick = b[3]; e.dataset.k = b[2] || ''; box.append(e); } }
+function buttons(box, list) { box.textContent = ''; if (box.id === 'rBtns') { box.className = 'btns'; $('result').classList.remove('mid'); } for (const b of list) { if (!b) continue; const e = document.createElement('button'); e.className = 'key big' + (b[4] ? ' hot' : ''); e.innerHTML = key(b[0], b[1], b[2]); e.onclick = b[3]; e.dataset.k = b[2] || ''; box.append(e); } }
 function show(id) {
     for (const c of ['result', 'pause', 'sets']) if (c !== id) $(c).hidden = true;
     open = id; document.body.classList.toggle('carded', !!id); document.body.classList.toggle('garage', id === 'sets' && mode === 'menu'); if (id !== 'sets') trying = -1; if (!id) return; const c = $(id); c.hidden = false; c.scrollTop = 0; if (!touch.matches) { const b = c.querySelector('.hot') || c.querySelector('button'); if (b) b.focus({preventScroll: true, focusVisible: false}); }
@@ -2102,7 +2172,7 @@ function readLink() {
 }
 
 // ================================================================ pause, settings, garage
-function pause(force) { if (mode !== 'run') return; if (open === 'pause') return force === true ? null : resume(); if (open || phase === 'load' || phase === 'done') return; hands.letGo(); $('pRoad').textContent = road.no + ' ' + road.name + (cup ? `, try ${cup.tries} of 3` : ''); buttons($('pBtns'), [['play', 'Carry on', 'Esc', resume, 1], ['re', 'Restart', 'R', restart], phase === 'drive' && ['flag', 'Last gate', '↵', () => { resume(); lastGate(); }], ['gear', 'Settings', '', () => settings('pause')], cup && ['next', 'Leave this road', '', () => cupNext()], ['back', trial ? 'Back to the plans' : cup ? 'Menu, cup is kept' : 'Menu', '', () => trial ? toEdit() : toMenu()]]); show('pause'); }
+function pause(force) { if (mode !== 'run') return; if (open === 'pause') return force === true ? null : resume(); if (open || phase === 'load' || phase === 'done') return; hands.letGo(); $('pRoad').textContent = road.no + ' ' + road.name + (cup ? `, try ${cup.tries} of 3` : duel ? ', race vs CPU' : ''); buttons($('pBtns'), [['play', 'Carry on', 'Esc', resume, 1], ['re', 'Restart', 'R', restart], phase === 'drive' && ['flag', 'Last gate', '↵', () => { resume(); lastGate(); }], ['gear', 'Settings', '', () => settings('pause')], cup && ['next', 'Leave this road', '', () => cupNext()], ['back', trial ? 'Back to the plans' : cup ? 'Menu, cup is kept' : 'Menu', '', () => trial ? toEdit() : toMenu()]]); show('pause'); }
 function resume() { show(null); hands.letGo(); }
 let setsFrom = null;
 function settings(from) {
@@ -2110,12 +2180,12 @@ function settings(from) {
     $('sPlate').innerHTML = `<h2>Garage</h2><div class="paints">${PAINTS.map((p, i) => { if (p.need === 'old' && !save.old) return ''; const may = mayPaint(i); return `<button data-paint="${i}" aria-pressed="${s.paint === i}" ${trying === i ? 'class="try"' : ''} ${may ? '' : 'aria-disabled="true"'} style="--c:${p.c};--d:${p.d}"><i>${may ? '' : icon('lock')}</i><span>${p.n}</span>${may ? '' : `<small>${medal(p.need[0])}${n[p.need[0]]}/${p.need[1]}</small>`}</button>`; }).join('')}</div>
 <h2>Settings</h2><dl class="opts"><dt>Sound</dt><dd>${pick('sound', [[true, 'On'], [false, 'Off']])}</dd><dt>Ghosts</dt><dd>${pick('ghosts', [['next', 'Next medal'], ['all', 'All seven'], ['mine', 'Only mine'], ['none', 'None']])}</dd><dt>Steering</dt><dd>${pick('steer', [['direct', 'Direct'], ['gentle', 'Gentle']])}</dd><dt>Camera</dt><dd>${pick('cam', [[0, 'Near'], [1, 'Far'], [2, 'Bonnet']])}</dd><dt>Speed</dt><dd>${pick('unit', [['km/h', 'km/h'], ['mph', 'mph']])}</dd></dl>
 <h2 class="keysonly">Controls</h2><dl class="ctl keysonly"><dt>Gas, steer</dt><dd>${K('W')}${K('A')}${K('D')} or arrows</dd><dt>Brake, reverse</dt><dd>${K('Space')} ${K('S')} ${K('↓')}</dd><dt>Restart</dt><dd>${K('R')} ${K('Backspace')}</dd><dt>Last gate</dt><dd>${K('Enter')} at speed, twice: standing</dd><dt>Camera</dt><dd>${K('C')}</dd><dt>Gamepad</dt><dd>Stick, triggers, ${K('B')} last gate, ${K('Y')} restart</dd></dl>
-${save.old ? `<h2>Records from the old circuits</h2><dl class="ctl num" translate="no">${Object.keys(save.old.t).map(k => `<dt>${OLD[k]}</dt><dd>${save.old.t[k].lap ? fmt(save.old.t[k].lap * (save.old.t[k].lap < 1000 ? 1000 : 1)) + ' lap' : ''}${save.old.t[k].place ? ', ' + ordinal(save.old.t[k].place) : ''}</dd>`).join('')}${save.old.champ ? `<dt>Championship</dt><dd>${ordinal(save.old.champ)}</dd>` : ''}</dl>` : ''}<div class="btns"><button class="key big hot" id="sDone"><span>Done</span></button></div>`;
-    $('sDone').onclick = () => closeSets(); show('sets');
+${save.old ? `<h2>Records from the old circuits</h2><dl class="ctl num" translate="no">${Object.keys(save.old.t).map(k => `<dt>${OLD[k]}</dt><dd>${save.old.t[k].lap ? fmt(save.old.t[k].lap * (save.old.t[k].lap < 1000 ? 1000 : 1)) + ' lap' : ''}${save.old.t[k].place ? ', ' + ordinal(save.old.t[k].place) : ''}</dd>`).join('')}${save.old.champ ? `<dt>Championship</dt><dd>${ordinal(save.old.champ)}</dd>` : ''}</dl>` : ''}${saveBox()}<div class="btns"><button class="key big hot" id="sDone"><span>Done</span></button></div>`;
+    $('sDone').onclick = () => closeSets(); show('sets'); savePers();
 }
 function closeSets() { if (setsFrom === 'pause') { open = null; pause(); } else { show(null); if (mode === 'menu') $('mSet').focus({preventScroll: true}); } }
 $('sPlate').addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b) return;
+    const b = e.target.closest('button'); if (!b) return; if (b.dataset.save) return saveAct(b);
     if (b.dataset.paint) { const i = +b.dataset.paint; if (!mayPaint(i)) { Snd.click(); trying = mode === 'menu' ? i : -1; return toast(`${PAINTS[i].n}: ${PAINTS[i].need[1]} ${MEDALS[PAINTS[i].need[0]].toLowerCase()} medals`); } trying = -1; keep(s => s.set.paint = i); }
     else if (b.dataset.set) { const k = b.dataset.set, v = b.dataset.v; keep(s => s.set[k] = k === 'sound' ? v === 'true' : k === 'cam' ? +v : v); if (k === 'sound') { Snd.mute(); soundIcon(); } if (k === 'unit') units(); if (k === 'ghosts' && mode === 'run' && road) haunt(road, token); } else return;
     Snd.click(); const at = b.dataset.paint ? `[data-paint="${b.dataset.paint}"]` : `[data-set="${b.dataset.set}"][data-v="${b.dataset.v}"]`, y = $('sets').scrollTop; settings(); $('sets').scrollTop = y; const n = $('sPlate').querySelector(at); if (n) n.focus({preventScroll: true});
@@ -2125,7 +2195,7 @@ const soundIcon = () => { $('mSound').innerHTML = icon(save.set.sound ? 'on' : '
 // ================================================================ the menu
 const phone = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 559px)'); phone.addEventListener('change', () => mode === 'menu' && goals()); let tab = 'b', chosen = null; const demo = {tape: null, t: 0, car: ghostCar(), d: null};
 const TABS = () => [...BC.SERIES, DAY, OWN];
-function toMenu() { token++; mode = 'menu'; cup = null; trial = null; phase = 'load'; ghosts = []; show(null); curtain(null); hint(null); hands.letGo(); document.body.className = 'menu'; $('hud').hidden = $('edit').hidden = true; $('menu').hidden = false; cam.cold = true; puffs.clear(); save = read(); tab = road ? road.series.id : tab; if (!TABS().some(x => x.id === tab)) tab = 'b'; paintMenu(); choose(chosen || roadsOf(tab)[0], true); const d = $('drive'); if (!touch.matches) d.focus({preventScroll: true, focusVisible: false}); }
+function toMenu() { token++; mode = 'menu'; cup = null; trial = null; duel = null; phase = 'load'; ghosts = []; show(null); curtain(null); hint(null); hands.letGo(); document.body.className = 'menu'; $('hud').hidden = $('edit').hidden = true; $('menu').hidden = false; cam.cold = true; puffs.clear(); save = read(); tab = road ? road.series.id : tab; if (!TABS().some(x => x.id === tab)) tab = 'b'; paintMenu(); choose(chosen || roadsOf(tab)[0], true); const d = $('drive'); if (!touch.matches) d.focus({preventScroll: true, focusVisible: false}); }
 function paintMenu() {
     $('tabs').innerHTML = TABS().map(s => { const l = s.id === 'd' || s.id === 'x' ? null : roadsOf(s.id), n = l && l.filter(r => medalOf(r) >= 3).length; return `${s.id === 'd' ? '<hr>' : ''}<button class="tab c-${s.id}" role="tab" data-tab="${s.id}" aria-selected="${s.id === tab}"><i></i>${s.name}${l ? `<small class="num" aria-label="${n} of 5 gold">${medal(3)}${n}/5</small>` : ''}</button>`; }).join('');
     const list = roadsOf(tab); $('roads').innerHTML = list.map(r => { const b = best(r); return `<button class="road sign c-${r.series.id}" role="option" data-road="${r.id}" aria-selected="${chosen && chosen.id === r.id}"><span class="no" translate="no">${esc(r.no)}</span>${glyph(r.notes)}<span class="nm" translate="no">${esc(r.name)}</span><span class="tm num" translate="no">${b ? fmt(b.t) : ''}</span>${medalOf(r) ? medal(medalOf(r)) : ''}</button>`; }).join('') + (tab === 'x' ? `<button class="road sign c-x new" data-new="1"><span class="plus">${icon('plus')}</span><span class="nm">Build a road</span></button>` : '');
@@ -2139,7 +2209,7 @@ function goals() {
     if (BC.SERIES.some(s => s.id === tab)) h = `<button class="key" data-more="cup">${icon('cup')}<span>${phone.matches ? c ? `Cup, road ${save.run.i + 1}` : 'Cup' : c ? `Go on with the cup, road ${save.run.i + 1}` : 'Drive the cup'}</span>${save.cup[tab] ? `<b class="pl">${ordinal(save.cup[tab])}</b>` : ''}</button><button class="key slim" data-more="day">${icon('day')}<span>Today</span></button><button class="key slim" data-more="mine">${icon('edit')}<span>Build</span></button>`;
     if (tab === 'x') h = `<button class="key" data-more="edit">${icon('edit')}<span>Change</span></button><button class="key" data-more="share">${icon('share')}<span>Share</span></button><button class="key" data-more="bin" aria-label="Delete this road">${icon('bin')}</button>`;
     if (tab === 'd') { const n = streak(); h = n > 1 ? `<p class="streak">${n} days in a row</p>` : ''; }
-    more.innerHTML = h; $('drive').innerHTML = 'Drive';
+    more.innerHTML = raceKey(r) + h; $('drive').innerHTML = 'Drive';
 }
 function streak() { let n = 0, d = dayNo(); const on = k => save.days[dayKey(k)] && save.days[dayKey(k)].on; if (!on(d)) d--; while (on(d)) { n++; d--; } return n; }
 let slow = 0;
@@ -2150,9 +2220,66 @@ function choose(r, now) {
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
 function goTab(t, r) { tab = t; const l = roadsOf(t); chosen = r || l.find(x => x.id === save.last) || l.find(x => medalOf(x) < 3) || l[0] || null; Snd.click(); paintMenu(); choose(chosen, true); const el = $('tabs').querySelector('[aria-selected=true]'), b = $('tabs'); if (el) b.scrollTo({left: el.offsetLeft - (b.clientWidth - el.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth'}); }
 $('roads').addEventListener('click', e => { const b = e.target.closest('.road'); if (!b) return; if (b.dataset.new) return plan(null); const r = findRoad(b.dataset.road); if (chosen && chosen.id === r.id && document.activeElement === b && choose.at > performance.now() - 450) return drive(r); choose.at = performance.now(); Snd.click(); choose(r); });
-$('more').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; if (k === 'cup') cupStart(tab); if (k === 'day') goTab('d'); if (k === 'mine') goTab('x'); if (k === 'edit') plan(chosen.own); if (k === 'share') { if (chosen.a) shareRoad(chosen); else toast('Drive it to the finish once, then it can be shared.'); } if (k === 'bin') { const o = chosen.own, id = chosen.id; if (b.dataset.sure) { keep(s => s.own = s.own.filter(x => ownRoad(x).id !== id)); chosen = ownRoads()[0] || null; paintMenu(); choose(chosen, true); toast(`${o.name || 'The road'} is gone`); } else { b.dataset.sure = 1; b.innerHTML = icon('bin') + '<span>Really?</span>'; } } });
+$('more').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; if (k === 'duel') return duelPick(); if (k === 'cup') cupStart(tab); if (k === 'day') goTab('d'); if (k === 'mine') goTab('x'); if (k === 'edit') plan(chosen.own); if (k === 'share') { if (chosen.a) shareRoad(chosen); else toast('Drive it to the finish once, then it can be shared.'); } if (k === 'bin') { const o = chosen.own, id = chosen.id; if (b.dataset.sure) { keep(s => s.own = s.own.filter(x => ownRoad(x).id !== id)); chosen = ownRoads()[0] || null; paintMenu(); choose(chosen, true); toast(`${o.name || 'The road'} is gone`); } else { b.dataset.sure = 1; b.innerHTML = icon('bin') + '<span>Really?</span>'; } } });
 $('drive').onclick = () => chosen ? drive(chosen) : plan(null); $('mSet').onclick = () => settings('menu'); $('mSound').onclick = () => { keep(s => s.set.sound = !s.set.sound); Snd.mute(); soundIcon(); Snd.click(); };
 
+// ================================================================ a race: one CPU driver beside you, first over the line wins
+// The CPU drives the same bot drive as the ghosts do, but it is a solid car on the grid, and it has a name, a place and a gap.
+const DUEL = ['Rookie', 'Club', 'Pro', 'Ace'], DUEL_AT = [6, 4, 2, 0], DUEL_K = [31, 27, 23, 0];     // which of the seven on this road (slowest .. fastest); a bot's skill where the seven have not been timed yet
+const rivalLook = i => { const d = i === 2 || i === 6 ? '#15161a' : '#f4f1e8'; return {c: SEVEN[i], d, style: [0, 2, 3, 1, 0, 2, 3][i], no: ['4', '8', '12', '21', '33', '46', '71'][i], paint: lin(SEVEN[i]), trim: lin(d), dirt: .25}; };
+const duelLevel = () => clamp(+save.set.cpu | 0, 0, 3), duelRec = (r, lv) => (save.duel.roads[r.id] || [])[lv] || [0, 0];
+async function duelGhost(r, my) {
+    const lv = duel.lvl, R = rivals(r), x = R[DUEL_AT[lv]], name = x ? x.name : BC.RIVALS[DUEL_AT[lv]], k0 = x ? x.k : DUEL_K[lv], at = BC.RIVALS.indexOf(name);
+    let d = null; for (const k of [k0, 12, 23, 29, 31].filter((v, i, a) => v >= k0 && a.indexOf(v) === i)) { d = await Promise.race([driveOf(r, k), new Promise(f => setTimeout(() => f(null), 15000))]); if (my !== token) return; if (d && d.time > 0) break; d = null; }
+    if (my !== token || road !== r) return;
+    if (!d) { duel = null; aims(); return toast("The CPU can't drive this road. A time trial, then."); }
+    ghosts = [{cpu: 1, name, col: SEVEN[at], lvl: lv, tape: d.tape, splits: d.splits, time: d.time, car: ghostCar(), look: rivalLook(at), side: 0}];
+}
+// where the CPU's car is drawn: its own line, a little aside on the grid and wherever it would otherwise sit inside yours, and at the side of the road once over the line
+function cpuCar(g, t, dt, stop) {
+    const c = g.car, end = (g.tape.n - 1) / 15, over = t - end;
+    if (g.v0 === undefined) { poseCar(g.tape, Math.max(0, end - .3), c); g.v0 = c.speed; }
+    poseCar(g.tape, Math.min(t, end), c);
+    if (over > 0) { const q = 2.4, v = g.v0 * Math.exp(-over * q), s = Math.min(14, g.v0 * (1 - Math.exp(-over * q)) / q); c.x += c.fx * s; c.y += c.fy * s; c.z += c.fz * s; c.vx = c.fx * v; c.vy = c.fy * v; c.vz = c.fz * v; c.speed = v; }
+    const dx = c.x - shown.x, dy = c.y - shown.y, dz = c.z - shown.z, fw = dx * shown.fx + dy * shown.fy + dz * shown.fz, lt = dx * shown.rx + dy * shown.ry + dz * shown.rz;
+    let want = 0; if (Math.abs(fw) < 5.4 && Math.abs(dy) < 3 && Math.abs(lt) < 2.5) { const sg = Math.abs(lt) > .4 ? Math.sign(lt) : g.sgn || 1; g.sgn = sg; want = sg * 2.5 - lt; }
+    if (over > .5) want = 3.6; if (phase === 'count' || g.side === undefined) g.side = want; else g.side += (want - g.side) * (1 - Math.exp(-(stop ? 0 : dt) * 7));
+    c.x += c.rx * g.side; c.y += c.ry * g.side; c.z += c.rz * g.side;
+    g.live = true; g.seen = 1; lag(g, shown, t); springs(c, stop ? 0 : dt); V.cars.push({car: c, ...g.look});
+}
+function duelAims() { const g = ghosts.find(x => x.cpu), n = g ? g.name : BC.RIVALS[DUEL_AT[duel.lvl]]; return `<div><span>${esc(n)}</span><small>${DUEL[duel.lvl]}</small></div><div><span id="dPos">Ready</span><span id="dGap"></span></div>`; }
+function duelHud() {
+    const g = ghosts[0]; if (!g || !g.cpu || phase !== 'drive' || !$('dPos')) return;
+    if (!g.done && run.t >= g.time / 1000) { g.done = true; toast(`${g.name} takes the flag: ${fmt(g.time)}`); Snd.gate(false); }
+    if (g.done) { put($('dPos'), '2nd'); put($('dGap'), '\u2212' + (run.t - g.time / 1000).toFixed(1)); $('dGap').className = 'dn'; return; }
+    if (g.behind === undefined) return; const ahead = g.behind <= 0;
+    put($('dPos'), ahead ? '1st' : '2nd'); put($('dGap'), (ahead ? '+' : '\u2212') + Math.abs(g.behind).toFixed(2)); $('dGap').className = ahead ? 'up' : 'dn';
+}
+function duelResult(t) {
+    const g = ghosts.find(x => x.cpu); if (!g || !(g.time > 0)) { duel = null; return; }
+    const won = t < g.time, lv = duel.lvl, id = road.id; record.duel = {won, d: t - g.time, cpu: g.time, name: g.name, lvl: lv};
+    keep(s => { const D = s.duel; if (won) { D.w++; D.streak++; D.best = Math.max(D.best, D.streak); } else { D.l++; D.streak = 0; } const a = D.roads[id] || (D.roads[id] = [[0, 0], [0, 0], [0, 0], [0, 0]]); a[lv][won ? 0 : 1]++; const ks = Object.keys(D.roads); while (ks.length > 120) delete D.roads[ks.shift()]; });
+}
+function duelReport() {
+    const r = road, R = record, D = R.duel, lv = D.lvl, rec = duelRec(r, lv), streak = save.duel.streak, margin = (Math.abs(D.d) / 1000).toFixed(3);
+    const rows = [{name: D.name, v: fmt(D.cpu), t: D.cpu}, {me: 1, v: fmt(R.t), t: R.t}].sort((a, b) => a.t - b.t);
+    const pb = R.signed ? 'Your road, your author time' : R.better ? `New best time, ${gap(R.t - R.old)}` : R.first ? 'First time on the board' : '';
+    $('rPlate').className = 'plate sign';
+    $('rPlate').innerHTML = `<div class="rmain"><div class="rpos ${D.won ? 'p1' : 'p2'}"><b>${D.won ? 1 : 2}</b><small>${D.won ? 'st' : 'nd'}</small></div><div><h2 translate="no">${esc(r.no)} ${esc(r.name)}</h2><b class="time num" translate="no">${D.won ? 'You win' : 'You lose'}</b><p class="${D.won ? 'good' : ''}" translate="no">${D.won ? `You beat ${esc(D.name)} by ${margin} s` : `${esc(D.name)} wins by ${margin} s`}</p><p class="next">${DUEL[lv]} here: ${rec[0]} won, ${rec[1]} lost${D.won && streak > 1 ? `. ${streak} wins in a row` : ''}${pb ? '. ' + pb : ''}</p></div></div><table class="board">${table(rows)}</table>`;
+    const up = D.won && lv < 3, down = !D.won && lv > 0;
+    buttons($('rBtns'), [['re', 'Rematch', 'R', restart, 1], up && ['next', `Harder: ${DUEL[lv + 1]}`, 'N', () => duelGo(lv + 1)], down && ['next', `Easier: ${DUEL[lv - 1]}`, 'N', () => duelGo(lv - 1)], ['back', 'Menu', 'Esc', toMenu]]);
+    show('result'); Snd.medal(D.won ? 3 : 0);
+}
+function duelGo(lv, r = road) { keep(s => s.set.cpu = lv); drive(r, {duel: {lvl: lv}}); }
+function raceKey(r) { const d = save.duel.roads[r.id] || [], w = d.reduce((a, x) => a + x[0], 0), l = d.reduce((a, x) => a + x[1], 0); return `<button class="key duel" data-more="duel">${icon('race')}<span>${phone.matches ? 'Race' : 'Race a CPU'}</span>${w + l ? `<b class="num">${w}\u2013${l}</b>` : ''}</button>`; }
+function duelPick() {
+    const r = chosen; if (!r) return; Snd.click(); const R = rivals(r), D = save.duel;
+    $('rPlate').className = 'plate sign';
+    $('rPlate').innerHTML = `<h2 translate="no">${esc(r.no)} ${esc(r.name)}</h2><p>Race a CPU driver side by side. First over the line wins, and your time still counts for the medals.</p>${D.w + D.l ? `<p class="next">Overall ${D.w} won, ${D.l} lost${D.streak > 1 ? `, ${D.streak} in a row` : ''}</p>` : ''}`;
+    buttons($('rBtns'), [['back', 'Back', 'Esc', () => { show(null); if (!touch.matches) $('drive').focus({preventScroll: true, focusVisible: false}); }]]);
+    const box = $('rBtns'); DUEL.slice().reverse().forEach((n, j) => { const i = 3 - j, x = R[DUEL_AT[i]], w = duelRec(r, i), b = document.createElement('button'); b.className = 'key big' + (i === duelLevel() ? ' hot' : ''); b.innerHTML = `${icon('race')}<span>${n}</span><small class="num" translate="no">${x ? fmt(x.t) : ''}${w[0] + w[1] ? `${x ? ' \u00b7 ' : ''}${w[0]}\u2013${w[1]}` : ''}</small>`; b.onclick = () => duelGo(i, r); box.prepend(b); });
+    box.className = 'btns col'; $('result').classList.add('mid'); show('result');
+}
 // ================================================================ a cup: five roads, three tries on each, seven rivals
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 function cupStart(s) { const c = save.run && save.run.s === s ? save.run : {s, i: 0, tries: 0, best: 0, done: []}; if (c.i >= 5) { c.i = 0; c.done = []; c.tries = 0; c.best = 0; } cup = {...c, done: c.done.slice()}; keep(x => x.run = {...cup}); cupRoad(); }
@@ -2186,7 +2313,7 @@ function plan(own) {
     Snd.click(); if (own) draft = {uid: own.uid || uid(), name: own.name, look: own.look, steps: own.notes.split(/[\s_]+/).filter(Boolean)}; else draft = save.draft && save.draft.steps.length > 1 ? save.draft : {uid: uid(), name: newName(), look: 'noon', steps: ['s80', 'l4.90', 's60']};
     if (!LOOKS[draft.look]) draft.look = 'noon'; toEdit();
 }
-function toEdit() { token++; mode = 'edit'; trial = null; cup = null; phase = 'load'; ghosts = []; show(null); hint(null); hands.letGo(); document.body.className = 'edit'; $('menu').hidden = $('hud').hidden = true; $('edit').hidden = false; desk.x = null; $('eName').value = draft.name; paintDesk(); redraw(true); }
+function toEdit() { token++; mode = 'edit'; trial = null; cup = null; duel = null; phase = 'load'; ghosts = []; show(null); hint(null); hands.letGo(); document.body.className = 'edit'; $('menu').hidden = $('hud').hidden = true; $('edit').hidden = false; desk.x = null; $('eName').value = draft.name; paintDesk(); redraw(true); }
 function paintDesk() {
     const seg = (k, list, on) => `<div class="seg" role="group" aria-label="${k}">${list.map(([v, t, c]) => `<button data-o="${k}" data-v="${v}" aria-pressed="${String(on) === String(v)}">${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`).join('')}</div>`, ground = ([...draftNotes().matchAll(/=(\w+)/g)].pop() || [0, 'road'])[1];
     const bend = BEND.exec(draft.steps[draft.steps.length - 1]); if (bend) { desk.g = +bend[2]; desk.a = +bend[3]; desk.b = !!bend[4]; }
@@ -2290,10 +2417,10 @@ function look(dt) {
         if (steps3 && phase === 'table') { for (const c of steps3) V.cars.push(c); chase(steps3[0].car, dt, {kind: 0, turn: Math.PI + .12 + Math.sin(clock.now * .25) * .3, far: 2.4, high: .2, look: 0, side: innerWidth > innerHeight * 1.2 ? 2.8 : 0}); }
         else {
             V.cars.push(me); const t = phase === 'count' ? 0 : run.t + (phase === 'done' ? endT : rest);
-            for (const g of ghosts) { g.live = poseCar(g.tape, t, g.car) || phase === 'count'; if (!g.live) continue; const c = g.car, d = Math.hypot(c.x - cam.eye[0], c.y - cam.eye[1], c.z - cam.eye[2]), lead = (c.x - shown.x) * cam.f[0] + (c.y - shown.y) * cam.f[1] + (c.z - shown.z) * cam.f[2], away = Math.hypot(c.x - shown.x, c.y - shown.y, c.z - shown.z), a = Math.max(clamp((lead - .5) / 4, 0, 1), clamp((away - 14) / 10, 0, 1)) * clamp((d - 6) / 3, 0, 1); g.seen = a; lag(g, shown, t); springs(c, stop ? 0 : dt); if (a > .02) V.cars.push({car: c, ghost: a * (ghosts.length > 3 ? .7 : 1), tint: g.lin || (g.lin = lin(g.col))}); }
+            for (const g of ghosts) { if (g.cpu) { cpuCar(g, t, dt, stop); continue; } g.live = poseCar(g.tape, t, g.car) || phase === 'count'; if (!g.live) continue; const c = g.car, d = Math.hypot(c.x - cam.eye[0], c.y - cam.eye[1], c.z - cam.eye[2]), lead = (c.x - shown.x) * cam.f[0] + (c.y - shown.y) * cam.f[1] + (c.z - shown.z) * cam.f[2], away = Math.hypot(c.x - shown.x, c.y - shown.y, c.z - shown.z), a = Math.max(clamp((lead - .5) / 4, 0, 1), clamp((away - 14) / 10, 0, 1)) * clamp((d - 6) / 3, 0, 1); g.seen = a; lag(g, shown, t); springs(c, stop ? 0 : dt); if (a > .02) V.cars.push({car: c, ghost: a * (ghosts.length > 3 ? .7 : 1), tint: g.lin || (g.lin = lin(g.col))}); }
             const over = phase === 'done' || phase === 'table'; if (over) cam.turn += dt * (.12 + 1.9 * Math.exp(-((endT - .9) ** 2) * 1.6)); else cam.turn = 0; chase(shown, dt, over ? {turn: cam.turn || 1e-4, kind: 0, high: -.4 * smooth(endT), far: 1.5 * smooth(endT), side: open && innerWidth > innerHeight * 1.2 ? 2.6 : 0, look: open && innerHeight > innerWidth ? -2.2 : 0} : {});
         }
-        put($('clock'), fmt(phase === 'count' ? 0 : phase === 'drive' ? (run.t + rest) * 1000 : run.done ? run.time : run.t * 1000)); put($('speed'), String(Math.round(shown.speed * speedK()))); if (chipAt >= 0 && run.t - chipAt > 2.6 && phase === 'drive') chips(null);
+        if (duel) duelHud(); put($('clock'), fmt(phase === 'count' ? 0 : phase === 'drive' ? (run.t + rest) * 1000 : run.done ? run.time : run.t * 1000)); put($('speed'), String(Math.round(shown.speed * speedK()))); if (chipAt >= 0 && run.t - chipAt > 2.6 && phase === 'drive') chips(null);
         Snd.engine(shown, inp, stop || phase === 'table' || phase === 'done' && open ? 0 : phase === 'count' ? 'rev' : 1);
     } else if (mode === 'menu') {
         if (demo.tape) { if (!calm.matches && !stop) demo.t += dt; if (!poseCar(demo.tape, demo.t, demo.car)) { demo.t = 0; cam.cold = true; blink(); poseCar(demo.tape, 0, demo.car); } } else { BC.place(T, demo.car, T.start); demo.car.roll = 0; }
@@ -2314,14 +2441,14 @@ function look(dt) {
 function open1(o) { // a road that came by link: into one's own list, unless it is there
     const r = ownRoad(o); if (!save.own.some(x => ownRoad(x).id === r.id)) keep(s => { s.own.unshift({uid: uid(), ...o}); s.own = s.own.slice(0, 40); }); const mine = ownRoads().find(x => x.id === r.id); chosen = mine; tab = 'x'; history.replaceState(null, '', location.pathname); toMenu(); toast(o.at ? `${o.name}: somebody drove it in ${fmt(o.at)}` : `${o.name} is in your list`);
 }
-$('mSet').innerHTML = icon('gear'); raise(); units(); soundIcon();
+$('mSet').innerHTML = icon('gear'); raise(); units(); soundIcon(); tidy(); if (read.rescued) setTimeout(() => toast('Your save could not be read, so a copy was set aside and a fresh one started.'), 1500);
 {
     const q = new URLSearchParams(location.search), o = readLink(), id = q.get('road');
     if (o) open1(o); else { chosen = q.has('daily') ? dayRoad(dayNo()) : id && /^(d\d{1,6}|[a-z]\d|x\w+)$/.test(id) && findRoad(id) || findRoad(save.last) || BC.ROADS[0]; road = chosen; tab = chosen.series.id; toMenu(); }
     document.body.classList.add('ready'); requestAnimationFrame(t => { last = t; frame(t); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => stage && stage.repaint());
 }
-window.__bc = {get shown() { return shown; }, get mode() { return mode; }, get phase() { return phase; }, get run() { return run; }, get T() { return T; }, get road() { return road; }, get open() { return open; }, get ghosts() { return ghosts; }, get cup() { return cup; }, get draft() { return draft; }, get stage() { return stage; }, cam, inp, BC, drive: (id, o) => drive(findRoad(id), o), step: dt => { clock.now += dt; look(dt); }, menu: toMenu,
+window.__bc = {get shown() { return shown; }, get mode() { return mode; }, get phase() { return phase; }, get run() { return run; }, get T() { return T; }, get road() { return road; }, get open() { return open; }, get ghosts() { return ghosts; }, get cup() { return cup; }, get duel() { return duel; }, get draft() { return draft; }, get stage() { return stage; }, cam, inp, BC, drive: (id, o) => drive(findRoad(id), o), step: dt => { clock.now += dt; look(dt); }, menu: toMenu,
     // for the tests: straight to the card at the end of a run
     result(ms) { return drive(mode === 'run' ? road : BC.ROADS[0]).then(() => { while (!run.done) { const l = run.T.gates[run.gate].i; BC.place(run.T, run.car, l - 1); run.car.vx = run.car.fx * 40; run.car.vy = run.car.fy * 40; run.car.vz = run.car.fz * 40; run.steps += 700; for (let i = 0; i < 40 && !run.done; i++) { const g = run.gate; BC.advance(run, inp); if (run.gate !== g) break; } } if (ms) run.time = ms; phase = 'done'; endT = 0; finish(); after = 9; report(); }); }};
 }
