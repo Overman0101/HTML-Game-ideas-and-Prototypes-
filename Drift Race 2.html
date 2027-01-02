@@ -1625,6 +1625,7 @@ function Stage(canvas) {
         const lod = V.cars.filter(k => k.lod), solid = V.cars.filter(k => !k.ghost && !k.lod).map(k => { const M = carMat(k.car); return {k, M, B: bodyMat(k.car), w: wheels(k.car, M)}; });
         // the four sides of the picture as planes, each with its true length: a phone held upright sees far less to the side than it does up and down
         const planes = BC.sides(VP), seen = o => BC.seen(planes, o), away = o => Math.hypot(o[0] - V.eye[0], o[2] - V.eye[2]) - o[3], one = m => gl.uniformMatrix4fv(U.car.uM, false, m), all = m => gl.drawArrays(gl.TRIANGLES, 0, m.n);
+        const vis = k => seen([k.car.x, k.car.y, k.car.z, 4]), solidV = solid.filter((o, i) => i === 0 || vis(o.k)), lodV = lod.filter(vis);
         hang('uAtlas', atlas); hang('uNoise', noise); hang('uLeaf', leaves); hang('uForm', form); hang('uShadow', null); hang('uShadowN', null); hang('uPic', null); hang('uDepth', null);
         gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL);
         // shadows
@@ -1641,9 +1642,9 @@ function Stage(canvas) {
         // ---- the cars come first: nothing behind them need be painted
         const dress = (u, k) => { const i = ground(k.car), t = W.T, y = V.under && k === me ? V.under[1] : t.py[i]; gl.uniform4f(u.uRd0, t.px[i], y, t.pz[i], t.s[i]); gl.uniform4f(u.uRdR, t.rx[i], 0, t.rz[i], t.hw[i]); gl.uniform4f(u.uRdF, t.tx[i], 0, t.tz[i], t.surf[i]); gl.uniform3fv(u.uTar, t.surf[i] === 1 ? [.30, .19, .105] : t.surf[i] === 2 ? [.42, .60, .78] : LK.tar); gl.uniform3fv(u.uSide, LK.side); gl.uniform3fv(u.uPaint, k.paint); gl.uniform3fv(u.uTrim, k.trim); gl.uniform1f(u.uBrake, k.brake ? 1 : 0); gl.uniform1f(u.uDirt, k.dirt || 0); gl.uniform3fv(u.uDirtC, LK.name === 'snow' ? [.93, .96, 1] : LK.name === 'gold' ? [.62, .47, .34] : [.44, .35, .27]); hang('uLivery', coat(k)); };
         let u = use('car'); gl.uniform1f(u.uGhost, 0); gl.uniform1f(u.uGlass, 0); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-        for (const o of solid) { const {k, B} = o; dress(u, k); one(B); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uSpin, 0); gl.bindVertexArray(car.body.v); all(car.body);
+        for (const o of solidV) { const {k, B} = o; dress(u, k); one(B); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uSpin, 0); gl.bindVertexArray(car.body.v); all(car.body);
             const spin = BC.clamp((k.car.speed - 9) / 12, 0, 1); gl.uniform1f(u.uSpin, spin); for (const m of o.w) { one(m[1]); gl.bindVertexArray(car.hub.v); all(car.hub); one(m[0]); gl.bindVertexArray(car.wheel.v); gl.uniform1f(u.uFade, 1); gl.drawArrays(gl.TRIANGLES, 0, car.wheel.n - W0.spokes); if (spin < 1) { gl.uniform1f(u.uFade, 1 - spin * .75); } else gl.uniform1f(u.uFade, .25); gl.drawArrays(gl.TRIANGLES, car.wheel.n - W0.spokes, W0.spokes); if (spin > 0) { one(m[1]); gl.uniform1f(u.uFade, spin * .55); gl.bindVertexArray(car.blur.v); all(car.blur); } } }
-        if (lod.length) { gl.uniform1f(u.uGhost, 2); for (const k of lod) { const M = carMat(k.car), ws = wheels(k.car, M); gl.uniform3fv(u.uTint, k.tint); one(M); gl.bindVertexArray(car.far.v); all(car.far); gl.uniform3f(u.uTint, .012, .012, .015); gl.bindVertexArray(car.farWheel.v); for (const m of ws) { one(m[0]); all(car.farWheel); } } gl.uniform1f(u.uGhost, 0); }
+        if (lodV.length) { gl.uniform1f(u.uGhost, 2); for (const k of lodV) { const M = carMat(k.car), ws = wheels(k.car, M); gl.uniform3fv(u.uTint, k.tint); one(M); gl.bindVertexArray(car.far.v); all(car.far); gl.uniform3f(u.uTint, .012, .012, .015); gl.bindVertexArray(car.farWheel.v); for (const m of ws) { one(m[0]); all(car.farWheel); } } gl.uniform1f(u.uGhost, 0); }
         gl.uniform1f(u.uFade, 1); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         // a sign or a tree that comes between the eye and the car is drawn with a gap, so that nobody drives blind
         const gapFor = (u, on) => gl.uniform4f(u.uGap, c.x, c.y, c.z, on && Math.hypot(c.x - V.eye[0], c.y - V.eye[1], c.z - V.eye[2]) > 3 ? 1 : 0);
@@ -1656,10 +1657,10 @@ function Stage(canvas) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-2, -4);
         if (skidN) { u = use('skid'); gl.uniform3fv(u.uSk, look.night ? [.003, .003, .004] : [.012, .012, .014]); gl.bindVertexArray(skid.v); gl.drawArrays(gl.TRIANGLES, 0, skidN * 6); }
         u = use('sign'); gapFor(u, 1); gl.uniformMatrix4fv(u.uM, false, ID); gl.bindVertexArray(W.signs.v); gl.drawArrays(gl.TRIANGLES, 0, W.signs.n);
-        gapFor(u, 0); gl.bindVertexArray(carSigns.v); for (const {B} of solid) { gl.uniformMatrix4fv(u.uM, false, B); gl.drawArrays(gl.TRIANGLES, 0, carSigns.n); }
+        gapFor(u, 0); gl.bindVertexArray(carSigns.v); for (const {B} of solidV) { gl.uniformMatrix4fv(u.uM, false, B); gl.drawArrays(gl.TRIANGLES, 0, carSigns.n); }
         gl.disable(gl.POLYGON_OFFSET_FILL);
-        u = use('car'); gl.uniform1f(u.uGlass, 1); gl.bindVertexArray(car.body.v); for (const {k, B} of solid) { dress(u, k); one(B); gl.enable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, car.glass); gl.disable(gl.CULL_FACE); } gl.uniform1f(u.uGlass, 0);
-        for (const {k, B} of solid) if (k.car.boost > 0) for (const s of [-.075, .075]) { const j = .8 + .4 * Math.random(); one(M4.mul(B, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, j, 0, s, -.225, -1.98, 1]))); gl.bindVertexArray(car.fire.v); all(car.fire); }
+        u = use('car'); gl.uniform1f(u.uGlass, 1); gl.bindVertexArray(car.body.v); for (const {k, B} of solidV) { dress(u, k); one(B); gl.enable(gl.CULL_FACE); gl.drawArrays(gl.TRIANGLES, 0, car.glass); gl.disable(gl.CULL_FACE); } gl.uniform1f(u.uGlass, 0);
+        for (const {k, B} of solidV) if (k.car.boost > 0) for (const s of [-.075, .075]) { const j = .8 + .4 * Math.random(); one(M4.mul(B, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, j, 0, s, -.225, -1.98, 1]))); gl.bindVertexArray(car.fire.v); all(car.fire); }
         const gs = V.cars.filter(k => k.ghost); if (gs.length) {
             gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
             for (const k of gs) { const M = carMat(k.car), ws = wheels(k.car, M); gl.uniform1f(u.uGhost, k.ghost); gl.uniform3fv(u.uTint, k.tint); for (const show of [false, true]) { gl.colorMask(show, show, show, show); one(M); gl.bindVertexArray(car.far.v); all(car.far); gl.bindVertexArray(car.farWheel.v); for (const m of ws) { one(m[0]); all(car.farWheel); } } }
@@ -2313,7 +2314,7 @@ async function raceGhost(r, my) {
     const base = r.base, lv = duel.lvl, R = rivals(base), pick = R.slice(LVL[lv].from, LVL[lv].from + 5), rnd = BC.rng(r.seed * 13 + lv + (save.races | 0)), slots = [0, 1, 2, 3, 4, 5].filter(k => k !== duel.slot);
     for (let i = slots.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [slots[i], slots[j]] = [slots[j], slots[i]]; }
     duel.sArch = T.s[T.start + 6]; duel.period = T.s[T.spans[1 + r.words][0]] - T.s[T.spans[1][0]];
-    bots = pick.map((x, n) => { const at = BC.RIVALS.indexOf(x.name), D = BC.newDriver(T, Object.assign({}, BC.SKILLS[x.k], {seed: 5 + n * 17, wobble: .18 + (n % 3) * .1})); return entity({cpu: 1, name: x.name, code: x.name.slice(0, 3).toUpperCase(), col: x.col, look: rivalLook(at), D, slot: slots[n], run: null, was: BC.newCar(), car: ghostCar(), live: true, seen: 1, behind: 0, slow: 0, nudge: 0}); });
+    bots = pick.map((x, n) => { const at = BC.RIVALS.indexOf(x.name), D = BC.newDriver(T, Object.assign({}, BC.SKILLS[x.k], {seed: 5 + n * 17, wobble: .18 + (n % 3) * .1})); return entity({cpu: 1, name: x.name, code: x.name.slice(0, 3).toUpperCase(), col: x.col, look: rivalLook(at), D, slot: slots[n], run: null, was: BC.newCar(), car: ghostCar(), live: true, seen: 1, behind: 0, slow: 0, nudge: 0, stun: 0, stunSteer: 0}); });
     duel.me = entity({me: 1, name: 'You', code: 'YOU', col: '#ffc50c'}); ghosts = bots.slice(); buildTower();
 }
 function buildTower() {
@@ -2323,7 +2324,7 @@ function buildTower() {
 // every start, and every restart, is a fresh grid
 function raceReset() {
     const me = duel.me, s = BC.slot(T, duel.slot); BC.place(T, run.car, s.i, s.off); Object.assign(me, {cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0, run}); duel.saved = false; duel.pos = 1;
-    for (const b of bots) { b.run = BC.newRun(T); const q = BC.slot(T, b.slot); BC.place(T, b.run.car, q.i, q.off); b.D.i = q.i; b.D.stuck = 0; b.D.wob = 0; BC.copyCar(b.run.car, b.was); BC.copyCar(b.run.car, b.car); b.car.roll = 0; b.car.sp = null; b.car.droop = 0; Object.assign(b, {cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0, slow: 0, nudge: 0}); }
+    for (const b of bots) { b.run = BC.newRun(T); const q = BC.slot(T, b.slot); BC.place(T, b.run.car, q.i, q.off); b.D.i = q.i; b.D.stuck = 0; b.D.wob = 0; BC.copyCar(b.run.car, b.was); BC.copyCar(b.run.car, b.car); b.car.roll = 0; b.car.sp = null; b.car.droop = 0; Object.assign(b, {cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0, slow: 0, nudge: 0, stun: 0, stunSteer: 0}); }
     $('tower').hidden = false;
 }
 const COAST_B = {steer: 0, gas: false, brake: true};
@@ -2345,20 +2346,41 @@ function raceStep() {
             for (const o of all) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z, fd = dx * sn + dz * cs, ld = dx * rx + dz * rz; if (fd > 1 && fd < 24 && Math.abs(ld) < 2.8) want = (ld > 0 ? -1 : 1) * (2.9 - Math.abs(ld)) * 1.1; }
             b.nudge += (want - b.nudge) * .35; b.D.nudge = b.nudge;
         }
-        BC.advance(b.run, BC.drive(b.D, c)); b.slow = c.speed < 4 && b.run.t > 2 || c.off > 5 ? b.slow + BC.DT : 0;
+        const inp = BC.drive(b.D, c); if (b.stun > 0) { b.stun -= BC.DT; inp.steer = clamp(inp.steer + b.stunSteer * Math.min(1, b.stun * 3), -1, 1); if (b.stun > .3) inp.gas = false; }
+        BC.advance(b.run, inp); b.slow = c.speed < 4 && b.run.t > 2 || c.off > 5 ? b.slow + BC.DT : 0;
         if (c.gone > .6 || b.slow > 1.5) { BC.respawn(b.run); b.D.i = b.run.saved ? b.run.savedAt : T.start; b.slow = 0; }
         stamp(b, c, b.run.t); lapStep(b, c, b.run.t); if (b.run.done) { b.finished = true; b.time = b.run.time; const lt = b.run.time / 1000 - b.lapT0; b.lapTimes.push(lt); if (lt < b.best) b.best = lt; }
     }
     // cars are not ghosts: whoever meets another is pushed off it; the player feels a little of it
-    for (let a = 0; a < all.length; a++) for (let q = a + 1; q < all.length; q++) touch2(all[a], all[q], a === 0);
+    const ents = [null, ...bots];
+    for (let a = 0; a < all.length; a++) for (let q = a + 1; q < all.length; q++) { const h = touch2(all[a], all[q], a === 0); if (h) { const k = a === 0 ? 1 : .6; knock(ents[a], h, -1, k); knock(ents[q], h, 1, k); } }
 }
+// a rival that takes a hard hit loses its line for a moment: it swerves, coasts and fights for the car back
+function knock(e, h, s, k) {
+    if (!e || e.finished || h.imp < 3) return; const c = e.run.car, lat = s * (h.nx * c.rx + h.nz * c.rz);
+    e.stun = Math.max(e.stun, Math.min(1.1, h.imp * .07 * k)); e.stunSteer = (lat >= 0 ? 1 : -1) * Math.min(.85, h.imp * .08 * k);
+}
+// cars have weight: the player's is six times a rival's, so a rival that is hit goes away hard (it bounces, is dragged along, pops up a little and loses its line) while the player only loses a little speed
+const BUMP = [-1.5, 0, 1.5], BUMP_R = 2.05;
 function touch2(a, b, aIsMe) {
-    const dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz; if (d2 > 25 || Math.abs(b.y - a.y) > 2.5) return;
-    for (const o1 of [-1.15, 1.15]) for (const o2 of [-1.15, 1.15]) {
-        const ax = a.x + a.fx * o1, az = a.z + a.fz * o1, bx = b.x + b.fx * o2, bz = b.z + b.fz * o2, ex = bx - ax, ez = bz - az, d = Math.hypot(ex, ez); if (d >= 2.1 || d < 1e-4) continue;
-        const nx = ex / d, nz = ez / d, pen = 2.1 - d, wa = aIsMe ? .12 : .5, wb = 1 - wa; a.x -= nx * pen * wa; a.z -= nz * pen * wa; b.x += nx * pen * wb; b.z += nz * pen * wb;
-        const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) continue; const j = -rv * 1.25; a.vx -= nx * j * wa; a.vz -= nz * j * wa; b.vx += nx * j * wb; b.vz += nz * j * wb; a.hit = Math.max(a.hit, -rv * .5); b.hit = Math.max(b.hit, -rv * .5);
+    const dx = b.x - a.x, dz = b.z - a.z; if (dx * dx + dz * dz > 40 || Math.abs(b.y - a.y) > 2.5) return 0;
+    let sx = 0, sz = 0, n = 0, pen = 0;
+    for (const o1 of BUMP) for (const o2 of BUMP) {
+        const ex = b.x + b.fx * o2 - a.x - a.fx * o1, ez = b.z + b.fz * o2 - a.z - a.fz * o1, d = Math.hypot(ex, ez); if (d >= BUMP_R || d < 1e-4) continue;
+        sx += ex / d; sz += ez / d; n++; if (BUMP_R - d > pen) pen = BUMP_R - d;
     }
+    if (!n) return 0;
+    let nl = Math.hypot(sx, sz); if (nl < 1e-3) { sx = dx; sz = dz; nl = Math.hypot(sx, sz) || 1; }
+    const nx = sx / nl, nz = sz / nl, ma = aIsMe ? 6 : 1, mb = 1, wa = mb / (ma + mb), wb = 1 - wa;
+    a.x -= nx * pen * wa; a.z -= nz * pen * wa; b.x += nx * pen * wb; b.z += nz * pen * wb;
+    const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) return 0;
+    const imp = -rv, e = aIsMe ? .8 : .5, im = 1 / ma + 1 / mb, j = imp * (1 + e) / im;
+    a.vx -= nx * j / ma; a.vz -= nz * j / ma; b.vx += nx * j / mb; b.vz += nz * j / mb;
+    const tx = -nz, tz = nx, vt = (b.vx - a.vx) * tx + (b.vz - a.vz) * tz, jt = vt * .2 / im;   // scraping along a car drags the lighter one with the heavier
+    a.vx += tx * jt / ma; a.vz += tz * jt / ma; b.vx -= tx * jt / mb; b.vz -= tz * jt / mb;
+    if (imp > 6) { const pop = Math.min(2.2, (imp - 6) * .12); if (aIsMe) b.vy += pop; else { a.vy += pop * .5; b.vy += pop * .5; } }
+    a.hit = Math.max(a.hit, imp * (aIsMe ? .3 : .5)); b.hit = Math.max(b.hit, imp * .5);
+    return {imp, nx, nz};
 }
 function rankAll() {
     const me = duel.me, all = [me, ...bots], prog = e => T.s[e.run.car.i]; all.sort((a, b) => a.finished && b.finished ? a.time - b.time : a.finished ? -1 : b.finished ? 1 : prog(b) - prog(a)); return all;
@@ -2377,7 +2399,8 @@ function raceHud(dt) {
 function botCar(g, t, dt, stop) {
     if (!g.run) return; const c = g.run.car, k = clamp(rest / BC.DT, 0, 1), roll = g.car.roll; mix(g.was, c, k, g.car); g.car.roll = roll + c.speed / .33 * dt * (c.vx * c.fx + c.vy * c.fy + c.vz * c.fz < 0 ? -1 : 1); springs(g.car, stop ? 0 : dt);
     g.live = true; g.seen = 1;
-    if (duel.lodAt !== clock.now) { duel.lodAt = clock.now; const ds = []; for (const q of bots) { if (!q.run) continue; const qc = q.run.car, d = Math.hypot(qc.x - cam.eye[0], qc.y - cam.eye[1], qc.z - cam.eye[2]); if (d < 10) ds.push([d, q]); } ds.sort((a, b) => a[0] - b[0]); duel.full = ds.slice(0, 2).map(x => x[1]); }
+    // near rivals are full cars with their real paint and number; far ones are the cheap model in the same paint. The reach follows the game's quality tier, and a car has to get 12 m past the edge to change back, so none flickers between the two.
+    if (duel.lodAt !== clock.now) { duel.lodAt = clock.now; const tr = Stage.tier === undefined ? 2 : Stage.tier, reach = tr >= 2 ? 45 : tr === 1 ? 28 : 16; for (const q of bots) { if (!q.run) continue; const qc = q.run.car, d = Math.hypot(qc.x - cam.eye[0], qc.y - cam.eye[1], qc.z - cam.eye[2]); q.isFull = d < (q.isFull ? reach + 12 : reach); } duel.full = bots.filter(q => q.isFull); }
     V.cars.push(duel.full.includes(g) ? {car: g.car, ...g.look} : {car: g.car, ...g.look, lod: 1, tint: g.look.paint});
 }
 function raceFinish() {
