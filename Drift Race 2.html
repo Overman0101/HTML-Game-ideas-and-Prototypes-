@@ -5,14 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script data-older>/* for Safari before 16.4, see older.js */try{RegExp('(?<=a)b');Path2D.prototype.roundRect.call}catch(e){document.write('<script src="../older.js"><\/script>')}</script>
 <script src="../quiet.js"></script>
-<title>Racing Game — Time Trials with Jumps, Loops, Medals & Track Builder | Loose Chippings</title>
-<meta name="description" content="A free arcade racing game in your browser, in the spirit of Trackmania: 25 short roads with jumps, loops, gravel and ice, medals and ghosts to beat, seven rivals, head-to-head races against a CPU driver, a new road every day and a track builder. Keyboard, gamepad or touch.">
-<link rel="canonical" href="https://www.gptgames.dev/games/blind_crest.html">
+<title>Drift Race 2 — Time Trials, Circuit Races, Jumps, Loops, Medals & Track Builder</title>
+<meta name="description" content="A free arcade racing game in your browser: 25 short roads with jumps, loops, gravel and ice, medals and ghosts to beat, five circuits with a six-car grid and three laps, head-to-head races against a CPU driver, a new road every day and a track builder. Keyboard, gamepad or touch.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Loose Chippings — a racing game against the clock">
-<meta property="og:description" content="Short roads over the moor, a clock, medals and ghosts. Learn the road, shave off the tenths, then build your own.">
-<meta property="og:image" content="https://www.gptgames.dev/screenshots/screenshot_302.webp">
-<meta property="og:url" content="https://www.gptgames.dev/games/blind_crest.html">
+<meta property="og:title" content="Drift Race 2 — a racing game against the clock and the field">
+<meta property="og:description" content="Short roads, a clock, medals and ghosts, and now six cars on a grid. Learn the road, win the lap, then build your own.">
 <meta name="theme-color" content="#33568f">
 <!-- Overpass is the open cut of Highway Gothic, the lettering of road signs: this game is told by its signs -->
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +30,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 /* a sign: a plate with its border set in from the edge, as on the road */
 .sign { --bg: var(--white); --fg: var(--ink); --no: var(--fg); background: var(--bg); color: var(--fg); border-radius: 12px; box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 5.5px var(--fg), 0 2px 0 rgb(0 0 0 / .3), 0 10px 26px rgb(20 10 30 / .28); }
-.c-b { --bg: var(--white); --fg: var(--ink); --no: var(--ink); } .c-a { --bg: var(--green); --fg: #fff; --no: #ffd62e; } .c-q { --bg: var(--brown); --fg: #fff; --no: #ffd9a3; } .c-w { --bg: var(--blue); --fg: #fff; --no: #bfe0ff; } .c-n { --bg: var(--yellow); --fg: var(--ink); --no: var(--ink); } .c-d { --bg: var(--red); --fg: #fff; --no: #fff; } .c-x { --bg: #2a2c33; --fg: #fff; --no: #fff; }
+.c-b { --bg: var(--white); --fg: var(--ink); --no: var(--ink); } .c-a { --bg: var(--green); --fg: #fff; --no: #ffd62e; } .c-q { --bg: var(--brown); --fg: #fff; --no: #ffd9a3; } .c-w { --bg: var(--blue); --fg: #fff; --no: #bfe0ff; } .c-n { --bg: var(--yellow); --fg: var(--ink); --no: var(--ink); } .c-d { --bg: var(--red); --fg: #fff; --no: #fff; } .c-x { --bg: #2a2c33; --fg: #fff; --no: #fff; } .c-c { --bg: #6b3fa0; --fg: #fff; --no: #f1dff2; }
 
 /* ---- menu */
 #menu { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: calc(22px + var(--st)) calc(28px + var(--sr)) calc(22px + var(--sb)) calc(28px + var(--sl)); overflow-y: auto; }
@@ -174,6 +171,14 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .ask { outline: 4px solid #ffc50c; } }
 /* ---- race a CPU, and the save box */
 .more .duel { flex: 1 1 100%; justify-content: center; } .key.duel b { margin-left: 6px; font-weight: 900; opacity: .85; } .key small { font-size: 12px; font-weight: 700; opacity: .8; }
+/* ---- the field: laps, places and the table of six */
+.opt { display: flex; align-items: center; gap: 6px; flex: 1 1 100%; } .opt span { flex: none; min-width: 52px; color: #fff; font-size: 14px; font-weight: 800; text-shadow: 0 1px 8px rgb(20 10 30 / .7); } .opt .key { flex: 1; justify-content: center; padding: 3px 8px 0; } .opt .key[aria-pressed="true"] { background: var(--white); color: var(--ink); }
+.tower { position: absolute; left: calc(20px + var(--sl)); top: calc(92px + var(--st)); width: 190px; height: 0; }
+.trow { position: absolute; left: 0; top: 0; width: 100%; height: 27px; display: grid; grid-template-columns: 26px 6px 1fr auto; align-items: center; gap: 0 8px; padding-right: 9px; background: rgb(21 22 26 / .78); color: #fff; font-size: 15px; font-weight: 800; transition: transform .35s cubic-bezier(.3, 1.3, .5, 1); border-radius: 5px; overflow: hidden; }
+.trow .p { text-align: center; background: rgb(0 0 0 / .4); height: 100%; display: grid; place-items: center; } .trow .c { height: 100%; } .trow .g { font-size: 13px; font-weight: 700; opacity: .85; } .trow.me { background: var(--yellow); color: var(--ink); } .trow.me .p { background: var(--ink); color: var(--yellow); } .trow.fin .g { color: #7df0a6; opacity: 1; } .trow.me.fin .g { color: var(--ink); }
+#hud.over .tower { opacity: 0; transition: opacity .35s; }
+@media (pointer: coarse) and (max-width: 860px) and (min-height: 521px), (pointer: coarse) and (max-width: 559px) { .tower { top: calc(86px + var(--st)); left: 12px; width: 150px; } .trow { height: 23px; font-size: 13px; } .trow .g { font-size: 11px; } }
+@media (max-height: 520px) and (min-width: 560px) { .tower { top: calc(70px + var(--st)); left: calc(14px + var(--sl)); width: 150px; } .trow { height: 22px; font-size: 13px; } .trow .g { font-size: 11px; } }
 .btns.col .key.big { justify-content: flex-start; } .btns.col .key.big small { margin-left: auto; padding-left: 12px; font-size: 14px; }
 .aims small { font-size: 12px; opacity: .7; } .aims .up { color: var(--green); } .aims .dn { color: var(--red); } #dPos { min-width: 3.2em; }
 #result.mid { background: rgb(24 14 32 / .8); } #result.mid .key.big:not(.hot) { background: #15161a; }
@@ -187,7 +192,7 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
 <main id="menu" hidden>
   <div class="top" id="mTop">
     <div class="brand"><svg viewBox="0 0 100 90" aria-hidden="true"><path d="M50 7 94 83H6Z" fill="#fff" stroke="#d0182a" stroke-width="11" stroke-linejoin="round"/><g transform="translate(2 7.7) scale(.9)" fill="#15161a"><path d="M37 66v-7q0-3 4-4l3-1 5-8q1-2 4-2h7q3 0 5 3l5 7q6 1 6 5v7h-3a5.5 5.5 0 0 0-11 0h-9a5.5 5.5 0 0 0-11 0ZM51 53h6v-6h-3q-1 0-2 2Zm9 0h7l-3-5q-1-1-2-1h-2Z" fill-rule="evenodd"/><circle cx="47.5" cy="67" r="4.2"/><circle cx="67.5" cy="67" r="4.2"/><path d="m31 62 4 1-1 4-4-1zM26 67l4 1-2 4-4-1zM32 53l3 2-2 3-3-2zM35 69l3 1-1 3-4-1z"/></g></svg>
-      <div><h1><span class="sr">Racing game: </span><b>LOOSE <br>CHIPPINGS</b><span class="sr"> - time trials against the clock, races against a CPU driver, medals and ghosts</span></h1><span>Learn the road, beat the clock, beat the CPU.</span></div></div>
+      <div><h1><span class="sr">Racing game: </span><b>DRIFT <br>RACE 2</b><span class="sr"> - time trials against the clock, six-car circuit races, races against a CPU driver, medals and ghosts</span></h1><span>Beat the clock, beat the field, win the lap.</span></div></div>
     <div class="tools"><button class="icon" id="mSound" aria-label="Sound"></button><button class="icon" id="mSet" aria-label="Settings and garage"></button></div>
   </div>
   <div class="pick" id="mPick">
@@ -204,6 +209,7 @@ related-pages { --related-fill: rgb(21 22 26 / .7); --related-line: rgb(255 255 
   <div class="clock num" translate="no"><b id="clock">0:00.000</b><div id="splits"></div></div>
   <div class="keys"><button class="key re" id="kRe"></button><button class="key" id="kGate"></button><button class="key" id="kPause" aria-label="Pause"></button></div>
   <div class="speed num"><b id="speed" translate="no">0</b><small id="unit">km/h</small></div>
+  <div class="tower num" id="tower" translate="no" aria-hidden="true"></div>
   <div id="light" aria-hidden="true"><i></i><i></i><i></i></div>
   <div id="tags" aria-hidden="true"></div>
   <div id="hint" role="status" hidden></div>
@@ -247,10 +253,11 @@ const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = smooth
 // t turbo, c checkpoint, ol / or loop, =road =dirt =ice from here on, /12 width from here on. Start and finish come by themselves.
 const RADIUS = [0, 19, 31, 47, 70, 108, 170], GRADE = 0.07, WIDTH = 17;
 const SURF = {road: 0, dirt: 1, ice: 2, moor: 3};
-const RE = /^(?:([sS])(\d+)|([lr])([1-6])\.(\d+)|([tc])|j(\d+),(-?\d+),(-?\d+)|o([lr])|=(road|dirt|ice)|\/(\d+))([+-]\d)?(b?)(w?)$/;
+const RE = /^(?:([sS])(\d+(?:\.\d+)?)|([lr])([1-6])\.(\d+(?:\.\d+)?)|([tc])|j(\d+),(-?\d+),(-?\d+)|o([lr])|=(road|dirt|ice)|\/(\d+))([+-]\d)?(b?)(w?)$/;
 function parse(notes) {
     const out = [];
     for (const word of notes.trim().split(/[\s_]+/).filter(Boolean)) {
+        if (word === '@g') { out.grid = true; continue; }
         const m = RE.exec(word);
         if (!m) throw new Error('bad note: ' + word);
         const p = {word, k: 's', len: 0, turn: 0, up: m[13] === undefined ? null : +m[13], bank: !!m[14], wall: !!m[15]};
@@ -269,7 +276,7 @@ function parse(notes) {
 
 function buildRoad(notes, seed = 1) {
     const list = parse(notes);
-    const pieces = [{word: '', k: 'start', len: 34, turn: 0, up: 0}, ...list, {word: '', k: 'finish', len: 22, turn: 0, up: null}, {word: '', k: 'out', len: 150, turn: 0, up: 0}];
+    const pieces = [{word: '', k: 'start', len: list.grid ? 64 : 34, turn: 0, up: 0}, ...list, {word: '', k: 'finish', len: 22, turn: 0, up: null}, {word: '', k: 'out', len: 150, turn: 0, up: 0}];
     const px = [], py = [], pz = [], hd = [], bk = [], hw = [], sf = [], fl = [], pc = [], loopN = [], solid = pieces.filter(p => p.len);
     let x = 0, y = 0, z = 0, h = 0, g = 0, surf = 0, half = WIDTH / 2;
     const push = (X, Y, Z, H, B, F, i, ln) => { px.push(X); py.push(Y); pz.push(Z); hd.push(H); bk.push(B); hw.push(half); sf.push(surf); fl.push(F); pc.push(i); loopN.push(ln || null); };
@@ -325,7 +332,7 @@ function buildRoad(notes, seed = 1) {
     });
     const n = px.length, F = () => new Float64Array(n);
     const T = {notes, seed, n, pieces, spans, gates, turbos, px: F(), py: F(), pz: F(), tx: F(), ty: F(), tz: F(), nx: F(), ny: F(), nz: F(), rx: F(), ry: F(), rz: F(), s: F(),
-        hw: F(), surf: new Uint8Array(sf), flag: new Uint8Array(fl), piece: new Uint16Array(pc), turbo: new Uint8Array(n), head: new Float64Array(hd), start: 5};
+        hw: F(), surf: new Uint8Array(sf), flag: new Uint8Array(fl), piece: new Uint16Array(pc), turbo: new Uint8Array(n), head: new Float64Array(hd), start: list.grid ? 30 : 5, grid: !!list.grid};
     for (const [a, b] of turbos) for (let i = a; i <= b; i++) T.turbo[i] = 1;
     for (let i = 0; i < n; i++) { T.px[i] = px[i]; T.py[i] = py[i]; T.pz[i] = pz[i]; }
     // widths change over a few metres, not from one sample to the next
@@ -458,7 +465,7 @@ function onRoad(T, x, y, z, ux, uy, uz, lo, hi, wide) {
         const h = (ax * nx + ay * ny + az * nz) * s + (bx * nx + by * ny + bz * nz) * t; if (h < lo || h > hi) continue;
         const u = (ax * T.rx[i] + ay * T.ry[i] + az * T.rz[i]) * s + (bx * T.rx[j] + by * T.ry[j] + bz * T.rz[j]) * t, W = T.hw[i] * s + T.hw[j] * t;
         if (Math.abs(u) > W + (wide || 0)) continue;
-        if (Math.abs(h) < best) { best = Math.abs(h); found = true; Q.h = h; Q.nx = nx; Q.ny = ny; Q.nz = nz; Q.u = u; Q.i = i; Q.t = t; Q.surf = T.surf[i]; Q.road = true; }
+        const pen = T.hint >= 0 && Math.abs(i - T.hint) > 60 ? 1e3 : 0; if (Math.abs(h) + pen < best) { best = Math.abs(h) + pen; found = true; Q.h = h; Q.nx = nx; Q.ny = ny; Q.nz = nz; Q.u = u; Q.i = i; Q.t = t; Q.surf = T.surf[i]; Q.road = true; }
     }
     return found;
 }
@@ -492,6 +499,7 @@ function place(T, c, i, off = 0) {
     return c;
 }
 function step(T, c, inp) {
+    if (T.grid) T.hint = c.i;
     const dt = DT, want = clamp(inp.steer, -1, 1), d = want - c.st, rate = (Math.abs(want) < Math.abs(c.st) || want * c.st < 0 ? 11 : lerp(6.5, 3.2, smooth(c.speed / 70))) * dt;
     c.st += clamp(d, -rate, rate); c.hit = 0; c.land = 0; c.took = 0;
     let ax = 0, ay = -GRAV, az = 0, tx = 0, ty = 0, tz = 0, on = 0, nx = 0, ny = 0, nz = 0, surf = 3, roads = 0, press = 0;
@@ -609,6 +617,8 @@ function shove(c, by) {
 }
 
 // ---------------------------------------------------------------- a run: gates, clock, respawn
+// the grid: two columns, the first row just behind the start line
+function slot(T, k) { return {i: T.start - 3 - (k >> 1) * 5, off: (k & 1 ? 1 : -1) * 2.7}; }
 function newRun(T) { return {T, car: place(T, newCar(), T.start), t: 0, steps: 0, gate: 0, splits: [], done: false, time: 0, saved: null, savedAt: -1, resets: 0, last: -9}; }
 function advance(run, inp) {
     const T = run.T, c = run.car, g = T.gates[run.gate], x = c.x, y = c.y, z = c.z;
@@ -681,6 +691,7 @@ function drive(D, c) {
     const q = Math.min(P.m - 1, Math.round(j / P.STEP));
     let dx = P.X[q] - c.x, dy = P.Y[q] - c.y, dz = P.Z[q] - c.z;
     if (D.o.wobble) { D.wobT -= DT; if (D.wobT <= 0) { D.wobT = .5 + D.rnd(); D.wobA = (D.rnd() - .5) * 2 * D.o.wobble; } D.wob += (D.wobA - D.wob) * DT * 3; dx += c.rx * D.wob * look * .2; dy += c.ry * D.wob * look * .2; dz += c.rz * D.wob * look * .2; }
+    if (D.nudge) { dx += c.rx * D.nudge; dy += c.ry * D.nudge; dz += c.rz * D.nudge; }
     const right = dx * c.rx + dy * c.ry + dz * c.rz, fwd = dx * c.fx + dy * c.fy + dz * c.fz, ang = Math.atan2(right, fwd) + (c.drift ? 0 : c.slip * -.6), G = TYRE[c.surf];
     const need = 2 * v * Math.sin(ang) / Math.max(5, look), max = Math.min(Math.max(v, 1) / 8.5, G.yaw * clamp(1 + (c.load - 1) * .6, 1, 1.4) / Math.max(v, 1), 2.4);
     I.steer = clamp(need / (c.drift ? G.slide / Math.max(v, 8) * 1.5 : max) * 1.15, -1, 1);
@@ -777,6 +788,9 @@ const ROADS = [
 // how long the seven take, and with which skill each drives: npm run test:blindcrest -- --times prints this line anew
 const TIMES = {"b1":[16563,[0,18,23,25,27,29,31],[16563,17057,17197,18426,19276,21144,24603]],"b2":[20344,[1,7,20,23,25,29,31],[20344,20948,21541,22239,23839,25908,28483]],"b3":[20994,[4,16,23,24,27,29,31],[20994,21615,22232,22942,24801,27134,31087]],"b4":[20725,[0,11,22,24,27,29,30],[20725,21319,21868,22600,24033,26615,28543]],"b5":[25206,[5,10,15,23,25,29,31],[25206,25858,26588,27502,29605,32361,35788]],"a1":[23774,[8,15,23,24,26,27,29],[23774,24481,24602,25553,28164,29739,35070]],"a2":[21643,[0,19,23,25,27,28,30],[21643,22261,22499,23767,25864,27650,32035]],"a3":[22615,[20,23,19,25,25,26,27],[22615,23249,23330,24847,24847,28379,31328]],"a4":[23464,[1,6,14,23,24,28,31],[23464,23934,24832,26062,27025,31057,33919]],"a5":[24823,[8,15,23,25,26,27,29],[24823,25547,26106,27523,29605,31028,35788]],"q1":[21092,[0,9,17,23,25,29,31],[21092,21710,22267,23028,24824,26967,29561]],"q2":[21493,[0,3,13,22,24,28,31],[21493,22135,22778,23749,25180,28477,30622]],"q3":[22656,[0,9,14,23,24,28,30],[22656,23322,23998,25287,26223,29838,32570]],"q4":[29542,[0,6,16,23,24,29,31],[29542,30386,31306,32899,34178,38788,41977]],"q5":[24804,[0,5,10,23,25,29,30],[24804,25418,26283,27749,29743,32850,35013]],"w1":[25694,[8,20,19,24,25,29,33],[25694,26363,27192,28733,30086,32779,38071]],"w2":[32950,[16,22,23,24,27,31,33],[32950,33849,34436,35903,39187,43461,47638]],"w3":[26714,[0,14,23,24,27,31,33],[26714,27443,28074,29103,31443,35212,39080]],"w4":[31529,[0,5,15,24,25,29,32],[31529,32396,33404,35040,36621,40917,47187]],"w5":[34342,[0,10,23,24,25,29,31],[34342,35296,36086,37804,39416,44725,48543]],"n1":[19134,[0,12,20,23,27,29,31],[19134,19670,20250,20881,22912,25043,28116]],"n2":[20689,[0,15,23,25,25,28,30],[20689,21296,21848,22916,22916,26571,30867]],"n3":[27457,[0,6,7,23,25,28,30],[27457,28242,29037,29556,31998,36233,40504]],"n4":[26314,[0,8,14,23,24,27,30],[26314,26949,27861,29422,30561,33182,39403]],"n5":[36193,[4,11,22,24,26,29,31],[36193,37251,38244,40172,43094,47293,53440]]};
 for (const r of ROADS) if (TIMES[r.id]) [r.a, r.k, r.t] = TIMES[r.id];
+const CIRCUIT_LOOKS = ["dawn","noon","gold","snow","night"];
+const CIRCUIT_DATA = [{"name":"Kestrel Ring","blurb":"A short, open first circuit: two long straights and bends you can learn in a lap.","lap":"s191.496113 c s47.78915 l5.100.575987 s97.726811 l4.48.235911 s61.429331 l3.14.633933 s177.525516 c l4.8 s293.166844 l3.8 s95.51943 l5.71.505642 s81.252655 l6.104.818111 s90.813223 c s180.494408","last":"s191.496113 c s47.78915 l5.100.575987 s97.726811 l4.48.235911 s61.429331 l3.14.633933 s177.525516 c l4.8 s293.166844 l3.8 s95.51943 l5.71.505642 s81.252655 l6.104.818111 s90.813223 c s163.094405","words":20,"seed":132,"a":34777,"k":[1,13,23,25,26,28,29],"t":[34777,35712,36406,38714,40330,45266,48964],"period":2267.618},{"name":"Stonebridge Park","blurb":"Flowing and fast, with one kink in the back straight that punishes a lazy line.","lap":"s216.276635 c s41.713314 r5.67.800664 s158.686542 r4.73.390966 s105.192487 r4.25.885116 s139.42561 c r4.61.259926 s114.986048 l4.80.523848 s84.833503 r6.100.973426 s98.180758 r5.111.218259 s191.438369 c s186.169111","last":"s216.276635 c s41.713314 r5.67.800664 s158.686542 r4.73.390966 s105.192487 r4.25.885116 s139.42561 c r4.61.259926 s114.986048 l4.80.523848 s84.833503 r6.100.973426 s98.180758 r5.111.218259 s191.438369 c s168.769103","words":20,"seed":109,"a":39876,"k":[1,22,23,25,27,28,30],"t":[39876,41061,41597,44070,47786,51442,59730],"period":2543.336},{"name":"Gorse End","blurb":"Ten corners in two and a half kilometres. Short straights and nowhere to rest.","lap":"s239.731967 c s37.461684 r2.121.81006 s201.516569 l5.9.623912 s125.282507 r5.34.559008 s95.30065 r4.57.113701 s49.756606 r3.60.884357 s145.157564 c l4.8 s43.728304 l2.53.869424 s47.404017 l3.44.002674 s139.761948 r3.94.784612 s79.075752 r4.108.77802 s168.266566 c s244.203947","last":"s239.731967 c s37.461684 r2.121.81006 s201.516569 l5.9.623912 s125.282507 r5.34.559008 s95.30065 r4.57.113701 s49.756606 r3.60.884357 s145.157564 c l4.8 s43.728304 l2.53.869424 s47.404017 l3.44.002674 s139.761948 r3.94.784612 s79.075752 r4.108.77802 s168.266566 c s226.803952","words":26,"seed":110,"a":41118,"k":[1,13,22,24,27,29,30],"t":[41118,42097,43307,44773,48972,54634,58624],"period":2355.807},{"name":"Cairn Hill","blurb":"A long lap of esses and one hard left at the top. Tyres and patience.","lap":"s249.890954 c s127.340518 r5.70.555722 s193.311685 r5.75.187601 s140.802602 r6.71.925547 s96.011322 l5.58.777255 s203.700874 c r3.83.522526 s141.98974 l4.44.344938 s119.52673 r3.101.559015 s176.934476 r3.60.374883 s193.53124 c s224.338535","last":"s249.890954 c s127.340518 r5.70.555722 s193.311685 r5.75.187601 s140.802602 r6.71.925547 s96.011322 l5.58.777255 s203.700874 c r3.83.522526 s141.98974 l4.44.344938 s119.52673 r3.101.559015 s176.934476 r3.60.374883 s193.53124 c s206.938524","words":22,"seed":107,"a":47424,"k":[1,17,23,25,27,28,30],"t":[47424,48345,49377,52335,56613,60664,70791],"period":2977.436},{"name":"Heather Hairpins","blurb":"The longest lap, with a tight spur that rewards a clean exit.","lap":"s180.00829 c s93.656925 l5.192.637224 s208.345823 r3.184.656793 s58.316409 l4.115.542393 s135.930847 c l4.63.071673 s62.602602 l5.52.149266 s89.466102 r5.60.032102 s149.939303 l6.181.277263 s234.532284 c s234.473326","last":"s180.00829 c s93.656925 l5.192.637224 s208.345823 r3.184.656793 s58.316409 l4.115.542393 s135.930847 c l4.63.071673 s62.602602 l5.52.149266 s89.466102 r5.60.032102 s149.939303 l6.181.277263 s234.532284 c s217.073326","words":20,"seed":128,"a":50921,"k":[1,22,23,25,26,28,29],"t":[50921,51958,52717,56345,59457,67477,72729],"period":3341.926}];
+const CIRCUITS = CIRCUIT_DATA.map((c, i) => ({id: 'c' + (i + 1), no: 'C' + (i + 1), name: c.name, blurb: c.blurb, notes: '@g ' + c.lap, last: '@g ' + c.last, words: c.words, seed: c.seed, series: {id: 'c', name: 'Circuits', look: CIRCUIT_LOOKS[i]}, a: c.a, k: c.k, t: c.t, period: c.period, circuit: true}));
 
 // ---------------------------------------------------------------- a road for every day
 // Whole phrases of road, put together until they do not run into themselves. The same day gives everybody the same road.
@@ -806,8 +820,8 @@ const FITTERS = [1, 5, 9, 13, 17, 20, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32
 const LADDER = [1, 1.03, 1.06, 1.12, 1.2, 1.33, 1.5];
 
 
-return {TAU, DT, CELL, GRADE, WIDTH, RADIUS, SURF, TYRE, WHEELS, REST, TOP, GRAV, Q, clamp, lerp, smooth, rng, noise, hash2, parse, buildRoad, clash, buildLand, landY, onRoad, onLand, newCar, copyCar, place, step, newRun, advance, respawn,
-    sides, seen, plan, newDriver, drive, simulate, newTape, tape, pose, packTape, unpackTape, medalTimes, medalFor, fmt, gap , ROADS, SERIES, RIVALS, DAY_NAMES, daily, SKILLS, LADDER, FITTERS};
+return {TAU, DT, CELL, GRADE, WIDTH, RADIUS, SURF, TYRE, slot, WHEELS, REST, TOP, GRAV, Q, clamp, lerp, smooth, rng, noise, hash2, parse, buildRoad, clash, buildLand, landY, onRoad, onLand, newCar, copyCar, place, step, newRun, advance, respawn,
+    sides, seen, plan, newDriver, drive, simulate, newTape, tape, pose, packTape, unpackTape, medalTimes, medalFor, fmt, gap , ROADS, CIRCUITS, SERIES, RIVALS, DAY_NAMES, daily, SKILLS, LADDER, FITTERS};
 })();
 </script>
 <script id="world">
@@ -984,7 +998,8 @@ function buildWorld(T, name, look) {
     // gates
     open();
     const arch = (i, name, col, w) => { const {f, r} = flat(i), W = T.hw[i] + 2.6, y = T.py[i]; for (const s of [-1, 1]) { const p = [T.px[i] + r[0] * W * s, y - 1.5, T.pz[i] + r[2] * W * s]; m.box(p, f, r, Y, .5, .5, 8.4, col); m.box([p[0], p[1] + 1.2, p[2]], f, r, Y, 1.1, 1.1, .7, black); } m.box([T.px[i], y + 6.2, T.pz[i]], f, r, Y, .45, W * 2, .3, col); m.box([T.px[i], y + 7.7, T.pz[i]], f, r, Y, .45, W * 2, .3, col); for (let k = -5; k < 5; k++) { const a = k / 5 * W, b = (k + 1) / 5 * W, up = k % 2 ? 1 : 0; const q = (u, h) => [T.px[i] + r[0] * u, y + h, T.pz[i] + r[2] * u]; const A = q(a, up ? 6.4 : 7.8), B = q(b, up ? 7.8 : 6.4); m.quad(A, B, [B[0], B[1] + .14, B[2]], [A[0], A[1] + .14, A[2]], tint(col, .8)); } sign(name, [T.px[i] - f[0] * .32, y + 7.08, T.pz[i] - f[2] * .32], f, r, w, 1.75); };
-    arch(T.start + 6, 'start', white, 12.4); let gi = 0; for (const g of T.gates) arch(g.i, g.finish ? 'finish' : 'g' + Math.min(8, ++gi), g.finish ? red : [30, 96, 180], g.finish ? 12.8 : 6);
+    const drawn = [], once = (i, name, col, w) => { const x = T.px[i], z = T.pz[i]; if (drawn.some(d => Math.hypot(d[0] - x, d[1] - z) < 4)) return false; drawn.push([x, z]); arch(i, name, col, w); return true; };
+    once(T.gates[T.gates.length - 1].i, 'finish', red, 12.8); once(T.start + 6, 'start', white, 12.4); let gi = 0; for (const g of T.gates) if (!g.finish && once(g.i, 'g' + Math.min(8, gi + 1), [30, 96, 180], 6)) gi++;
     close(); open();
     // signs the road needs: bends before they come, chevrons round them, blind summits, SLOW on the tar
     const post = (i, s, name, w = 3.7) => { const {f, r} = flat(i), u = (T.hw[i] + 2.7) * s, x = T.px[i] + r[0] * u, z = T.pz[i] + r[2] * u, y = BC.landY(L, x, z); if (!free(x, z, .8) || T.py[i] - y > 4) return; m.box([x, y - .3, z], f, r, Y, .16, .16, 4.0, [150, 152, 158]); sign(name, [x - f[0] * .1, y + 3.4, z - f[2] * .1], f, r, w, w * .9); m.box([x + f[0] * .04, y + 2.8, z + f[2] * .04], f, r, Y, .05, .7, 1.2, [120, 122, 128]); };
@@ -1168,7 +1183,7 @@ function workerMain() {
         const m = e.data; let out = {id: m.id}, move = [];
         try {
             if (m.cells) Object.assign(CELLS, m.cells);
-            if (m.type === 'road') { const r = makeRoad(m.notes, m.seed, m.look); Object.assign(out, r); move = [r.W.land.b, r.W.props.b, r.W.leaf.b, r.W.signs.buffer, r.W.roadA.buffer]; }
+            if (m.type === 'road') { const r = makeRoad(m.visual || m.notes, m.seed, m.look); if (m.visual) { const P = BC.buildRoad(m.notes, m.seed); BC.buildLand(P); r.T = P; } Object.assign(out, r); move = [r.W.land.b, r.W.props.b, r.W.leaf.b, r.W.signs.buffer, r.W.roadA.buffer]; }
             if (m.type === 'car') { out.car = buildCar(); move = Object.values(out.car).filter(v => v.b).map(v => v.b); }
             if (m.type === 'fit') Object.assign(out, fitRoad(road(m)) || {none: 1});
             if (m.type === 'ghost') { const r = BC.simulate(road(m), BC.SKILLS[m.skill], true, 100); Object.assign(out, {time: r.time, splits: r.splits, tape: {a: new Float32Array(r.tape.a), n: r.tape.n}}); }
@@ -1310,7 +1325,7 @@ vec3 around(vec3 p, vec3 rd, float rough){ vec3 up=textureLod(uEnv,normalize(vec
  float under=smoothstep(2.2,.9,length(vec2(max(abs(u-dot(uCarSh.xyz-uRd0.xyz,uRdR.xyz))-.6,0.),max(abs(s-uRd0.w-dot(uCarSh.xyz-uRd0.xyz,uRdF.xyz))-1.5,0.)))); g*=(uLight*max(uSun.y,0.)*.85+uSkyA*.9)*(1.-.75*under)+lamps(uRd0.xyz+q,vec3(0,1,0))*.5; g=mix(g,haze(rd),1.-exp(-t/90.)); return mix(g,up,smoothstep(-.012-rough*.2,.012+rough*.2,rd.y)); }
 float ggx(float nh,float r){ float a=r*r; a*=a; float d=nh*nh*(a-1.)+1.; return a/(3.1416*d*d); }
 void main(){ vec3 n=normalize(vN), m=normalize(vM), v=uEye-vP; float dist=length(v); v/=dist; float ao=vC.a; vec3 c=vC.rgb*vC.rgb; if(vK==0) ao=mix(ao,1.,.40);
- if(uGhost>0.){ float f=smoothstep(.25,1.,1.-abs(dot(n,v))); vec3 e=textureLod(uEnv,reflect(-v,n),2.).rgb; o=vec4(tone(uTint*(.55+.45*max(n.y,0.)+1.6*f*f)+e*(.10+.5*f)),(.42+.50*f)*uGhost*smoothstep(5.,8.,dist)); return; }
+ if(uGhost>0.){ float f=smoothstep(.25,1.,1.-abs(dot(n,v))); vec3 e=textureLod(uEnv,reflect(-v,n),2.).rgb; float op=uGhost>1.5?1.:0.; vec3 gl0=uTint*(.55+.45*max(n.y,0.)+1.6*f*f)+e*(.10+.5*f), sl0=uTint*(.30+.62*max(dot(n,uSun),0.)+.16*max(n.y,0.))+e*.06; o=vec4(tone(mix(gl0,sl0,op)),mix((.42+.50*f)*uGhost*smoothstep(5.,8.,dist),1.,op)); return; }
  float metal=0., rough=.5, coat=0., alpha=1.; vec3 F0=vec3(.04), glow=vec3(0); bool back=!gl_FrontFacing;
  if(vK==0){
   // which of the three views shows this place best: side, top or an end
@@ -1397,7 +1412,7 @@ function paintAtlas() {
     cell('chevl', 160, 128, (w, h) => { g.fillStyle = '#16171c'; g.fillRect(0, 0, w, h); g.fillStyle = '#f6f5ef'; g.beginPath(); g.moveTo(24, 64); g.lineTo(84, 10); g.lineTo(136, 10); g.lineTo(76, 64); g.lineTo(136, 118); g.lineTo(84, 118); g.fill(); });
     cell('chevr', 160, 128, (w, h) => { g.fillStyle = '#16171c'; g.fillRect(0, 0, w, h); g.translate(w, 0); g.scale(-1, 1); g.fillStyle = '#f6f5ef'; g.beginPath(); g.moveTo(24, 64); g.lineTo(84, 10); g.lineTo(136, 10); g.lineTo(76, 64); g.lineTo(136, 118); g.lineTo(84, 118); g.fill(); });
     cell('finish', 700, 92, (w, h) => { for (let x = 0; x < w / 23; x++) for (let y = 0; y < 4; y++) { g.fillStyle = (x + y) % 2 ? '#15161a' : '#f6f5ef'; g.fillRect(x * 23, y * 23, 23, 23); } g.fillStyle = '#d0182a'; g.fillRect(w / 2 - 170, 0, 340, h); text('FINISH', w / 2, h / 2, 70, '#fff', 900); });
-    cell('start', 700, 92, (w, h) => { plate(w, h, '#f6f5ef', '#15161a'); text('LOOSE CHIPPINGS', w / 2, h / 2, 62, '#15161a', 900); });
+    cell('start', 700, 92, (w, h) => { plate(w, h, '#f6f5ef', '#15161a'); text('DRIFT RACE 2', w / 2, h / 2, 62, '#15161a', 900); });
     cell('slow', 190, 250, (w, h) => { g.save(); g.scale(1, 3.4); text('SLOW', w / 2, h / 6.8, 66, '#f1f0ea', 800); g.restore(); });
     for (let i = 1; i <= 8; i++) cell('g' + i, 330, 92, (w, h) => { plate(w, h, '#1a5fb4', '#fff'); text(`CHECK ${i}`, w / 2, h / 2, 58, '#fff'); });
     cell('no', 96, 96, (w, h) => { g.fillStyle = '#fff'; g.beginPath(); g.arc(48, 48, 46, 0, 7); g.fill(); g.strokeStyle = '#15161a'; g.lineWidth = 4; g.stroke(); text('17', 48, 48, 60, '#15161a', 900); });
@@ -1607,7 +1622,7 @@ function Stage(canvas) {
         const S = LK.sun, fl = Math.hypot(V.at[0] - V.eye[0], V.at[2] - V.eye[2]) || 1, sunView = (f, R, n, far) => { const e = [f[0] + S[0] * 200, f[1] + S[1] * 200, f[2] + S[2] * 200], sv = M4.look(e, f, [0, 1, 0]), t = 2 * R / SM; sv[12] = Math.round(sv[12] / t) * t; sv[13] = Math.round(sv[13] / t) * t; return M4.mul(M4.ortho(R, n, far), sv); };
         const RW = V.reach || 78, RN = 10, dir = [(V.at[0] - V.eye[0]) / fl, (V.at[2] - V.eye[2]) / fl], f = V.focus || [c.x + dir[0] * RW * .55, c.y, c.z + dir[1] * RW * .55], fn = [c.x + dir[0] * 2.5, c.y, c.z + dir[1] * 2.5], SVP = sunView(f, RW, 10, 420), SVPn = sunView(fn, RN, 150, 240), rgt = [c.rx, c.ry, c.rz];
         frame = {hot: [c.x - c.fx * 3.2 - c.ux * .1, c.y - c.fy * 3.2 - c.uy * .1, c.z - c.fz * 3.2 - c.uz * .1, c.boost > 0 ? .82 + .3 * Math.random() : me.brake ? .12 : look.night ? .17 : 0], hotC: c.boost > 0 ? look.night ? [4.5, 1.8, .4] : [5, 1.9, .4] : me.brake ? [4, .25, .15] : look.night ? [1.5, .10, .07] : [1.0, 1.2, 1.75], VP, SVP, SVPn, eye: V.eye, time: V.time, done: new Set(), lamp: look.night ? 1 : 0, lp0: V.under || [c.x - c.ux * .5, c.y - c.uy * .5, c.z - c.uz * .5], ao: V.under ? .62 : c.wheels ? .86 : 0, rgt: [...rgt, Math.min(1.2, c.speed / 30)], lp: [c.x + c.fx * 1.6 + c.ux * .5, c.y + c.fy * 1.6 + c.uy * .5, c.z + c.fz * 1.6 + c.uz * .5], ld: (() => { const a = [c.fx - c.ux * .045, c.fy - c.uy * .045, c.fz - c.uz * .045], l = Math.hypot(...a); return a.map(v => v / l); })()};
-        const solid = V.cars.filter(k => !k.ghost).map(k => { const M = carMat(k.car); return {k, M, B: bodyMat(k.car), w: wheels(k.car, M)}; });
+        const lod = V.cars.filter(k => k.lod), solid = V.cars.filter(k => !k.ghost && !k.lod).map(k => { const M = carMat(k.car); return {k, M, B: bodyMat(k.car), w: wheels(k.car, M)}; });
         // the four sides of the picture as planes, each with its true length: a phone held upright sees far less to the side than it does up and down
         const planes = BC.sides(VP), seen = o => BC.seen(planes, o), away = o => Math.hypot(o[0] - V.eye[0], o[2] - V.eye[2]) - o[3], one = m => gl.uniformMatrix4fv(U.car.uM, false, m), all = m => gl.drawArrays(gl.TRIANGLES, 0, m.n);
         hang('uAtlas', atlas); hang('uNoise', noise); hang('uLeaf', leaves); hang('uForm', form); hang('uShadow', null); hang('uShadowN', null); hang('uPic', null); hang('uDepth', null);
@@ -1617,7 +1632,8 @@ function Stage(canvas) {
             gl.bindFramebuffer(gl.FRAMEBUFFER, map.f); gl.viewport(0, 0, SM, SM); gl.clear(gl.DEPTH_BUFFER_BIT); gl.polygonOffset(near ? 1.5 : 2, 3); const inside = k => Math.hypot(k[0] - mid[0], k[2] - mid[2]) < r * 1.45 + k[3];
             let u = use('depth'); gl.uniformMatrix4fv(u.uUse, false, mvp); gl.uniformMatrix4fv(u.uM, false, ID); gl.bindVertexArray(W.props.v); for (const k of W.chunks) if (inside(k)) gl.drawArrays(gl.TRIANGLES, k[4], k[5]);
             gl.bindVertexArray(W.road.v); gl.drawArrays(gl.TRIANGLES, 0, W.road.n);
-            for (const {B, w} of solid) { gl.uniformMatrix4fv(u.uM, false, B); const b = near ? car.body : car.far; gl.bindVertexArray(b.v); all(b); const q = near ? car.wheel : car.farWheel; gl.bindVertexArray(q.v); for (const m of w) { gl.uniformMatrix4fv(u.uM, false, m[0]); all(q); } }
+            for (const {k, B, w} of solid) { if (!inside([k.car.x, 0, k.car.z, 3])) continue; gl.uniformMatrix4fv(u.uM, false, B); const b = near ? car.body : car.far; gl.bindVertexArray(b.v); all(b); const q = near ? car.wheel : car.farWheel; gl.bindVertexArray(q.v); for (const m of w) { gl.uniformMatrix4fv(u.uM, false, m[0]); all(q); } }
+            for (const k of lod) { if (!inside([k.car.x, 0, k.car.z, 3])) continue; const M = carMat(k.car); gl.uniformMatrix4fv(u.uM, false, M); gl.bindVertexArray(car.far.v); all(car.far); gl.bindVertexArray(car.farWheel.v); for (const m of wheels(k.car, M)) { gl.uniformMatrix4fv(u.uM, false, m[0]); all(car.farWheel); } }
             u = use('leaf'); gl.uniformMatrix4fv(u.uUse, false, mvp); gl.uniform1f(u.uBare, 1); gl.uniform4f(u.uGap, 0, 0, 0, 0); gl.bindVertexArray(W.leaf.v); for (const k of W.leafChunks) if (inside(k) && (k[6] || near || tier > 0)) gl.drawArrays(gl.TRIANGLES, k[4], k[5]);
         }
         gl.disable(gl.POLYGON_OFFSET_FILL); hang('uShadow', wideS.t); hang('uShadowN', fineS.t); hang('uEnv', env.t, gl.TEXTURE_CUBE_MAP);
@@ -1627,6 +1643,7 @@ function Stage(canvas) {
         let u = use('car'); gl.uniform1f(u.uGhost, 0); gl.uniform1f(u.uGlass, 0); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         for (const o of solid) { const {k, B} = o; dress(u, k); one(B); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uSpin, 0); gl.bindVertexArray(car.body.v); all(car.body);
             const spin = BC.clamp((k.car.speed - 9) / 12, 0, 1); gl.uniform1f(u.uSpin, spin); for (const m of o.w) { one(m[1]); gl.bindVertexArray(car.hub.v); all(car.hub); one(m[0]); gl.bindVertexArray(car.wheel.v); gl.uniform1f(u.uFade, 1); gl.drawArrays(gl.TRIANGLES, 0, car.wheel.n - W0.spokes); if (spin < 1) { gl.uniform1f(u.uFade, 1 - spin * .75); } else gl.uniform1f(u.uFade, .25); gl.drawArrays(gl.TRIANGLES, car.wheel.n - W0.spokes, W0.spokes); if (spin > 0) { one(m[1]); gl.uniform1f(u.uFade, spin * .55); gl.bindVertexArray(car.blur.v); all(car.blur); } } }
+        if (lod.length) { gl.uniform1f(u.uGhost, 2); for (const k of lod) { const M = carMat(k.car), ws = wheels(k.car, M); gl.uniform3fv(u.uTint, k.tint); one(M); gl.bindVertexArray(car.far.v); all(car.far); gl.uniform3f(u.uTint, .012, .012, .015); gl.bindVertexArray(car.farWheel.v); for (const m of ws) { one(m[0]); all(car.farWheel); } } gl.uniform1f(u.uGhost, 0); }
         gl.uniform1f(u.uFade, 1); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
         // a sign or a tree that comes between the eye and the car is drawn with a gap, so that nobody drives blind
         const gapFor = (u, on) => gl.uniform4f(u.uGap, c.x, c.y, c.z, on && Math.hypot(c.x - V.eye[0], c.y - V.eye[1], c.z - V.eye[2]) > 3 ? 1 : 0);
@@ -1678,8 +1695,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', 
 // ================================================================ what is kept
 // Read again before each change: another tab may have driven a better time meanwhile.
 // the game was called Blind Crest until the end of 2026: its address and these keys keep that name, so links and saves live on
-const KEY = 'blind_crest.v3', TAPE = 'blind_crest.tape.';
-const fresh = () => ({v: 3, r: {}, cup: {}, run: null, set: {sound: true, ghosts: 'next', cam: 0, steer: 'direct', unit: 'km/h', paint: 0, cpu: 1}, own: [], days: {}, fit: {}, seen: {}, last: 'b1', draft: null, duel: {w: 0, l: 0, streak: 0, best: 0, roads: {}}, at: 0, backup: 0});
+const KEY = 'drift_race_2.v1', TAPE = 'drift_race_2.tape.';
+const fresh = () => ({v: 3, r: {}, cup: {}, run: null, set: {sound: true, ghosts: 'next', cam: 0, steer: 'direct', unit: 'km/h', paint: 0, cpu: 1, laps: 3, diff: 1}, own: [], days: {}, fit: {}, seen: {}, last: 'b1', draft: null, duel: {w: 0, l: 0, streak: 0, best: 0, roads: {}}, at: 0, backup: 0});
 const obj = o => o && typeof o === 'object' && !Array.isArray(o) ? o : {};
 function read() {
     const f = fresh(); let o, raw = null; try { raw = localStorage.getItem(KEY); o = JSON.parse(raw); } catch (e) { o = null; rescue(raw); }
@@ -1712,7 +1729,7 @@ function askPersist() { try { if (!askPersist.done && navigator.storage && navig
 function exportSave() {
     const tapes = {}; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(TAPE)) tapes[k.slice(TAPE.length)] = localStorage.getItem(k); } } catch (e) {}
     keep(s => s.backup = Date.now());
-    const data = {game: 'Loose Chippings', format: 1, exported: new Date().toISOString(), save: read(), tapes};
+    const data = {game: 'Drift Race 2', format: 1, exported: new Date().toISOString(), save: read(), tapes};
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], {type: 'application/json'})); a.download = 'loose-chippings-save-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Save exported. Keep the file somewhere safe.'); }
     catch (e) { toast("Couldn't export the save here."); }
 }
@@ -1742,7 +1759,7 @@ function mergeSave(inc, tapes) {
 async function importSave(file) {
     if (!file) return; if (file.size > 8e6) return toast('That file is too big to be a save.');
     let o; try { o = JSON.parse(await file.text()); } catch (e) { return toast('That file is not a save.'); }
-    const s = o && typeof o === 'object' && o.save; if (!s || typeof s !== 'object' || s.v !== 3) return toast('That is not a Loose Chippings save.');
+    const s = o && typeof o === 'object' && o.save; if (!s || typeof s !== 'object' || s.v !== 3) return toast('That is not a Drift Race 2 save.');
     let n = 0; try { n = mergeSave(s, obj(o.tapes)); } catch (e) { return toast('That save could not be read.'); }
     save = read(); if (mode === 'menu') { paintMenu(); choose(chosen, true); if (open === 'sets') { const y = $('sets').scrollTop; settings(); $('sets').scrollTop = y; } }
     toast(n ? `Merged ${n} ${n === 1 ? 'change' : 'changes'}. Your best times are kept.` : 'Nothing new in that file.');
@@ -1786,7 +1803,7 @@ const painter = office(), timer = office();
 
 // ================================================================ roads
 const dayNo = (d = new Date()) => Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), dayKey = n => new Date(n * 864e5).toISOString().slice(0, 10);
-const dayRoads = new Map(), OWN = {id: 'x', name: 'Your Roads'}, DAY = {id: 'd', name: 'Road of the Day'};
+const dayRoads = new Map(), OWN = {id: 'x', name: 'Your Roads'}, DAY = {id: 'd', name: 'Road of the Day'}, CIRC = {id: 'c', name: 'Circuits'};
 function dayRoad(n) {
     if (!dayRoads.has(n)) { const r = BC.daily(n); r.id = 'd' + n; r.no = n === dayNo() ? 'Today' : new Date(n * 864e5).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'}); dayRoads.set(n, r); }
     const r = dayRoads.get(n), f = save.fit[r.id]; if (f && f.a) Object.assign(r, f); return r;
@@ -1794,10 +1811,11 @@ function dayRoad(n) {
 const hash = s => { let h = 5381; for (const c of s) h = Math.imul(h, 33) ^ c.charCodeAt(0); return (h >>> 0).toString(36); };
 const ownRoad = o => ({id: 'x' + hash(o.notes + '|' + o.look), no: 'Own', name: o.name || 'No name yet', notes: o.notes, seed: o.seed || 7, series: {id: 'x', look: LOOKS[o.look] ? o.look : 'dawn', name: 'Your Roads'}, a: o.at || 0, own: o});
 const ownRoads = () => save.own.map(ownRoad);
-function roadsOf(tab) { return tab === 'd' ? [0, 1, 2, 3, 4].map(i => dayRoad(dayNo() - i)) : tab === 'x' ? ownRoads() : BC.ROADS.filter(r => r.series.id === tab); }
-const findRoad = id => id[0] === 'd' ? dayRoad(+id.slice(1)) : id[0] === 'x' ? ownRoads().find(r => r.id === id) : BC.ROADS.find(r => r.id === id);
-const best = r => save.r[r.id], medalOf = r => best(r) ? BC.medalFor(best(r).t, r.a) : 0;
-const allMedals = () => { const n = [0, 0, 0, 0, 0]; for (const r of BC.ROADS) for (let m = medalOf(r); m > 0; m--) n[m]++; return n; };
+function roadsOf(tab) { return tab === 'd' ? [0, 1, 2, 3, 4].map(i => dayRoad(dayNo() - i)) : tab === 'x' ? ownRoads() : tab === 'c' ? BC.CIRCUITS : BC.ROADS.filter(r => r.series.id === tab); }
+const findRoad = id => id[0] === 'd' ? dayRoad(+id.slice(1)) : id[0] === 'x' ? ownRoads().find(r => r.id === id) : [...BC.ROADS, ...BC.CIRCUITS].find(r => r.id === id);
+const best = r => save.r[r.id], medalOf = r => { const b = best(r); if (r.circuit) return b && b.pos ? (b.pos === 1 ? (b.hard ? 4 : 3) : b.pos === 2 ? 2 : b.pos === 3 ? 1 : 0) : 0; return b ? BC.medalFor(b.t, r.a) : 0; };
+const CMEDALS = ['', 'Bronze', 'Silver', 'Gold', 'Ace'];
+const allMedals = () => { const n = [0, 0, 0, 0, 0]; for (const r of [...BC.ROADS, ...BC.CIRCUITS]) for (let m = medalOf(r); m > 0; m--) n[m]++; return n; };
 // The seven others keep their character but not their places: each road suits somebody else
 function rivals(r) {
     if (!r.t) return [];
@@ -1929,7 +1947,7 @@ function bring(r) {
     wanted = r; if (loaded === roadKey(r)) { road = r; return Promise.resolve(true); }
     if (!busy) busy = (async () => {
         while (loaded !== roadKey(wanted)) {
-            const w = wanted, k = roadKey(w), m = await painter.ask({type: 'road', key: k, notes: w.notes, seed: w.seed, look: w.series.look});
+            const w = wanted, k = roadKey(w), m = await painter.ask({type: 'road', key: k, notes: w.notes, visual: w.visual, seed: w.seed, look: w.series.look});
             if (m.error || !m.T) { if (wanted === w) { busy = null; return false; } continue; }
             if (roadKey(wanted) !== k) continue;
             if (stage) stage.load(m.T, w.series.look, m.W); T = m.T; road = w; loaded = k; puffs.clear(); Object.assign(cam, {cold: true}); demo.tape = null; tint(w.series.look); if (mode === 'menu') blink();
@@ -2040,7 +2058,7 @@ async function drive(r, o = {}) {
 }
 // who else is on the road
 async function haunt(r, my) {
-    ghosts = []; if (duel) return duelGhost(r, my); const mine = best(r), t = mine && getTape(r.id), g = save.set.ghosts, list = [];
+    ghosts = []; if (duel) return duel.laps ? raceGhost(r, my) : duelGhost(r, my); const mine = best(r), t = mine && getTape(r.id), g = save.set.ghosts, list = [];
     if (t && g !== 'none' && !cup) ghosts.push({tape: t, car: ghostCar(), name: 'You', col: '#ffffff', me: 1, splits: mine.s || []});
     if (r.t && g !== 'none') {
         const riv = rivals(r);
@@ -2057,7 +2075,7 @@ async function time(r) {
 }
 function begin(first) {
     if (!T) return; hands.letGo && first && held.clear();
-    run = BC.newRun(T); tapeNow = BC.newTape(); phase = 'count'; $('hud').classList.remove('going'); left = first ? LAMPS.first : LAMPS.again; lampSet = 0; rest = 0; stuck = 0; after = 0; fell = 0; record = null; for (const g of ghosts) { g.done = false; g.behind = undefined; g.at = 0; } BC.copyCar(run.car, was); BC.copyCar(run.car, shown); shown.roll = 0; shown.sp = null; shown.droop = 0; if (first) shown.dirt = 0; cam.cold = true; lines[0] = lines[1] = null; Snd.reset(); show(null); chips(null);
+    run = BC.newRun(T); if (duel && duel.me) raceReset(); tapeNow = BC.newTape(); phase = 'count'; $('hud').classList.remove('going'); left = first ? LAMPS.first : LAMPS.again; lampSet = 0; rest = 0; stuck = 0; after = 0; fell = 0; record = null; for (const g of ghosts) { g.done = false; g.behind = undefined; g.at = 0; } BC.copyCar(run.car, was); BC.copyCar(run.car, shown); shown.roll = 0; shown.sp = null; shown.droop = 0; if (first) shown.dirt = 0; cam.cold = true; lines[0] = lines[1] = null; Snd.reset(); show(null); chips(null);
     $('hud').hidden = false; $('hud').classList.remove('over'); aims(); lamps(0); if (cup) keep(s => { if (s.run) s.run.tries = cup.tries; });
 }
 function restart() {
@@ -2073,7 +2091,7 @@ function tick(dt) {
     if (phase === 'drive' || phase === 'done') {
         rest += dt; let ev = null, landed = 0; const inputs = phase === 'done' ? COAST : inp; COAST.brake = run.car.speed > 5;
         while (rest >= BC.DT) {
-            rest -= BC.DT; BC.copyCar(run.car, was); const e = BC.advance(run, inputs), c = run.car; if (e) ev = e; if (phase === 'drive') BC.tape(tapeNow, run);
+            rest -= BC.DT; BC.copyCar(run.car, was); const e = BC.advance(run, inputs), c = run.car; if (e) ev = e; if (phase === 'drive') BC.tape(tapeNow, run); if (duel && duel.me) raceStep();
             if (c.over) { Snd.turbo(); rumble(.5, 160); } if (c.land) { Snd.land(c.land); if (!calm.matches) cam.sink = clamp(c.land * 13, 3, 13); cam.shake = Math.max(cam.shake, clamp(c.land * 1.3, .4, 1.6)); springs(shown, 0); landed = c.land; touchdown(c, road.series.look); rumble(clamp(c.land, .2, 1), 140); }
             if (c.hit > 2.5) { Snd.hit(c.hit); cam.shake = Math.max(cam.shake, clamp(c.hit / 8, .3, 2)); rumble(clamp(c.hit / 12, .2, 1), 180); }
             if (ev === 'finish' && phase === 'drive') { phase = 'done'; endT = 0; finish(); break; }
@@ -2082,7 +2100,7 @@ function tick(dt) {
         if (ev === 'missed' && phase === 'drive') Snd.no();
         const c = run.car, k = clamp(rest / BC.DT, 0, 1); mix(was, c, k, shown); shown.roll += c.speed / .33 * dt * (c.vx * c.fx + c.vy * c.fy + c.vz * c.fz < 0 ? -1 : 1); springs(shown, dt, landed); traces(shown, dt, road.series.look);
         if (phase === 'drive') { if (c.gone > .9) { lastGate(); toast('Back on the road at the last gate'); } stuck = c.off > 1.6 || c.speed < 3 && run.t > 3 ? stuck + dt : 0; helper(c); }
-        else { endT += dt; after += dt; if (after > .95 && !open) report(); }
+        else { endT += dt; after += dt; if (after > .95 && !open && (!duel || duelReady())) report(); }
     } else { traces(shown, 0, road.series.look); if (inp.gas && phase === 'count' && Math.random() < .3) puffs.add(shown.x - shown.fx * 2.1, shown.y - .22, shown.z - shown.fz * 2.1, -shown.fx * 2, .6, -shown.fz * 2, .7, .15, .9, .85, .84, .87, .22, 3); }
 }
 const COAST = {steer: 0, gas: false, brake: true};
@@ -2093,13 +2111,13 @@ const speedK = () => save.set.unit === 'mph' ? 2.237 : 3.6;
 const put = (el, t) => { if (el.textContent !== t) el.textContent = t; };
 function aims() { // what to beat: the next medal and one's own time
     const b = best(road), t = b && b.t, m = medalOf(road), M = road.a && BC.medalTimes(road.a), n = Math.min(4, m + 1); let h = '';
-    if (duel) h = duelAims(); else if (cup) h = `<div><span>Try ${cup.tries} of 3</span></div><div><span>Best here</span><span>${cup.best ? fmt(cup.best) : '-'}</span></div>`;
+    if (duel) h = duel.laps ? raceAims() : duelAims(); else if (cup) h = `<div><span>Try ${cup.tries} of 3</span></div><div><span>Best here</span><span>${cup.best ? fmt(cup.best) : '-'}</span></div>`;
     else { if (M && m < 4) h += `<div>${medal(n)}<span>${MEDALS[n]}</span><span>${fmt([0, M.bronze, M.silver, M.gold, M.author][n])}</span></div>`; if (t) h += `<div>${m === 4 ? medal(4) : ''}<span>Best</span><span>${fmt(t)}</span></div>`; if (!h) h = `<div><span>${road.own ? 'Set the first time' : 'Timing the medals'}</span></div>`; }
     $('aims').innerHTML = h;
 }
 function lamps(n) { const L = $('light'); L.className = n === 0 ? '' : 'on l' + n; }
 function chips(list) { const s = $('splits'); if (!list) { s.innerHTML = ''; chipAt = -1; return; } s.innerHTML = list.map(x => `<span class="split ${x.d > 0 ? 'late' : ''}"><small>${esc(x.n)}</small>${gap(x.d)}</span>`).join(''); chipAt = run.t; }
-const rivalsHere = () => ghosts.filter(g => !g.me);
+const rivalsHere = () => duel && duel.laps ? [] : ghosts.filter(g => !g.me);
 function passed(i) {
     const t = run.splits[i], list = [], mine = best(road), g = rivalsHere();
     if (mine && !cup && !duel && mine.s && mine.s[i]) list.push({n: 'Best', d: t - mine.s[i]});
@@ -2134,6 +2152,7 @@ function curtain(r) { const c = $('curtain'); if (!r) { c.classList.remove('on')
 
 // ================================================================ the end of a run
 function finish() {
+    if (duel && duel.laps) return raceFinish();
     const t = run.time, r = road, old = best(r), before = medalOf(r); hint(null); $('hud').classList.add('over');
     record = {t, old: old && old.t, before, first: !old}; if (duel) duelResult(t); askPersist();
     if (r.own && !r.a) { r.own.at = r.a = t; keep(s => { const o = s.own.find(x => ownRoad(x).id === r.id); if (o) o.at = t; }); record.signed = 1; }
@@ -2146,7 +2165,7 @@ function finish() {
 // eight names, one of them yours
 function table(rows, me) { return rows.map((x, i) => `<tr class="${x.me ? 'me' : ''}"><td>${i + 1}</td><td translate="no">${x.me ? 'You' : esc(x.name)}</td><td class="num" translate="no">${x.v}</td></tr>`).join(''); }
 function report() {
-    if (cup) return cupReport(); if (trial) return trialReport(); if (duel) return duelReport();
+    if (cup) return cupReport(); if (trial) return trialReport(); if (duel) return duel.laps ? raceReport() : duelReport();
     const r = road, R = record, m = medalOf(r), M = r.a ? BC.medalTimes(r.a) : null, next = Math.min(4, m + 1), goal = M && m < 4 ? [0, M.bronze, M.silver, M.gold, M.author][next] : 0;
     const riv = rivals(r), all = [...riv.map(x => ({name: x.name, t: x.t})), {me: 1, t: best(r).t}].sort((a, b) => a.t - b.t).map(x => ({...x, v: fmt(x.t)}));
     const line = R.signed ? 'Your road, your author time. Now it can be shared.' : R.better ? `${gap(R.t - R.old)} on your best` : R.first ? 'First time on the board' : `${gap(R.t - R.old)} on your best, ${fmt(R.old)}`;
@@ -2163,7 +2182,7 @@ function show(id) {
 }
 async function send(text, url) { try { if (touch.matches && navigator.share) { await navigator.share({text, url}); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(text + (text ? '\n' : '') + url); toast('Copied. Paste it to somebody.'); } catch (e) { prompt('Copy this:', url); } }
 const HOME = () => location.origin + location.pathname, SEALS = ['', '🥉', '🥈', '🥇', '🟢'];
-function shareRun(r, t) { if (r.id[0] === 'd') send(`Loose Chippings, road of the day: ${r.name} in ${fmt(best(r).t)} ${SEALS[medalOf(r)]}`, HOME() + (r.id === 'd' + dayNo() ? '?daily' : '?road=' + r.id)); else shareRoad(r); }
+function shareRun(r, t) { if (r.id[0] === 'd') send(`Drift Race 2, road of the day: ${r.name} in ${fmt(best(r).t)} ${SEALS[medalOf(r)]}`, HOME() + (r.id === 'd' + dayNo() ? '?daily' : '?road=' + r.id)); else shareRoad(r); }
 const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 function shareRoad(r) { const o = r.own; send(`Can you beat ${fmt(best(r) ? best(r).t : r.a)} on ${r.name}?`, HOME() + '#r=' + b64(JSON.stringify([o.name, o.notes, o.look, o.seed || 7, Math.min(o.at || 1e9, best(r) ? best(r).t : 1e9)]))); }
 function readLink() {
@@ -2194,15 +2213,16 @@ const soundIcon = () => { $('mSound').innerHTML = icon(save.set.sound ? 'on' : '
 
 // ================================================================ the menu
 const phone = matchMedia('(max-width: 760px) and (min-height: 521px), (max-width: 559px)'); phone.addEventListener('change', () => mode === 'menu' && goals()); let tab = 'b', chosen = null; const demo = {tape: null, t: 0, car: ghostCar(), d: null};
-const TABS = () => [...BC.SERIES, DAY, OWN];
-function toMenu() { token++; mode = 'menu'; cup = null; trial = null; duel = null; phase = 'load'; ghosts = []; show(null); curtain(null); hint(null); hands.letGo(); document.body.className = 'menu'; $('hud').hidden = $('edit').hidden = true; $('menu').hidden = false; cam.cold = true; puffs.clear(); save = read(); tab = road ? road.series.id : tab; if (!TABS().some(x => x.id === tab)) tab = 'b'; paintMenu(); choose(chosen || roadsOf(tab)[0], true); const d = $('drive'); if (!touch.matches) d.focus({preventScroll: true, focusVisible: false}); }
+const TABS = () => [...BC.SERIES, CIRC, DAY, OWN];
+function toMenu() { token++; mode = 'menu'; cup = null; trial = null; duel = null; bots = []; $('tower').hidden = true; phase = 'load'; ghosts = []; show(null); curtain(null); hint(null); hands.letGo(); document.body.className = 'menu'; $('hud').hidden = $('edit').hidden = true; $('menu').hidden = false; cam.cold = true; puffs.clear(); save = read(); tab = road ? road.series.id : tab; if (!TABS().some(x => x.id === tab)) tab = 'b'; paintMenu(); choose(chosen || roadsOf(tab)[0], true); const d = $('drive'); if (!touch.matches) d.focus({preventScroll: true, focusVisible: false}); }
 function paintMenu() {
     $('tabs').innerHTML = TABS().map(s => { const l = s.id === 'd' || s.id === 'x' ? null : roadsOf(s.id), n = l && l.filter(r => medalOf(r) >= 3).length; return `${s.id === 'd' ? '<hr>' : ''}<button class="tab c-${s.id}" role="tab" data-tab="${s.id}" aria-selected="${s.id === tab}"><i></i>${s.name}${l ? `<small class="num" aria-label="${n} of 5 gold">${medal(3)}${n}/5</small>` : ''}</button>`; }).join('');
-    const list = roadsOf(tab); $('roads').innerHTML = list.map(r => { const b = best(r); return `<button class="road sign c-${r.series.id}" role="option" data-road="${r.id}" aria-selected="${chosen && chosen.id === r.id}"><span class="no" translate="no">${esc(r.no)}</span>${glyph(r.notes)}<span class="nm" translate="no">${esc(r.name)}</span><span class="tm num" translate="no">${b ? fmt(b.t) : ''}</span>${medalOf(r) ? medal(medalOf(r)) : ''}</button>`; }).join('') + (tab === 'x' ? `<button class="road sign c-x new" data-new="1"><span class="plus">${icon('plus')}</span><span class="nm">Build a road</span></button>` : '');
+    const list = roadsOf(tab); $('roads').innerHTML = list.map(r => { const b = best(r); return `<button class="road sign c-${r.series.id}" role="option" data-road="${r.id}" aria-selected="${chosen && chosen.id === r.id}"><span class="no" translate="no">${esc(r.no)}</span>${glyph(r.notes)}<span class="nm" translate="no">${esc(r.name)}</span><span class="tm num" translate="no">${r.circuit ? (b && b.lap ? fmt(b.lap) : '') : b ? fmt(b.t) : ''}</span>${medalOf(r) ? medal(medalOf(r)) : ''}</button>`; }).join('') + (tab === 'x' ? `<button class="road sign c-x new" data-new="1"><span class="plus">${icon('plus')}</span><span class="nm">Build a road</span></button>` : '');
     goals();
 }
 function goals() {
     const r = chosen, g = $('goal'), more = $('more'); if (!r) { g.innerHTML = '<p class="empty">Lay out bends, crests, jumps and loops. Drive the road yourself, then send it to somebody.</p>'; more.innerHTML = ''; $('drive').innerHTML = 'Build'; return; }
+    if (r.circuit) return circuitGoals(r);
     const M = r.a ? BC.medalTimes(r.a) : null, m = medalOf(r), b = best(r), row = (n, t) => `<tr class="${m >= n ? 'has' : ''}"><td>${medal(m >= n ? n : 0)}<span>${MEDALS[n]}</span></td><td translate="no">${t ? fmt(t) : '-:--.---'}</td></tr>`;
     g.innerHTML = `<table class="num"><tbody>${row(4, M && M.author) + row(3, M && M.gold) + row(2, M && M.silver) + row(1, M && M.bronze)}${b || !phone.matches ? `<tr class="me"><td>Your best</td><td translate="no">${b ? fmt(b.t) : '-'}</td></tr>` : ''}</tbody></table>`;
     let h = ''; const c = save.run && save.run.s === tab;
@@ -2219,9 +2239,10 @@ function choose(r, now) {
 }
 $('tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) goTab(b.dataset.tab); });
 function goTab(t, r) { tab = t; const l = roadsOf(t); chosen = r || l.find(x => x.id === save.last) || l.find(x => medalOf(x) < 3) || l[0] || null; Snd.click(); paintMenu(); choose(chosen, true); const el = $('tabs').querySelector('[aria-selected=true]'), b = $('tabs'); if (el) b.scrollTo({left: el.offsetLeft - (b.clientWidth - el.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth'}); }
-$('roads').addEventListener('click', e => { const b = e.target.closest('.road'); if (!b) return; if (b.dataset.new) return plan(null); const r = findRoad(b.dataset.road); if (chosen && chosen.id === r.id && document.activeElement === b && choose.at > performance.now() - 450) return drive(r); choose.at = performance.now(); Snd.click(); choose(r); });
+$('roads').addEventListener('click', e => { const b = e.target.closest('.road'); if (!b) return; if (b.dataset.new) return plan(null); const r = findRoad(b.dataset.road); if (chosen && chosen.id === r.id && document.activeElement === b && choose.at > performance.now() - 450) return go(r); choose.at = performance.now(); Snd.click(); choose(r); });
 $('more').addEventListener('click', e => { const b = e.target.closest('[data-more]'); if (!b) return; const k = b.dataset.more; if (k === 'duel') return duelPick(); if (k === 'cup') cupStart(tab); if (k === 'day') goTab('d'); if (k === 'mine') goTab('x'); if (k === 'edit') plan(chosen.own); if (k === 'share') { if (chosen.a) shareRoad(chosen); else toast('Drive it to the finish once, then it can be shared.'); } if (k === 'bin') { const o = chosen.own, id = chosen.id; if (b.dataset.sure) { keep(s => s.own = s.own.filter(x => ownRoad(x).id !== id)); chosen = ownRoads()[0] || null; paintMenu(); choose(chosen, true); toast(`${o.name || 'The road'} is gone`); } else { b.dataset.sure = 1; b.innerHTML = icon('bin') + '<span>Really?</span>'; } } });
-$('drive').onclick = () => chosen ? drive(chosen) : plan(null); $('mSet').onclick = () => settings('menu'); $('mSound').onclick = () => { keep(s => s.set.sound = !s.set.sound); Snd.mute(); soundIcon(); Snd.click(); };
+const go = r => r.circuit ? startRace(r) : drive(r);
+$('drive').onclick = () => chosen ? go(chosen) : plan(null); $('mSet').onclick = () => settings('menu'); $('mSound').onclick = () => { keep(s => s.set.sound = !s.set.sound); Snd.mute(); soundIcon(); Snd.click(); };
 
 // ================================================================ a race: one CPU driver beside you, first over the line wins
 // The CPU drives the same bot drive as the ghosts do, but it is a solid car on the grid, and it has a name, a place and a gap.
@@ -2237,6 +2258,7 @@ async function duelGhost(r, my) {
 }
 // where the CPU's car is drawn: its own line, a little aside on the grid and wherever it would otherwise sit inside yours, and at the side of the road once over the line
 function cpuCar(g, t, dt, stop) {
+    if (g.run) return botCar(g, t, dt, stop);
     const c = g.car, end = (g.tape.n - 1) / 15, over = t - end;
     if (g.v0 === undefined) { poseCar(g.tape, Math.max(0, end - .3), c); g.v0 = c.speed; }
     poseCar(g.tape, Math.min(t, end), c);
@@ -2280,6 +2302,109 @@ function duelPick() {
     const box = $('rBtns'); DUEL.slice().reverse().forEach((n, j) => { const i = 3 - j, x = R[DUEL_AT[i]], w = duelRec(r, i), b = document.createElement('button'); b.className = 'key big' + (i === duelLevel() ? ' hot' : ''); b.innerHTML = `${icon('race')}<span>${n}</span><small class="num" translate="no">${x ? fmt(x.t) : ''}${w[0] + w[1] ? `${x ? ' \u00b7 ' : ''}${w[0]}\u2013${w[1]}` : ''}</small>`; b.onclick = () => duelGo(i, r); box.prepend(b); });
     box.className = 'btns col'; $('result').classList.add('mid'); show('result');
 }
+// ================================================================ a race: the whole field round a closed circuit, on the same physics as the player
+const LVL = [{n: 'Rookie', from: 2}, {n: 'Club', from: 1}, {n: 'Pro', from: 0}];
+let bots = [];
+// a circuit is run lap after lap: the road is the lap, the lap again, and a last lap that stops on the line
+const raceRoad = (r, n) => Object.assign({}, r, {notes: Array(n - 1).fill(r.notes).concat([r.last]).join(' '), visual: r.last, laps: n, base: r});
+function startRace(r) { const o = save.set, laps = [2, 3, 5].includes(o.laps) ? o.laps : 3, lvl = clamp(o.diff | 0, 0, 2); drive(raceRoad(r, laps), {duel: {lvl, laps, slot: 4}}); }
+const entity = (o) => Object.assign({cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0}, o);
+async function raceGhost(r, my) {
+    const base = r.base, lv = duel.lvl, R = rivals(base), pick = R.slice(LVL[lv].from, LVL[lv].from + 5), rnd = BC.rng(r.seed * 13 + lv + (save.races | 0)), slots = [0, 1, 2, 3, 4, 5].filter(k => k !== duel.slot);
+    for (let i = slots.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0; [slots[i], slots[j]] = [slots[j], slots[i]]; }
+    duel.sArch = T.s[T.start + 6]; duel.period = T.s[T.spans[1 + r.words][0]] - T.s[T.spans[1][0]];
+    bots = pick.map((x, n) => { const at = BC.RIVALS.indexOf(x.name), D = BC.newDriver(T, Object.assign({}, BC.SKILLS[x.k], {seed: 5 + n * 17, wobble: .18 + (n % 3) * .1})); return entity({cpu: 1, name: x.name, code: x.name.slice(0, 3).toUpperCase(), col: x.col, look: rivalLook(at), D, slot: slots[n], run: null, was: BC.newCar(), car: ghostCar(), live: true, seen: 1, behind: 0, slow: 0, nudge: 0}); });
+    duel.me = entity({me: 1, name: 'You', code: 'YOU', col: '#ffc50c'}); ghosts = bots.slice(); buildTower();
+}
+function buildTower() {
+    const tw = $('tower'); tw.innerHTML = ''; tw.style.height = (bots.length + 1) * 30 + 'px'; const box = e => { const r = document.createElement('div'); r.className = 'trow' + (e.me ? ' me' : ''); r.innerHTML = `<span class="p"></span><span class="c" style="background:${e.me ? '#15161a' : e.col}"></span><span>${esc(e.code)}</span><span class="g"></span>`; tw.append(r); e.row = {el: r, p: r.children[0], g: r.children[3]}; };
+    box(duel.me); bots.forEach(box);
+}
+// every start, and every restart, is a fresh grid
+function raceReset() {
+    const me = duel.me, s = BC.slot(T, duel.slot); BC.place(T, run.car, s.i, s.off); Object.assign(me, {cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0, run}); duel.saved = false; duel.pos = 1;
+    for (const b of bots) { b.run = BC.newRun(T); const q = BC.slot(T, b.slot); BC.place(T, b.run.car, q.i, q.off); b.D.i = q.i; b.D.stuck = 0; b.D.wob = 0; BC.copyCar(b.run.car, b.was); BC.copyCar(b.run.car, b.car); b.car.roll = 0; b.car.sp = null; b.car.droop = 0; Object.assign(b, {cross: [], m: 0, lapK: 0, lapT0: 0, lapTimes: [], best: Infinity, finished: false, time: 0, slow: 0, nudge: 0}); }
+    $('tower').hidden = false;
+}
+const COAST_B = {steer: 0, gas: false, brake: true};
+function stamp(e, c, t) { const s = T.s[c.i], m = Math.floor(s / 40); while (e.m < m) e.cross[++e.m] = t; }
+function lapStep(e, c, t) {
+    const k = Math.floor((T.s[c.i] - duel.sArch) / duel.period);
+    if (k > e.lapK && k <= duel.laps - 1) { e.lapK = k; const lt = t - e.lapT0; e.lapT0 = t; e.lapTimes.push(lt); if (lt < e.best) { e.best = lt; if (e.me) { duel.newBest = lt; } } if (e.me) lapDone(lt); } else if (k < e.lapK && k >= 0) e.lapK = k;
+}
+function lapDone(lt) { const b = duel.me.best === lt; chips(null); $('splits').innerHTML = `<span class="split ${b ? '' : 'late'}"><small>Lap ${duel.me.lapK}</small>${fmt(lt * 1000)}</span>`; chipAt = run.t; Snd.gate(b); }
+// one 120th of a second for everybody but the player, whose step is the game's own
+function raceStep() {
+    const me = duel.me, t = run.t; if (!me.finished) { stamp(me, run.car, t); lapStep(me, run.car, t); }
+    const all = [run.car, ...bots.map(b => b.run.car)];
+    for (let n = 0; n < bots.length; n++) {
+        const b = bots[n], c = b.run.car; BC.copyCar(c, b.was);
+        if (b.run.done) { BC.advance(b.run, COAST_B); continue; }
+        if ((b.run.steps & 7) === 0) { // look for a car in the way
+            const sn = c.fx, cs = c.fz, rx = c.rx, rz = c.rz; let want = 0;
+            for (const o of all) { if (o === c) continue; const dx = o.x - c.x, dz = o.z - c.z, fd = dx * sn + dz * cs, ld = dx * rx + dz * rz; if (fd > 1 && fd < 24 && Math.abs(ld) < 2.8) want = (ld > 0 ? -1 : 1) * (2.9 - Math.abs(ld)) * 1.1; }
+            b.nudge += (want - b.nudge) * .35; b.D.nudge = b.nudge;
+        }
+        BC.advance(b.run, BC.drive(b.D, c)); b.slow = c.speed < 4 && b.run.t > 2 || c.off > 5 ? b.slow + BC.DT : 0;
+        if (c.gone > .6 || b.slow > 1.5) { BC.respawn(b.run); b.D.i = b.run.saved ? b.run.savedAt : T.start; b.slow = 0; }
+        stamp(b, c, b.run.t); lapStep(b, c, b.run.t); if (b.run.done) { b.finished = true; b.time = b.run.time; const lt = b.run.time / 1000 - b.lapT0; b.lapTimes.push(lt); if (lt < b.best) b.best = lt; }
+    }
+    // cars are not ghosts: whoever meets another is pushed off it; the player feels a little of it
+    for (let a = 0; a < all.length; a++) for (let q = a + 1; q < all.length; q++) touch2(all[a], all[q], a === 0);
+}
+function touch2(a, b, aIsMe) {
+    const dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz; if (d2 > 25 || Math.abs(b.y - a.y) > 2.5) return;
+    for (const o1 of [-1.15, 1.15]) for (const o2 of [-1.15, 1.15]) {
+        const ax = a.x + a.fx * o1, az = a.z + a.fz * o1, bx = b.x + b.fx * o2, bz = b.z + b.fz * o2, ex = bx - ax, ez = bz - az, d = Math.hypot(ex, ez); if (d >= 2.1 || d < 1e-4) continue;
+        const nx = ex / d, nz = ez / d, pen = 2.1 - d, wa = aIsMe ? .12 : .5, wb = 1 - wa; a.x -= nx * pen * wa; a.z -= nz * pen * wa; b.x += nx * pen * wb; b.z += nz * pen * wb;
+        const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz; if (rv >= 0) continue; const j = -rv * 1.25; a.vx -= nx * j * wa; a.vz -= nz * j * wa; b.vx += nx * j * wb; b.vz += nz * j * wb; a.hit = Math.max(a.hit, -rv * .5); b.hit = Math.max(b.hit, -rv * .5);
+    }
+}
+function rankAll() {
+    const me = duel.me, all = [me, ...bots], prog = e => T.s[e.run.car.i]; all.sort((a, b) => a.finished && b.finished ? a.time - b.time : a.finished ? -1 : b.finished ? 1 : prog(b) - prog(a)); return all;
+}
+const gapOf = (e, lead) => { const m = e.m; return lead.cross[m] === undefined || e.cross[m] === undefined ? 0 : Math.max(0, e.cross[m] - lead.cross[m]); };
+function raceAims() { return `<div><span id="rLap">Lap 1 of ${duel.laps}</span><span id="rPos">P${duel.slot + 1}</span></div><div><span>Best lap</span><span id="rBest">-:--.---</span></div>`; }
+// per frame: the table, the lap, the best lap, and how far behind each car is
+function raceHud(dt) {
+    if (!duel || !duel.me || !$('rLap')) return; const me = duel.me, order = rankAll(), lead = order[0]; order.forEach((e, i) => { e.row.el.style.transform = `translateY(${i * 30}px)`; });
+    duel.hudT = (duel.hudT || 0) - dt; if (duel.hudT > 0) return; duel.hudT = .1; const pos = order.indexOf(me) + 1;
+    order.forEach((e, i) => { put(e.row.p, String(i + 1)); put(e.row.g, e.finished ? 'FIN' : phase === 'count' ? '' : i === 0 ? 'Lap ' + Math.min(duel.laps, e.lapK + 1) : '+' + gapOf(e, lead).toFixed(1)); e.row.el.classList.toggle('fin', !!e.finished); });
+    for (const b of bots) b.behind = me.m && b.cross[me.m] !== undefined && me.cross[me.m] !== undefined ? me.cross[me.m] - b.cross[me.m] : 0;
+    put($('rLap'), `Lap ${Math.min(duel.laps, me.lapK + 1)} of ${duel.laps}`); put($('rPos'), 'P' + pos); put($('rBest'), me.best < Infinity ? fmt(me.best * 1000) : '-:--.---');
+}
+// how a driver is drawn: the engine car, eased between two steps, with the body on its springs
+function botCar(g, t, dt, stop) {
+    if (!g.run) return; const c = g.run.car, k = clamp(rest / BC.DT, 0, 1), roll = g.car.roll; mix(g.was, c, k, g.car); g.car.roll = roll + c.speed / .33 * dt * (c.vx * c.fx + c.vy * c.fy + c.vz * c.fz < 0 ? -1 : 1); springs(g.car, stop ? 0 : dt);
+    g.live = true; g.seen = 1;
+    if (duel.lodAt !== clock.now) { duel.lodAt = clock.now; const ds = []; for (const q of bots) { if (!q.run) continue; const qc = q.run.car, d = Math.hypot(qc.x - cam.eye[0], qc.y - cam.eye[1], qc.z - cam.eye[2]); if (d < 10) ds.push([d, q]); } ds.sort((a, b) => a[0] - b[0]); duel.full = ds.slice(0, 2).map(x => x[1]); }
+    V.cars.push(duel.full.includes(g) ? {car: g.car, ...g.look} : {car: g.car, ...g.look, lod: 1, tint: g.look.paint});
+}
+function raceFinish() {
+    hint(null); $('hud').classList.add('over'); const me = duel.me; me.finished = true; me.time = run.time; const lt = run.time / 1000 - me.lapT0; me.lapTimes.push(lt); if (lt < me.best) me.best = lt;
+    duel.pos = 1 + bots.filter(b => b.finished).length; Snd.gate(duel.pos <= 3); rumble(.4, 200); chips(null); $('splits').innerHTML = `<span class="split"><small>${ordinal(duel.pos)}</small>${fmt(run.time)}</span>`; chipAt = run.t; askPersist();
+}
+const duelReady = () => !duel.me || bots.every(b => b.finished) || endT > 40;
+function raceReport() {
+    const base = road.base, me = duel.me, order = rankAll(), pos = order.indexOf(me) + 1, lead = order[0], hard = duel.lvl === 2;
+    let fast = null; for (const e of order) if (e.best < Infinity && (!fast || e.best < fast.best)) fast = e;
+    if (!duel.saved) { duel.saved = true; keep(s => { const b = s.r[base.id] || (s.r[base.id] = {t: Math.round(me.time), s: [], n: 0}); b.n = (b.n || 0) + 1; if (duel.laps === 3 && me.time < b.t) b.t = Math.round(me.time); const bl = Math.round(me.best * 1000); if (!b.lap || bl < b.lap) b.lap = bl; if (!b.pos || pos < b.pos) b.pos = pos; if (pos === 1 && hard) b.hard = 1; }); }
+    const before = 0, rows = order.map((e, i) => `<tr class="${e.me ? 'me' : ''}"><td>${i + 1}</td><td translate="no"><span class="sw" style="display:inline-block;width:10px;height:16px;margin-right:8px;vertical-align:-2px;background:${e.me ? '#15161a' : e.col}"></span>${e.me ? 'You' : esc(e.name)}</td><td class="num" translate="no" style="text-align:right">${e.finished ? (i === 0 ? fmt(e.time) : gap(e.time - lead.time)) : 'Did not finish'}</td><td class="num" translate="no" style="text-align:right">${e.best < Infinity ? fmt(e.best * 1000) : '-'}${fast === e ? ' \u2605' : ''}</td></tr>`).join('');
+    const note = pos === 1 ? (hard ? 'A win on Pro.' : 'A win.') : pos <= 3 ? 'On the podium.' : 'Not this time.';
+    $('rPlate').className = 'plate sign'; $('rPlate').innerHTML = `<div class="rmain"><div class="rpos ${pos <= 3 ? 'p' + pos : ''}"><b>${pos}</b><small>${ordinal(pos).slice(-2)}</small></div><div><h2 translate="no">${esc(base.no)} ${esc(base.name)}</h2><b class="time num" translate="no">${fmt(me.time)}</b><p class="${pos <= 3 ? 'good' : ''}">${note}</p><p class="next">${duel.laps} laps, ${LVL[duel.lvl].n}. Best lap ${me.best < Infinity ? fmt(me.best * 1000) : '-'}</p></div></div><table class="board" style="font-weight:700"><tr><td></td><td></td><td style="text-align:right;font-size:13px">Time</td><td style="text-align:right;font-size:13px">Best lap</td></tr>${rows}</table>`;
+    const list = BC.CIRCUITS, at = list.findIndex(x => x.id === base.id), next = list[at + 1];
+    buttons($('rBtns'), [['re', 'Race again', 'R', restart, 1], next && ['next', 'Next circuit', 'N', () => startRace(next)], ['back', 'Menu', 'Esc', toMenu]]);
+    show('result'); Snd.medal(pos <= 3 ? 4 - pos + (pos === 1 ? 1 : 0) : 0);
+}
+function circuitGoals(r) {
+    const g = $('goal'), more = $('more');
+    const m = medalOf(r), b = best(r), s = save.set, row = (n, t) => `<tr class="${m >= n ? 'has' : ''}"><td>${medal(m >= n ? n : 0)}<span>${CMEDALS[n]}</span></td><td translate="no">${t}</td></tr>`;
+    g.innerHTML = `<table class="num"><tbody>${row(4, 'Win on Pro')}${row(3, 'Win')}${row(2, 'Second')}${row(1, 'Third')}${b || !phone.matches ? `<tr class="me"><td>Best lap</td><td translate="no">${b && b.lap ? fmt(b.lap) : '-:--.---'}</td></tr>` : ''}</tbody></table>`;
+    more.innerHTML = `<div class="opt"><span>Laps</span>${[2, 3, 5].map(n => `<button class="key" data-opt="laps" data-v="${n}" aria-pressed="${s.laps === n}">${n}</button>`).join('')}</div><div class="opt"><span>Rivals</span>${LVL.map((d, i) => `<button class="key" data-opt="diff" data-v="${i}" aria-pressed="${s.diff === i}">${d.n}</button>`).join('')}</div>`;
+    $('drive').innerHTML = 'Race';
+}
+$('more').addEventListener('click', e => { const b = e.target.closest('[data-opt]'); if (!b) return; Snd.click(); keep(s => s.set[b.dataset.opt] = +b.dataset.v); goals(); });
+
 // ================================================================ a cup: five roads, three tries on each, seven rivals
 const POINTS = [10, 8, 6, 5, 4, 3, 2, 1];
 function cupStart(s) { const c = save.run && save.run.s === s ? save.run : {s, i: 0, tries: 0, best: 0, done: []}; if (c.i >= 5) { c.i = 0; c.done = []; c.tries = 0; c.best = 0; } cup = {...c, done: c.done.slice()}; keep(x => x.run = {...cup}); cupRoad(); }
@@ -2413,14 +2538,14 @@ function look(dt) {
     aside(dt); hands(); const auto = window.__bcAuto; if (auto && run && phase !== 'done' && mode === 'run') { if (!auto.D || auto.D.T !== T) auto.D = BC.newDriver(T, auto.o || BC.SKILLS[1]); Object.assign(inp, BC.drive(auto.D, run.car)); }
     if (!stage || !stage.world || !T) return; const stop = open === 'pause' || open === 'sets'; V.cars.length = 0;
     if (mode === 'run' && run) {
-        if (!stop) tick(dt); if (!run) return; const me = {car: shown, ...paint(), brake: phase === 'drive' && inp.brake};
+        if (!stop) tick(duel && duel.laps && phase === 'done' ? dt * 3 : dt); if (!run) return; const me = {car: shown, ...paint(), brake: phase === 'drive' && inp.brake};
         if (steps3 && phase === 'table') { for (const c of steps3) V.cars.push(c); chase(steps3[0].car, dt, {kind: 0, turn: Math.PI + .12 + Math.sin(clock.now * .25) * .3, far: 2.4, high: .2, look: 0, side: innerWidth > innerHeight * 1.2 ? 2.8 : 0}); }
         else {
             V.cars.push(me); const t = phase === 'count' ? 0 : run.t + (phase === 'done' ? endT : rest);
             for (const g of ghosts) { if (g.cpu) { cpuCar(g, t, dt, stop); continue; } g.live = poseCar(g.tape, t, g.car) || phase === 'count'; if (!g.live) continue; const c = g.car, d = Math.hypot(c.x - cam.eye[0], c.y - cam.eye[1], c.z - cam.eye[2]), lead = (c.x - shown.x) * cam.f[0] + (c.y - shown.y) * cam.f[1] + (c.z - shown.z) * cam.f[2], away = Math.hypot(c.x - shown.x, c.y - shown.y, c.z - shown.z), a = Math.max(clamp((lead - .5) / 4, 0, 1), clamp((away - 14) / 10, 0, 1)) * clamp((d - 6) / 3, 0, 1); g.seen = a; lag(g, shown, t); springs(c, stop ? 0 : dt); if (a > .02) V.cars.push({car: c, ghost: a * (ghosts.length > 3 ? .7 : 1), tint: g.lin || (g.lin = lin(g.col))}); }
             const over = phase === 'done' || phase === 'table'; if (over) cam.turn += dt * (.12 + 1.9 * Math.exp(-((endT - .9) ** 2) * 1.6)); else cam.turn = 0; chase(shown, dt, over ? {turn: cam.turn || 1e-4, kind: 0, high: -.4 * smooth(endT), far: 1.5 * smooth(endT), side: open && innerWidth > innerHeight * 1.2 ? 2.6 : 0, look: open && innerHeight > innerWidth ? -2.2 : 0} : {});
         }
-        if (duel) duelHud(); put($('clock'), fmt(phase === 'count' ? 0 : phase === 'drive' ? (run.t + rest) * 1000 : run.done ? run.time : run.t * 1000)); put($('speed'), String(Math.round(shown.speed * speedK()))); if (chipAt >= 0 && run.t - chipAt > 2.6 && phase === 'drive') chips(null);
+        if (duel) { if (duel.laps) raceHud(dt); else duelHud(); } put($('clock'), fmt(phase === 'count' ? 0 : phase === 'drive' ? (run.t + rest) * 1000 : run.done ? run.time : run.t * 1000)); put($('speed'), String(Math.round(shown.speed * speedK()))); if (chipAt >= 0 && run.t - chipAt > 2.6 && phase === 'drive') chips(null);
         Snd.engine(shown, inp, stop || phase === 'table' || phase === 'done' && open ? 0 : phase === 'count' ? 'rev' : 1);
     } else if (mode === 'menu') {
         if (demo.tape) { if (!calm.matches && !stop) demo.t += dt; if (!poseCar(demo.tape, demo.t, demo.car)) { demo.t = 0; cam.cold = true; blink(); poseCar(demo.tape, 0, demo.car); } } else { BC.place(T, demo.car, T.start); demo.car.roll = 0; }
